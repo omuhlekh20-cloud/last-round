@@ -4360,59 +4360,42 @@
     c.restore();
   }
 
-  // The shaft leans with the shin, while the toe and sole keep their orientation.
+  // A compact boxing shoe. The opening can lean with the shin independently
+  // of the toe, so a bent rear leg still has a flat, planted sole.
   function drawShoe(c, shoe, x, y, facing = 1, angle = 0, wrap, shaftLean = 0) {
-    const [base, light, dark] = shoe.colors, collar = shoe.low ? -10 : -15;
+    const [base, light, dark] = shoe.colors, collar = shoe.low ? -8.5 : -11.5;
     c.save(); c.translate(x, y); c.scale(facing, 1); c.rotate(angle);
-    c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = .8;
-    const upper = c.createLinearGradient(-7, collar, 13, 0);
-    upper.addColorStop(0, dark); upper.addColorStop(.28, base);
-    upper.addColorStop(.68, light); upper.addColorStop(1, base);
-    c.fillStyle = upper; c.strokeStyle = dark;
-    c.beginPath(); c.moveTo(-7, -2); c.quadraticCurveTo(-8, -6, -5 + shaftLean, collar);
-    c.quadraticCurveTo(-1 + shaftLean, collar + 1, 3 + shaftLean, collar - 1);
-    c.quadraticCurveTo(4 + shaftLean * .38, -9, 7, -6);
-    c.quadraticCurveTo(10, -5, 14, -5); c.quadraticCurveTo(18, -5, 18, -2);
-    c.lineTo(16, 0); c.lineTo(-6, 0); c.closePath(); c.fill(); c.stroke();
+    c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = .7;
+    c.fillStyle = base; c.strokeStyle = dark;
+    c.beginPath(); c.moveTo(-4.4,-1.5);
+    c.quadraticCurveTo(-5,-5,-3.5 + shaftLean,collar);
+    c.lineTo(2.6 + shaftLean,collar);
+    c.quadraticCurveTo(3 + shaftLean * .35,-5.4,5.3,-4.6);
+    c.quadraticCurveTo(11.8,-3.6,11.7,-1.4);
+    c.lineTo(10.8,0); c.lineTo(-4,0); c.closePath(); c.fill(); c.stroke();
 
-    c.fillStyle = dark; c.beginPath(); c.roundRect(-7.3, -2.3, 25.4, 2.7, 1.1); c.fill();
-    c.strokeStyle = light; c.globalAlpha = .78; c.lineWidth = .6;
-    c.beginPath(); c.moveTo(-6, -1.7); c.lineTo(16.5, -1.7); c.stroke();
-    c.strokeStyle = dark; c.globalAlpha = .68;
-    c.beginPath(); c.moveTo(-4 + shaftLean, collar + 2); c.lineTo(-5, -4); c.lineTo(9,-4);
-    c.quadraticCurveTo(11,-4,11.5,-5); c.stroke();
-    c.strokeStyle = light; c.globalAlpha = .95;
-    for (let i = 0, count = shoe.low ? 3 : 5; i < count; i++) {
-      const t = i / count, yy = lerp(collar + 2, -5, t), xx = lerp(1 + shaftLean, 6, t);
-      c.beginPath(); c.moveTo(xx - 1.8, yy); c.lineTo(xx + 1.5, yy + .5); c.stroke();
-    }
-    if (shoe.mesh) {
-      c.strokeStyle = dark; c.globalAlpha = .65; c.lineWidth = .4;
-      for (let i = 0; i < 4; i++) {
-        c.beginPath(); c.moveTo(-4 + i, -7); c.lineTo(-4 + i + .8, -5); c.stroke();
-      }
-    }
-    if (wrap) {
-      c.strokeStyle = wrap.color; c.globalAlpha = 1; c.lineWidth = 2;
-      c.beginPath(); c.moveTo(-4 + shaftLean, collar - 1.5); c.quadraticCurveTo(-1 + shaftLean, collar, 2.5 + shaftLean, collar - 1.5); c.stroke();
-    }
+    // A narrow sole and a single cuff line keep the boot easy to read.
+    c.fillStyle = dark; c.beginPath(); c.roundRect(-4.7,-1.7,16.5,1.9,.8); c.fill();
+    c.strokeStyle = wrap ? wrap.color : light; c.lineWidth = wrap ? 1.8 : .65;
+    c.beginPath(); c.moveTo(-3 + shaftLean,collar + .8);
+    c.lineTo(2.2 + shaftLean,collar + .8); c.stroke();
     c.restore();
   }
 
-  function drawLeg(c, hx, hy, kx, ky, fx, fy, dir, skin, trunks, seed, down, shoe, muscle, wrap, rear) {
+  function drawLeg(c, hx, hy, kx, ky, fx, fy, groundY, dir, skin, trunks, seed, down, shoe, muscle, wrap, rear) {
     if (rear) { c.save(); c.globalAlpha = .83; }
     sketchLimb(c, hx, hy, kx, ky, 10 + muscle * 2.4, 6.6, skin, seed);
-    const lift = Math.max(0, hy + 54 - fy);
-    const angle = down ? -1.2 : -Math.min(.14, lift * .025);
-    // Keep the sole above the mat, then find the shin's position at the collar.
-    const soleLift = Math.max(0, -Math.sin(angle) * 7);
-    const shoeY = fy - soleLift, collar = shoe.low ? -10 : -15;
+    const lift = Math.max(0, groundY - fy);
+    const angle = down ? -1.2 : -Math.min(.16, lift * .025);
+    // Rotate around the ankle and keep both ends of the sole above the mat.
+    const soleLift = Math.max(0, -Math.sin(angle) * 4.7, Math.sin(angle) * 11.8);
+    const shoeY = fy - soleLift, collar = shoe.low ? -8.5 : -11.5;
     const cs = Math.cos(angle), sn = Math.sin(angle);
     const dx = dir * (kx - fx), dy = ky - shoeY;
     const localX = cs * dx + sn * dy, localY = -sn * dx + cs * dy;
     // In nearly horizontal falls the calf still joins the boot at its collar.
-    const shaftLean = Math.max(-8, Math.min(8, Math.abs(localY) < .01 ? 0 : collar * localX / localY + 1));
-    const joinX = -1 + shaftLean, joinY = collar + 2;
+    const shaftLean = Math.max(-5, Math.min(5, Math.abs(localY) < .01 ? 0 : collar * localX / localY + .5));
+    const joinX = -.5 + shaftLean, joinY = collar + 1.5;
     const calfX = fx + dir * (cs * joinX - sn * joinY);
     const calfY = shoeY + sn * joinX + cs * joinY;
     // The skin reaches just inside the collar so there is no gap on a bent leg.
@@ -4630,7 +4613,7 @@
     sketchLimb(c, shX, shY, elLX, elLY, 7.2 + muscle * 2, 5.4 + muscle * .7, skin, boil + 1);
     sketchLimb(c, elLX, elLY, handLX, handLY, 5.4, 4.4, skin, boil + 2);
     drawGlove(c, elLX, elLY, handLX, handLY, glove, boil + 3);
-    drawLeg(c, hipX, hipY, kneeLX, kneeLY, footLX, footLY, dir, skin, trunks, boil + 4, down, shoe, muscle, ankleWrap, false);
+    drawLeg(c, hipX, hipY, kneeLX, kneeLY, footLX, footLY, f.y, dir, skin, trunks, boil + 4, down, shoe, muscle, ankleWrap, false);
 
     // ---- Torso: lats taper to the waist; sketched chest, ribs and abs ----
     c.save(); c.translate(hipX, hipY); c.rotate(torsoA + Math.PI / 2);
@@ -4779,7 +4762,7 @@
     }
 
     // ---- Near leg and near arm ----
-    drawLeg(c, hipX, hipY, kneeRX, kneeRY, footRX, footRY, dir, skin, trunks, boil + 12, down, shoe, muscle, ankleWrap, true);
+    drawLeg(c, hipX, hipY, kneeRX, kneeRY, footRX, footRY, f.y, dir, skin, trunks, boil + 12, down, shoe, muscle, ankleWrap, true);
     sketchLimb(c, shX, shY, elRX, elRY, 7.8 + muscle * 2.4, 5.8 + muscle * .7, skin, boil + 16);
     sketchLimb(c, elRX, elRY, handRX, handRY, 5.8 + muscle, 4.7, skin, boil + 17);
     if (f.energy >= CFG.MAX_ENERGY) { c.shadowColor = trim; c.shadowBlur = 12; }   // K.O. punch ready
@@ -6325,7 +6308,7 @@
       c.strokeStyle = '#9fd4ff'; c.lineWidth = 4;
       c.beginPath(); c.arc(80, 40, 36, .6, Math.PI - .6); c.stroke();
     } else if (id === 'boots') {             // high-top ring boot
-      c.save(); c.translate(65,88); c.scale(3.6,3.6); drawShoe(c, SHOES.classic,0,0); c.restore();
+      c.save(); c.translate(65,88); c.scale(4.8,4.8); drawShoe(c, SHOES.classic,0,0); c.restore();
     } else if (id === 'rope') {              // skipping rope with wooden handles
       c.strokeStyle = '#8c2630'; c.lineWidth = 4;
       c.beginPath(); c.moveTo(48, 40); c.bezierCurveTo(30, 120, 130, 120, 112, 40); c.stroke();
@@ -6386,8 +6369,8 @@
       c.strokeStyle=color; c.lineWidth=8; c.beginPath(); c.moveTo(34,53); c.lineTo(68,53); c.moveTo(92,53); c.lineTo(126,53); c.stroke();
       c.strokeStyle='#ffffff80'; c.lineWidth=1.5; c.beginPath(); c.moveTo(36,50); c.lineTo(65,50); c.moveTo(94,50); c.lineTo(123,50); c.stroke();
     } else {
-      c.save(); c.translate(55,85); c.scale(2.4,2.4); drawShoe(c,SHOES.classic,0,0,1,0,item); c.restore();
-      c.save(); c.translate(88,85); c.scale(2.4,2.4); drawShoe(c,SHOES.classic,0,0,1,0,item); c.restore();
+      c.save(); c.translate(55,85); c.scale(3.2,3.2); drawShoe(c,SHOES.classic,0,0,1,0,item); c.restore();
+      c.save(); c.translate(88,85); c.scale(3.2,3.2); drawShoe(c,SHOES.classic,0,0,1,0,item); c.restore();
     }
   }
 
@@ -6703,8 +6686,8 @@
       card.innerHTML = `<canvas class="item-img" width="160" height="110"></canvas><h4>${shoe.name}</h4><p>${save.equippedShoes === id ? 'EQUIPPED' : owned ? 'EQUIP' : shoe.cost + ' Coins'}</p>`;
       const cv = card.querySelector('canvas'), c = cv.getContext('2d');
       drawItemBackdrop(c,cv);
-      c.save(); c.globalAlpha=.72; c.translate(58,74); c.scale(2.8,2.8); drawShoe(c,shoe,0,0); c.restore();
-      c.save(); c.translate(76,90); c.scale(3.25,3.25); drawShoe(c,shoe,0,0); c.restore();
+      c.save(); c.globalAlpha=.72; c.translate(58,74); c.scale(3.8,3.8); drawShoe(c,shoe,0,0); c.restore();
+      c.save(); c.translate(76,90); c.scale(4.5,4.5); drawShoe(c,shoe,0,0); c.restore();
       card.onmouseenter = card.onfocus = () => renderFighterPreview({shoes:id});
       card.onmouseleave = card.onblur = () => renderFighterPreview();
       card.onclick = () => {
