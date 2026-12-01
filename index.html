@@ -9,7 +9,7 @@
   <meta name="author" content="Omuhle Khumalo" />
   <!-- Installable app: manifest, icons and full-screen settings for Android and iOS -->
   <link rel="manifest" href="manifest.webmanifest" />
-  <meta name="theme-color" content="#050505" />
+  <meta name="theme-color" content="#b5091b" />
   <meta name="apple-mobile-web-app-title" content="Last Round" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -1440,6 +1440,104 @@
       .roster-pick canvas { width:43px; height:43px; }
       .roster-pick { padding-right:14px; }
     }
+
+    /* Championship palette: white surfaces with red accents and dark type. */
+    :root { --accent:#b5091b; --accent-glow:rgba(181,9,27,.4); --gold:#b5091b;
+      --panel:#fff; --border:#d5d5d5; --text:#171717; --muted:#555; }
+    html, body, #app { background:#f5f5f5; color:var(--text); }
+    .screen { background:rgba(20,20,20,.68); }
+    #homeScreen, #homeScreen.light { background:#f7f7f7; }
+    #homeBg, #homeScreen.light #homeBg { background-size:cover; background-position:center;
+      filter:none; mix-blend-mode:normal; animation:none; }
+    #homeScreen .home-shade, #homeScreen.light .home-shade { display:block;
+      background:linear-gradient(90deg,rgba(255,255,255,.84),rgba(255,255,255,.08) 50%,rgba(255,255,255,.35)); }
+    #homeScreen .brand-card { padding:20px; background:rgba(255,255,255,.92); border-left:5px solid #b5091b; border-radius:8px; }
+    #homeScreen .title-main, #homeScreen.light .title-main { color:#171717; text-shadow:none; }
+    #homeScreen .title-main span, #homeScreen.light .title-main span { color:#b5091b; -webkit-text-stroke:0; text-shadow:none; }
+    #homeScreen .eyebrow, #homeScreen.light .eyebrow { color:#a60919; }
+    #homeScreen .subtitle, #homeScreen.light .subtitle { color:#333; border-left-color:#b5091b; }
+    #homeScreen .credit, #homeScreen.light .credit { color:#222; }
+    #homeScreen .profile-pill, #homeScreen.light .profile-pill { background:#f3f3f3; border-color:#ddd; color:#171717; }
+    #homeScreen .coins-badge, #homeScreen.light .coins-badge { color:#a60919; }
+    #homeScreen .menu-panel, #homeScreen.light .menu-panel { background:rgba(255,255,255,.96); border:1px solid #ddd; border-top:5px solid #b5091b; border-radius:12px; box-shadow:0 12px 35px #0003; }
+    #homeScreen .home-layout { grid-template-columns:minmax(0,1fr) minmax(0,360px); overflow-x:hidden; }
+    #homeScreen .btn-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #homeScreen .btn, #homeScreen.light .btn { min-width:0; gap:4px; flex-direction:column; align-items:flex-start; text-align:left; background:#f6f6f6; border-color:#ddd; color:#171717; }
+    #homeScreen .btn span, #homeScreen .btn small { max-width:100%; overflow-wrap:anywhere; }
+    #homeScreen .btn small { letter-spacing:.06em; }
+    #homeScreen .btn small, #homeScreen.light .btn small { color:#555; }
+    #homeScreen .btn:hover, #homeScreen .btn:focus-visible, #homeScreen.light .btn:hover, #homeScreen.light .btn:focus-visible { background:#ececec; color:#171717; border-color:#b5091b; }
+    #homeScreen .btn-primary, #homeScreen.light .btn-primary { background:#b5091b; border-color:#b5091b; color:#fff; box-shadow:none; }
+    #homeScreen .btn-primary small, #homeScreen.light .btn-primary small { color:#fff; }
+    #homeScreen .btn-primary:hover, #homeScreen.light .btn-primary:hover, #homeScreen .btn-primary:focus-visible, #homeScreen.light .btn-primary:focus-visible { background:#8e0715; color:#fff; }
+    #homeScreen .home-foot, #homeScreen.light .home-foot { color:#fff; text-shadow:0 1px 4px #000; }
+    #homeScreen .press-start, #homeScreen.light .press-start { color:#fff; }
+    .modal-card, #setupScreen .modal-card { background:#fff; color:#171717; border:1px solid #d5d5d5; border-top:5px solid #b5091b; box-shadow:0 24px 80px #0008; }
+    .modal-head { border-bottom-color:#ddd; }
+    .modal-head h2, .fc-head, #resTitle { color:#171717 !important; }
+    .btn, .chip { background:#f4f4f4; border-color:#ccc; color:#171717; }
+    .btn:hover, .chip:hover { background:#eee; color:#171717; border-color:#b5091b; }
+    .btn-primary, .btn-primary:hover, .chip.active { background:#b5091b; border-color:#b5091b; color:#fff; }
+    .btn:focus-visible, button:focus-visible { outline-color:#b5091b; }
+    .select-card, .roster-pick { background:#f5f5f5; border-color:#ccc; color:#171717; }
+    .select-card:hover, .roster-pick:hover { background:#eee; }
+    .select-card.selected, .roster-pick.selected { background:#fff0f1; border-color:#b5091b; box-shadow:inset 0 0 0 1px #b5091b; }
+    .select-card h4 span { color:#a60919 !important; }
+    .select-card p, .stat-bars, .roster-pick small, .shop-preview p { color:#555; }
+    .roster-pick strong { color:#171717; }
+    .roster-meta, .roster-pick.selected::after { color:#a60919; }
+    #rosterDetails, .roster-details { background:#f5f5f5; border-left-color:#b5091b; color:#444; }
+    .stat-track { background:#ddd; } .stat-fill { background:#b5091b; }
+    .career-progress, .shop-preview { background:#f6f6f6; border-color:#ddd; color:#171717; }
+    .career-progress b { color:#a60919; }
+    .shop-preview canvas { background:radial-gradient(circle,#ddd,#aaa); }
+    #shopShoes .select-card h4 { color:#171717; }
+    .fc-tape { background:#f6f6f6; border-color:#ddd; }
+    .fc-meta, .fc-side small, .fc-ladder small { color:#555; }
+    .fc-row { border-bottom-color:#ccc; } .fc-row span, .fc-head b, .fc-mid em { color:#a60919; }
+    .fc-mid em { text-shadow:none; } .fc-face { border-color:#fff; box-shadow:4px 4px 0 #b5091b; }
+    .fc-div { background:#f4f4f4; color:#171717; border-color:#ccc; }
+    .fc-div.active { background:#b5091b; color:#fff; border-color:#b5091b; }
+    .fc-div.active i { color:#fff; }
+    .fc-ladder li { background:#f5f5f5; border-left-color:#bbb; }
+    .fc-ladder li b, .fc-ladder u { color:#555; }
+    .fc-ladder li.next { background:#fff0f1; border-left-color:#b5091b; }
+    .fc-ladder li.next u, .fc-ladder li.next b { color:#a60919; }
+    .move-item, .ladder-node { background:#f5f5f5; border-color:#ddd; }
+    .ladder-node.current { background:#fff0f1; border-color:#b5091b; }
+    .kbd { background:#eee; border-color:#ccc; color:#a60919; }
+    .setting-row { border-bottom-color:#ddd; }
+    .profile-pill { background:#f4f4f4; color:#171717; border-color:#ddd; }
+    .coins-badge, .eyebrow { color:#a60919; }
+    #resDesc { color:#555 !important; } #btnQuitHome { color:#a60919 !important; }
+    .fighter-hud { background:rgba(20,20,20,.9); color:#fff; }
+    .fighter-hud.p1, .fighter-hud.p2 { border-top-color:#b5091b; }
+    .timer-box { background:rgba(20,20,20,.9); color:#fff; }
+    .hp-fill { background:linear-gradient(#ff6671,#b5091b); }
+    .stamina-fill { background:linear-gradient(#fff,#bdbdbd); }
+    .energy-fill { background:linear-gradient(90deg,#b5091b,#ff8992); }
+    .atk-btn, .btn-block { background:rgba(20,20,20,.88); color:#fff; border-color:#fff; }
+    .btn-upper, .btn-knee, .btn-spec, .btn-duck, .btn-dash { border-color:#fff; }
+    .atk-btn.pressed, .btn-spec.ready { background:#b5091b; }
+    #rotateHint { background:#171717; }
+    @media (max-width:720px) and (orientation:portrait) { #homeScreen .home-layout { grid-template-columns:minmax(0,1fr); } #homeScreen .brand-card { padding:14px; } }
+    .lobby-matchup { display:flex; gap:10px; align-items:center; width:fit-content; padding:8px 10px; background:#171717; color:#fff; border-radius:6px; }
+    .lobby-matchup div { display:grid; gap:3px; justify-items:center; font-size:9px; text-align:center; }
+    .lobby-matchup canvas { width:68px; height:68px; border-radius:4px; }
+    .lobby-matchup span { color:#ff8590; font-weight:900; font-size:12px; }
+    .home-more summary { padding:8px; cursor:pointer; font-weight:700; }
+    .home-more > .btn, .home-more > .btn-row { margin-top:6px; }
+    .home-more > .btn { width:100%; }
+    .gauntlet-bout { display:grid; grid-template-columns:52px 1fr auto; align-items:center; gap:10px; padding:6px 10px; border:1px solid var(--border); border-radius:5px; }
+    .gauntlet-bout.current { background:#fff0f1; border-color:var(--accent); }
+    .gauntlet-bout canvas { width:52px; height:52px; border-radius:4px; }
+    .gauntlet-bout small { display:block; color:var(--muted); margin-top:4px; }
+    .gauntlet-bout strong { color:var(--accent); font-size:11px; text-transform:uppercase; }
+    .gauntlet-tally { color:var(--accent); text-align:center; }
+    .trophy-art { margin:0 auto; object-fit:contain; }
+    .water-break { max-width:390px; text-align:center; }
+    .water-break .btn { justify-content:center; }
+    .water-break .btn:disabled { opacity:.55; cursor:default; }
   </style>
 </head>
 <body>
@@ -1587,6 +1685,11 @@
           <span>Wins: <span id="homeWins">0</span></span>
           <span id="homeWeaponBadge" style="color:#ff9c78;">Unarmed</span>
         </div>
+        <div class="lobby-matchup" aria-label="Featured fighters">
+          <div><canvas id="lobbyHero" width="240" height="240" aria-hidden="true"></canvas><b id="lobbyHeroName"></b></div>
+          <span>VS</span>
+          <div><canvas id="lobbyRival" width="240" height="240" aria-hidden="true"></canvas><b id="lobbyRivalName"></b></div>
+        </div>
         <div class="credit">Created by Omuhle Khumalo</div>
       </div>
 
@@ -1599,7 +1702,8 @@
           <span>Quick Fight</span>
           <small>Custom Arena &amp; AI</small>
         </button>
-        <button class="btn" id="btnTournament"><span>Championship Tournament</span><small>8 fighters · 7 bouts · one champion</small></button>
+        <button class="btn" id="btnTournament"><span>Championship Tournament</span><small>7 challengers · one trophy</small></button>
+        <details class="home-more" id="homeMore"><summary>More options</summary>
         <div class="btn-row">
           <button class="btn" id="btnTraining"><span>Training Gym</span><small>Permanent upgrades</small></button>
           <button class="btn" id="btnHall"><span>Hall of Fame</span><small>Career legacy</small></button>
@@ -1617,6 +1721,7 @@
           <button class="btn" id="btnHomeMute"><span>Audio</span><small id="homeAudioState">ON</small></button>
         </div>
         <button class="btn" id="btnMoves"><span>Moves &amp; Rules</span><small>Controls and scoring</small></button>
+        </details>
         <button class="btn" id="btnInstall" style="display:none;"><span>Install App</span><small>Play Offline</small></button>
       </div>
     </div>
@@ -1782,8 +1887,9 @@
     <h3 style="color:var(--gold);margin:18px 0 8px;">RIVALRY BOARD</h3><div id="rivalryBoard" style="font-size:13px;color:var(--muted);"></div>
   </div></div>
   <div id="tournamentScreen" class="screen"><div class="modal-card" style="max-width:620px;max-height:88vh;overflow:auto;">
-    <div class="modal-head"><h2>8-Fighter Championship</h2><button class="hud-mini-btn" id="btnCloseTournament">BACK</button></div>
-    <p style="color:var(--muted);font-size:13px;">Win seven consecutive bouts to become champion. A loss restarts the bracket; wins are saved between fights.</p>
+    <div class="modal-head"><h2>The Last Round Trophy Gauntlet</h2><button class="hud-mini-btn" id="btnCloseTournament">BACK</button></div>
+    <p style="color:var(--muted);font-size:13px;">Win seven straight bouts to lift the trophy. Sprint bouts give you 60 seconds, Contender bouts give you 90, and the final gives you two minutes. A loss resets the run; wins are saved between bouts.</p>
+    <img class="trophy-art" src="tournament-trophy.svg" alt="Last Round championship trophy" width="110" height="100" />
     <div id="tournamentBracket" style="display:grid;gap:8px;margin:14px 0;"></div>
     <button class="btn btn-primary" id="btnStartTournament">ENTER TOURNAMENT</button>
     <button class="btn" id="btnResetTournament">RESET TOURNAMENT</button>
@@ -1793,6 +1899,7 @@
     <div class="eyebrow">CHAMPIONSHIP NIGHT</div>
     <canvas id="champCanvas" width="580" height="240" aria-label="Champion celebrating in the ring" style="width:100%;height:auto;border-radius:12px;"></canvas>
     <h2 id="champHeadline">AND THE NEW...</h2><p id="champCaption">The crowd rises as the champion is crowned.</p>
+    <img class="trophy-art" id="champTrophy" src="tournament-trophy.svg" alt="Last Round championship trophy" width="110" height="100" hidden />
     <canvas id="champBelt" width="220" height="90" style="margin:auto;"></canvas>
     <button class="btn btn-primary" id="btnSkipChamp">CONTINUE</button>
   </div></div>
@@ -1809,11 +1916,23 @@
     </div>
   </div>
 
+  <div id="waterBreakScreen" class="screen">
+    <div class="modal-card water-break">
+      <div class="eyebrow">BETWEEN BOUTS</div>
+      <h2 tabindex="-1">Water Break</h2>
+      <p>Take a sip and relax your hands. The next bout waits for you.</p>
+      <p id="waterBreakTime"></p>
+      <button class="btn btn-primary" id="btnEndWaterBreak" disabled>Enter the ring</button>
+      <button class="btn" id="btnLeaveWaterBreak">Return to Home</button>
+    </div>
+  </div>
+
   <!-- RESULTS OVERLAY -->
   <div id="resultScreen" class="screen">
     <div class="modal-card" style="max-width:440px;text-align:center;">
       <div class="eyebrow" id="resModeTag" style="justify-content:center;">DUEL COMPLETE</div>
       <h2 id="resTitle" style="font-size:32px;font-weight:900;color:var(--gold);">VICTORY</h2>
+      <img class="trophy-art" id="resTrophy" src="tournament-trophy.svg" alt="Last Round championship trophy" width="110" height="100" hidden />
       <canvas id="resBelt" width="220" height="90" style="display:none;margin:0 auto;"></canvas>
       <p id="resDesc" style="font-size:13px;color:#d8d0dc;"></p>
       <div class="profile-pill" style="margin:0 auto;">
@@ -1902,6 +2021,7 @@
   }
   const CHAR_IDS = Object.keys(CHARACTERS);
   const TOURNAMENT_OPPONENTS = ['akane', 'raiden', 'sensei', 'kage', 'duke', 'toro', 'baba'];
+  const TOURNAMENT_CLOCKS = [60, 60, 60, 90, 90, 90, 120];
 
   const WEAPONS = {
     // Glove sets (ids kept from the save format). glove: [base, highlight, shadow]
@@ -1911,6 +2031,10 @@
       desc: 'Balanced fight-night gloves. No weaknesses.',
       stats: { power: 70, speed: 78, reach: 70 }
     },
+    pearl: { id:'pearl', name:'Pearl Sparring 14oz', cost:250, range:1, speed:1.02, dmgMul:1.03,
+      glove:['#dedad5','#fff','#696467'], desc:'Padded white leather with a balanced feel.', stats:{ power:74, speed:74, reach:70 } },
+    burgundy: { id:'burgundy', name:'Oxblood Fight 10oz', cost:410, range:1.04, speed:1.12, dmgMul:1.07,
+      glove:['#801827','#f97b88','#320811'], desc:'Firm leather with a tapered cuff.', stats:{ power:81, speed:87, reach:76 } },
     nunchucks: {
       id: 'nunchucks', name: 'Featherlite 8oz', cost: 120,
       range: 1.0, speed: 1.22, dmgMul: 0.9, glove: ['#e8e4dc', '#ffffff', '#8c8880'],
@@ -2015,7 +2139,10 @@
     midnight: { name: 'Midnight Pro', cost: 140, colors: ['#202938', '#8697aa', '#090e19'] },
     crimson: { name: 'Crimson Speed', cost: 190, colors: ['#b51f36', '#ff94a1', '#54121d'] },
     gold: { name: 'Champion Gold', cost: 280, colors: ['#bc8b23', '#ffe49b', '#583a0a'] },
-    electric: { name: 'Electric Blue', cost: 220, colors: ['#235bc5', '#a5d7ff', '#10264e'] }
+    electric: { name: 'Electric Blue', cost: 220, colors: ['#235bc5', '#a5d7ff', '#10264e'] },
+    pearl: { name: 'Pearl Court High Tops', cost: 260, colors: ['#dddcdc', '#fff', '#333238'] },
+    oxblood: { name: 'Oxblood Leather Boots', cost: 335, colors: ['#761b2b', '#f4848a', '#310a11'] },
+    graphite: { name: 'Graphite Mesh Trainers', cost: 310, colors: ['#383d43', '#b4b9bf', '#17191d'] }
   };
 
   const ARENAS = {
@@ -3997,12 +4124,13 @@
 
     // MID: far edge of the canvas, the far-side ropes and both corner posts.
     const cm = bgMidCtx, edge = G - 30, pl = 190, pr = W - 190;
+    const nearLeft = 146, nearRight = W - nearLeft;
     cm.clearRect(0, 0, W, G);
     const strip = cm.createLinearGradient(0, edge, 0, G);
     strip.addColorStop(0, '#dcdcdc'); strip.addColorStop(1, '#c6c6c6');
     cm.fillStyle = strip; cm.fillRect(0, edge, W, 30);
     cm.fillStyle = 'rgba(0,0,0,.45)'; cm.fillRect(0, edge - 2, W, 3);
-    const ropeAccent = ({dojo:'#789ac9',neon:'#ed43aa',emerald:'#21bd83',ocean:'#2a9bdb',sunset:'#e65c33'})[arenaId] || '#e10613';
+    const ropeAccent = '#b5091b';
     const ropeC = [ropeAccent, '#f2f2f2', ropeAccent, '#f2f2f2'];
     for (let i = 0; i < 4; i++) {
       const y = edge - 138 + i * 34;
@@ -4063,31 +4191,27 @@
     cg.font = '800 13px Arial, sans-serif'; cg.fillStyle = 'rgba(255,255,255,.14)'; cg.textAlign = 'center';
     for (let x = 140; x < W; x += 330) cg.fillText('CHAMPIONSHIP  BOXING', x, matH + 27);
 
-    // FRONT: near-side ropes, near corner posts and the ringside press row (drawn over the boxers).
+    // FRONT: near-side ropes, near corner posts (drawn over the boxers).
     bgFrontCache.width = W; bgFrontCache.height = CFG.WORLD_H;
     const fr = bgFrontCtx, base = G + matH;
     fr.clearRect(0, 0, W, CFG.WORLD_H);
-    fr.globalAlpha = .3;    // near ropes stay faint so they never hide the boxers
+    fr.globalAlpha = .52;
     for (let i = 0; i < 4; i++) {
       const y = base - 172 + i * 43;
       fr.strokeStyle = 'rgba(0,0,0,.55)'; fr.lineWidth = 8;
-      fr.beginPath(); fr.moveTo(180, y + 3); fr.quadraticCurveTo(W * .5, y + 11, W - 180, y + 3); fr.stroke();
+      fr.beginPath(); fr.moveTo(nearLeft, y + 3); fr.quadraticCurveTo(W * .5, y + 11, nearRight, y + 3); fr.stroke();
       fr.strokeStyle = ropeC[i]; fr.lineWidth = 5.5;
-      fr.beginPath(); fr.moveTo(180, y); fr.quadraticCurveTo(W * .5, y + 8, W - 180, y); fr.stroke();
+      fr.beginPath(); fr.moveTo(pl, edge - 138 + i * 34); fr.lineTo(nearLeft, y);
+      fr.moveTo(pr, edge - 138 + i * 34); fr.lineTo(nearRight, y); fr.stroke();
+      fr.beginPath(); fr.moveTo(nearLeft, y); fr.quadraticCurveTo(W * .5, y + 8, nearRight, y); fr.stroke();
     }
     fr.globalAlpha = 1;
     for (let side = 0; side < 2; side++) {
-      const x = side ? W - 180 : 180;
+      const x = side ? nearRight : nearLeft;
       fr.fillStyle = '#1f1f24'; fr.fillRect(x - 10, base - 192, 20, 192);
       fr.fillStyle = '#6a6a74'; fr.fillRect(x - 10, base - 192, 5, 192);
       fr.fillStyle = side ? '#245c99' : '#a82a36';
       for (let i = 0; i < 4; i++) fr.fillRect(x - 15, base - 184 + i * 43, 30, 26);
-    }
-    fr.fillStyle = '#050506';
-    for (let x = 60; x < W; x += 58) {     // press row and judges, backs to the camera
-      const hx = x + (rng() - .5) * 22, hy = CFG.WORLD_H - 4 - rng() * 8;
-      fr.beginPath(); fr.arc(hx, hy - 16, 13, 0, Math.PI * 2); fr.fill();
-      fr.fillRect(hx - 22, hy - 6, 44, 20);
     }
   }
 
@@ -4109,13 +4233,11 @@
   function sketchLimb(c, x1, y1, x2, y2, w1, w2, pal) {
     const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
     const nx = -dy / len, ny = dx / len;
-    // Inked forms use a broad shadow plane instead of glossy tube highlights.
-    c.fillStyle = pal[0]; drawLimb(c, x1, y1, x2, y2, w1, w2);
-    c.save(); c.clip(); c.globalAlpha = .26; c.fillStyle = pal[2];
-    c.beginPath(); c.moveTo(x1 - nx * w1, y1 - ny * w1); c.lineTo(x2 - nx * w2, y2 - ny * w2);
-    c.lineTo(x2 - nx * w2 * .15, y2 - ny * w2 * .15); c.lineTo(x1 - nx * w1 * .15, y1 - ny * w1 * .15); c.closePath(); c.fill(); c.restore();
-    drawLimb(c, x1, y1, x2, y2, w1, w2, false);
-    c.save(); c.globalAlpha = .8; c.strokeStyle = pal[2]; c.lineWidth = 1.2; c.stroke(); c.restore();
+    const shade = c.createLinearGradient(x1 - nx * w1, y1 - ny * w1, x1 + nx * w1, y1 + ny * w1);
+    shade.addColorStop(0, pal[2]); shade.addColorStop(.26, pal[0]);
+    shade.addColorStop(.7, pal[0]); shade.addColorStop(1, pal[1]);
+    c.fillStyle = shade; drawLimb(c, x1, y1, x2, y2, w1, w2);
+    c.save(); c.globalAlpha = .48; c.strokeStyle = pal[2]; c.lineWidth = .7; c.stroke(); c.restore();
   }
 
   // Readable face: outlined head, an eye with white and pupil, heavy brow, nose and mouth,
@@ -4179,6 +4301,9 @@
     c.beginPath(); c.ellipse(gx + cs, gy + sn, 6.6, 4.8, a, -2.4, -.3); c.stroke();
     c.strokeStyle = pal[2];
     c.beginPath(); c.ellipse(gx, gy, 9.6, 7.8, a, .3, 2.6); c.stroke();
+    c.save(); c.translate(gx, gy); c.rotate(a);
+    c.strokeStyle = pal[2]; c.lineWidth = .65; c.setLineDash([1, 1]);
+    c.beginPath(); c.ellipse(-1, 0, 7.5, 5.5, 0, -.8, 2.2); c.stroke(); c.restore();
     // Narrow leather specular strip makes the padded glove read more clearly.
     c.save(); c.globalAlpha = .34; c.strokeStyle = '#ffffff'; c.lineWidth = 1.1; c.lineCap = 'round';
     c.beginPath(); c.moveTo(gx - (cs < 0 ? -1 : 1) * 2, gy - 4);
@@ -4186,24 +4311,30 @@
     c.restore();
   }
 
-  function drawLeg(c, hx, hy, kx, ky, fx, fy, dir, skin, trunks, seed, down, shoe) {
+  function drawLeg(c, hx, hy, kx, ky, fx, fy, dir, skin, trunks, seed, down, shoe, muscle, lift, wrap) {
     const boot = (SHOES[shoe] || SHOES.classic).colors;
-    sketchLimb(c, hx, hy, kx, ky, 9.6, 6.6, skin, seed);
-    sketchLimb(c, kx, ky, fx, fy, 6.4, 4.6, skin, seed + 1);
-    sketchLimb(c, hx, hy, hx + (kx - hx) * .62, hy + (ky - hy) * .62, 11, 10.6, trunks, seed + 2);   // trunk leg
-    sketchLimb(c, kx + (fx - kx) * .5, ky + (fy - ky) * .5, fx, fy, 5.4, 5, boot, seed + 3);         // high-top boot
-    if (down) {
-      c.fillStyle = boot[0]; c.beginPath(); c.ellipse(fx, fy - 5, 4, 8, 0, 0, Math.PI * 2); c.fill();
-    } else {
-      c.save(); c.translate(fx,fy); c.scale(dir,1);
-      c.fillStyle=boot[0]; c.strokeStyle=boot[2]; c.lineWidth=1;
-      c.beginPath(); c.moveTo(-5,-11); c.lineTo(4,-11); c.lineTo(6,-6); c.quadraticCurveTo(15,-5,16,-2);
-      c.lineTo(14,0); c.lineTo(-5,0); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle=boot[2]; c.fillRect(-5,0,19,2);
-      c.strokeStyle=boot[1]; c.lineWidth=.8;
-      for (let i=0;i<3;i++) { c.beginPath(); c.moveTo(-3,-6-i*2.4); c.lineTo(3,-6-i*2.4); c.stroke(); }
-      c.restore();
+    sketchLimb(c, hx, hy, kx, ky, 9 + muscle * 2, 6.6, skin, seed);
+    sketchLimb(c, kx, ky, lerp(kx, fx, .79), lerp(ky, fy, .79), 6.1 + muscle, 4.5, skin, seed + 1);
+    sketchLimb(c, hx, hy, hx + (kx - hx) * .62, hy + (ky - hy) * .62, 11, 10.6, trunks, seed + 2);
+    c.save(); c.translate(fx, fy); c.scale(dir, 1);
+    const shinAngle = Math.atan2((fx - kx) * dir, Math.max(1, fy - ky));
+    c.rotate(down ? Math.sign((fx - kx) * dir) * -1.35 : shinAngle * Math.min(.6, lift / 18));
+    const leather = c.createLinearGradient(-6, -7, 12, -12);
+    leather.addColorStop(0, boot[2]); leather.addColorStop(.42, boot[0]); leather.addColorStop(1, boot[1]);
+    c.fillStyle = leather; c.strokeStyle = boot[2]; c.lineWidth = .8;
+    c.beginPath(); c.moveTo(-5, -2); c.lineTo(-6, -14); c.quadraticCurveTo(-2, -17, 4, -14);
+    c.lineTo(6, -8); c.quadraticCurveTo(16, -6, 17, -3);
+    c.quadraticCurveTo(18, 0, 13, 0); c.lineTo(-5, 0); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = boot[2]; c.beginPath(); c.roundRect(-5, -2, 22, 2, 1); c.fill();
+    c.strokeStyle = boot[1]; c.lineWidth = .85;
+    for (let i = 0; i < 4; i++) {
+      c.beginPath(); c.moveTo(-1 + i, -13 + i * 1.9); c.lineTo(4 + i, -12.5 + i * 1.9); c.stroke();
     }
+    if (wrap && !down) {
+      c.strokeStyle = wrap.color; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(-5, -13); c.quadraticCurveTo(-1, -12, 4, -13); c.stroke();
+    }
+    c.restore();
   }
 
   function setJoint(f, key, x, y) {
@@ -4352,7 +4483,7 @@
     const ft = f.fallT * f.fallT * (3 - 2 * f.fallT);   // eased fall progress, 0 standing → 1 flat
     const down = ft > .55;
     const home = Game.state === 'home';
-    const boil = f.idx * 100;   // keep fabric and detail shading stable as the fighter moves
+    const boil = f.idx * 100 + Math.floor(f.animTime * 8) % 3; // slow hand-drawn line variation
 
     const hR = Math.max(.25, 1 - (CFG.GROUND_Y - f.y) / 350);
     c.fillStyle = 'rgba(0,0,0,.42)';
@@ -4394,11 +4525,11 @@
     sketchLimb(c, shX, shY, elLX, elLY, 6.8 * armWidth, 5.4 * armWidth, skin, boil + 1);
     sketchLimb(c, elLX, elLY, handLX, handLY, 5.4 * armWidth, 4.4, skin, boil + 2);
     drawGlove(c, elLX, elLY, handLX, handLY, glove, boil + 3);
-    drawLeg(c, hipX, hipY, kneeLX, kneeLY, footLX, footLY, dir, skin, trunks, boil + 4, down, f.shoes);
+    drawLeg(c, hipX, hipY, kneeLX, kneeLY, footLX, footLY, dir, skin, trunks, boil + 4, down, f.shoes, muscle, Math.max(0, f.y - footLY), ACCESSORIES[accessories.ankles]);
 
     // ---- Torso: lats taper to the waist; sketched chest, ribs and abs ----
     c.save(); c.translate(hipX, hipY); c.rotate(torsoA + Math.PI / 2);
-    const shoulder = 15 + muscle * 3.2;
+    const shoulder = 14 + muscle * 5;
     const torsoShade = c.createLinearGradient(-shoulder, -20, shoulder, -20);
     torsoShade.addColorStop(0, skin[2]); torsoShade.addColorStop(.22, skin[0]);
     torsoShade.addColorStop(.68, skin[0]); torsoShade.addColorStop(1, skin[1]);
@@ -4462,35 +4593,31 @@
     c.restore();
 
     // ---- Neck and head ----
-    sketchLimb(c, shX, shY, headX, headY, 6.2, 5.2, skin, boil + 9);
-    c.save(); c.translate(headX, headY); c.scale(.88, .91); c.translate(-headX, -headY);
-    // Angular profile, jaw and nose stay attached to the animated neck.
-    c.fillStyle = skin[0]; c.strokeStyle = skin[2]; c.lineWidth = 1.1;
-    c.beginPath(); c.moveTo(headX - dir * 8, headY - 8);
-    c.quadraticCurveTo(headX - dir * 12, headY - 2, headX - dir * 9, headY + 5);
-    c.quadraticCurveTo(headX - dir * 6, headY + 12, headX + dir * 3, headY + 12);
-    c.quadraticCurveTo(headX + dir * 9, headY + 11, headX + dir * 9, headY + 5);
-    c.lineTo(headX + dir * 8, headY + 3); c.lineTo(headX + dir * 12, headY + 1);
-    c.lineTo(headX + dir * 9, headY - 3); c.lineTo(headX + dir * 9, headY - 7);
-    c.quadraticCurveTo(headX + dir * 3, headY - 14, headX - dir * 8, headY - 8);
-    c.closePath(); c.fill(); c.stroke();
-    c.save(); c.globalAlpha = .18; c.fillStyle = skin[2]; c.beginPath();
-    c.moveTo(headX-dir*8,headY-7); c.quadraticCurveTo(headX-dir*12,headY+4,headX-dir*5,headY+10);
-    c.lineTo(headX-dir*1,headY+7); c.lineTo(headX-dir*3,headY-9); c.closePath(); c.fill(); c.restore();
+    sketchLimb(c, shX, shY, headX, headY, 5.6, 5.2, skin, boil + 9);
+    const faceShade = c.createLinearGradient(headX - 12, headY - 8, headX + 12, headY + 6);
+    faceShade.addColorStop(0, skin[2]); faceShade.addColorStop(.28, skin[0]);
+    faceShade.addColorStop(.65, skin[1]); faceShade.addColorStop(1, skin[0]);
+    c.fillStyle = faceShade;
+    c.beginPath(); c.ellipse(headX, headY, 10.6, 12.2, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(headX + dir * 4, headY + 5.5, 7.5, 6.5, 0, 0, Math.PI * 2); c.fill();     // jaw
+    c.beginPath(); c.ellipse(headX + dir * 10.5, headY + 1, 2.4, 2.8, 0, 0, Math.PI * 2); c.fill();    // nose
     // (No hatching across the face: it is kept clean so the features stay readable.)
     c.fillStyle = skin[2];
     c.beginPath(); c.ellipse(headX - dir * 6.8, headY + 1, 1.5, 2.4, 0, 0, Math.PI * 2); c.fill();     // ear
     if (ch.hair) {
-      // A connected silhouette sits on the scalp as the head turns and recoils.
-      const hairColor = ch.hair === 5 ? '#b7b1a5' : (ch.hair === 8 ? '#70503d' : '#171311');
-      const height = ch.hair === 2 ? 6 : ch.hair === 9 ? 4 : ch.hair === 5 ? 1 : 2;
-      c.save(); c.translate(headX, headY); c.scale(dir, 1); c.fillStyle = hairColor;
-      c.beginPath(); c.moveTo(-10,-5); c.quadraticCurveTo(-11,-13,-5,-14-height*.5);
-      c.quadraticCurveTo(2,-17-height,8,-13-height*.35); c.quadraticCurveTo(11,-10,10,-6);
-      c.quadraticCurveTo(7,-8,4,-7); c.quadraticCurveTo(-1,-8,-5,-6); c.lineTo(-8,-3); c.closePath(); c.fill();
-      if ([4,7,9].includes(ch.hair)) { c.fillRect(-10,-6,3,6); }
-      c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = .7;
-      c.beginPath(); c.moveTo(-6,-11); c.quadraticCurveTo(0,-15-height*.4,6,-11); c.stroke(); c.restore();
+      c.fillStyle = ch.hair === 5 ? '#c9c3b8' : (ch.hair === 8 ? '#8b6b4c' : '#120c0a');
+      c.beginPath();
+      if (ch.hair === 4 || ch.hair === 6 || ch.hair === 9) {
+        c.ellipse(headX - dir * 1.5, headY - 8, 11.2, 7.2, 0, Math.PI, Math.PI * 2);
+        c.fill();
+        if (ch.hair === 4 || ch.hair === 9) { c.fillRect(headX - 10, headY - 8, 4, 5); c.fillRect(headX + 6, headY - 8, 4, 5); }
+      } else if (ch.hair === 3 || ch.hair === 7) {
+        c.ellipse(headX - dir * 1.5, headY - 8, 11, 6.5, 0, Math.PI, Math.PI * 2); c.fill();
+        c.fillRect(headX - 10, headY - 7, 20, 3);
+      } else {
+        const tall = ch.hair === 2 ? 7 : (ch.hair === 5 ? 2 : ch.hair === 8 ? 4 : 0);
+        c.ellipse(headX - dir * 1.5, headY - 5 - tall, 10.9, 8 + tall, 0, Math.PI, Math.PI * 2); c.fill();
+      }
     }
     if (ch.beard) {
       c.fillStyle = skin[2];
@@ -4554,10 +4681,9 @@
       c.restore();
     }
 
-    c.restore(); // head proportions
     // ---- Near leg and near arm ----
-    drawLeg(c, hipX, hipY, kneeRX, kneeRY, footRX, footRY, dir, skin, trunks, boil + 12, down, f.shoes);
-    sketchLimb(c, shX, shY, elRX, elRY, 7.4 * armWidth, 5.8 * armWidth, skin, boil + 16);
+    drawLeg(c, hipX, hipY, kneeRX, kneeRY, footRX, footRY, dir, skin, trunks, boil + 12, down, f.shoes, muscle, Math.max(0, f.y - footRY), ACCESSORIES[accessories.ankles]);
+    sketchLimb(c, shX, shY, elRX, elRY, (7.1 + muscle * .9) * armWidth, 5.8 * armWidth, skin, boil + 16);
     // Shoulder and biceps highlights remain attached to the arm during punches.
     c.save(); c.globalAlpha = .18 + muscle * .16; c.fillStyle = skin[1];
     c.beginPath(); c.ellipse(shX, shY, 6.5 * armWidth, 5.2 * armWidth, 0, 0, Math.PI * 2); c.fill();
@@ -4586,7 +4712,7 @@
     // Headbands are layered over hair so they remain visible on every fighter style.
     const headItem = ACCESSORIES[accessories.head];
     if (headItem && !down) {
-      c.save(); c.translate(headX,headY); c.scale(.88,.91); c.translate(-headX,-headY); c.strokeStyle = headItem.color; c.lineWidth = 5.2; c.lineCap = 'round';
+      c.save(); c.strokeStyle = headItem.color; c.lineWidth = 5.2; c.lineCap = 'round';
       c.beginPath(); c.moveTo(headX - 10, headY - 6.5);
       c.quadraticCurveTo(headX, headY - 10, headX + 10, headY - 6.5); c.stroke();
       c.fillStyle = headItem.color; c.beginPath();
@@ -4595,7 +4721,7 @@
     }
     const faceItem = ACCESSORIES[accessories.face];
     if (faceItem && !down) {
-      c.save(); c.translate(headX,headY); c.scale(.88,.91); c.translate(-headX,-headY); c.strokeStyle = faceItem.color; c.lineWidth = faceItem.id === 'goldmark' ? 3.8 : 2.8;
+      c.save(); c.strokeStyle = faceItem.color; c.lineWidth = faceItem.id === 'goldmark' ? 3.8 : 2.8;
       c.lineCap = 'round'; c.beginPath(); c.moveTo(headX + dir, headY + 1);
       c.lineTo(headX + dir * 11, headY + 4); c.stroke();
       if (faceItem.id === 'goldmark') {
@@ -4604,26 +4730,15 @@
       }
       c.restore();
     }
-    // Wrist tape is placed just outside each glove cuff, not hidden beneath the mitts.
     const wristItem = ACCESSORIES[accessories.wrists];
     if (wristItem && !down) {
-      c.save(); c.strokeStyle = wristItem.color; c.lineWidth = 3.6; c.lineCap = 'round';
-      for (const wrist of [[handLX, handLY], [handRX, handRY]]) {
-        const wx = wrist[0] - dir * 7;
-        c.beginPath(); c.moveTo(wx - 4, wrist[1] + 2); c.lineTo(wx + 4, wrist[1] + 2); c.stroke();
-        c.beginPath(); c.moveTo(wx - 3.5, wrist[1] + 5); c.lineTo(wx + 3.5, wrist[1] + 5); c.stroke();
+      for (const [ex, ey, hx, hy] of [[elLX, elLY, handLX, handLY], [elRX, elRY, handRX, handRY]]) {
+        const angle = Math.atan2(hy - ey, hx - ex);
+        c.save(); c.translate(hx, hy); c.rotate(angle);
+        c.fillStyle = wristItem.color; c.fillRect(-10, -5, 5, 10);
+        c.strokeStyle = '#ffffff88'; c.lineWidth = .65;
+        c.beginPath(); c.moveTo(-8, -5); c.lineTo(-8, 5); c.stroke(); c.restore();
       }
-      c.restore();
-    }
-    // Ankle wraps follow both feet and remain visible above the boot line.
-    const ankleItem = ACCESSORIES[accessories.ankles];
-    if (ankleItem && !down) {
-      c.save(); c.strokeStyle = ankleItem.color; c.lineWidth = 3.2; c.lineCap = 'round';
-      for (const ankle of [[footLX, footLY], [footRX, footRY]]) {
-        c.beginPath(); c.moveTo(ankle[0] - 5, ankle[1] - 4); c.lineTo(ankle[0] + 5, ankle[1] - 4); c.stroke();
-        c.beginPath(); c.moveTo(ankle[0] - 4, ankle[1] - 1); c.lineTo(ankle[0] + 4, ankle[1] - 1); c.stroke();
-      }
-      c.restore();
     }
     c.restore();
 
@@ -5185,6 +5300,7 @@
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
     if (id) document.getElementById(id).classList.add('active');
+    if (id === 'homeScreen') document.getElementById('homeMore').open = false;
     document.getElementById('homeDuelCaption').style.display = id === 'homeScreen' ? 'flex' : 'none';
   }
 
@@ -5232,6 +5348,12 @@
   }
 
   function refreshHomeStats() {
+    const featured = CHARACTERS[save.selectedCharacter] ? save.selectedCharacter : 'shadow';
+    const rival = featured === 'cobra' ? 'sorokin' : 'cobra';
+    for (const [slot, id] of [['Hero', featured], ['Rival', rival]]) {
+      drawPortrait(document.getElementById('lobby' + slot), id);
+      document.getElementById('lobby' + slot + 'Name').textContent = CHARACTERS[id].name;
+    }
     document.getElementById('homeCoins').textContent = save.coins;
     document.getElementById('homeWins').textContent = save.wins;
     document.getElementById('homeHeroName').textContent = (CHARACTERS[save.selectedCharacter] || CHARACTERS.shadow).name;
@@ -5240,9 +5362,16 @@
 
   function renderTournament() {
     const stage = Math.max(0, Math.min(7, save.tournamentStage || 0));
-    const labels = ['Quarter-final 1','Quarter-final 2','Quarter-final 3','Quarter-final 4','Semi-final 1','Semi-final 2','GRAND FINAL'];
     const wrap = document.getElementById('tournamentBracket');
-    wrap.innerHTML = labels.map((label,i) => `<div style="padding:10px;border:1px solid ${i < stage ? 'var(--gold)' : 'var(--border)'};background:${i < stage ? 'rgba(212,175,55,.12)' : 'rgba(255,255,255,.03)'};display:flex;justify-content:space-between;gap:10px;"><b>${label}</b><span>${i < stage ? '✓ WON' : i === stage ? 'UP NEXT' : 'LOCKED'}</span></div>`).join('') + `<div style="padding:12px;text-align:center;border:2px solid var(--gold);color:var(--gold);font-weight:900;">${stage >= 7 ? 'CHAMPION CROWNED · ' + save.tournamentTitles + ' TITLES' : 'CHAMPIONSHIP PROGRESS · ' + stage + '/7 WINS'}</div>`;
+    wrap.innerHTML = TOURNAMENT_OPPONENTS.map((id, i) => {
+      const phase = i < 3 ? 'Sprint' : i < 6 ? 'Contender' : 'Trophy Final';
+      return `<div class="gauntlet-bout${i === stage ? ' current' : ''}">
+        <canvas width="240" height="240" data-fighter="${id}" aria-hidden="true"></canvas>
+        <div><b>${CHARACTERS[id].name}</b><small>${phase} · ${TOURNAMENT_CLOCKS[i]}s · Bout ${i + 1}</small></div>
+        <strong>${i < stage ? 'Won' : i === stage ? 'Up next' : 'Locked'}</strong>
+      </div>`;
+    }).join('') + `<b class="gauntlet-tally">${stage}/7 wins · ${save.tournamentTitles || 0} trophies earned</b>`;
+    wrap.querySelectorAll('canvas').forEach(cv => drawPortrait(cv, cv.dataset.fighter));
     document.getElementById('btnStartTournament').textContent = stage >= 7 ? 'START A NEW TOURNAMENT' : stage ? 'CONTINUE TOURNAMENT' : 'ENTER TOURNAMENT';
   }
 
@@ -5270,7 +5399,32 @@
     document.getElementById('rivalryBoard').innerHTML = rivals.length ? rivals.map(([name,r])=>`<div style="padding:8px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><b>${name}</b><span>${r.wins||0}W - ${r.losses||0}L · ${r.fights||0} fights</span></div>`).join('') : 'No rivalries yet. Fight opponents repeatedly to build your rivalry record.';
   }
 
+  const WATER_BREAK_MS = 12000;
+  let waterBreakUntil = 0, waterBreakTimer;
+  const endBreakButton = document.getElementById('btnEndWaterBreak');
+  endBreakButton.onclick = () => { if (performance.now() >= waterBreakUntil) startMatch(); };
+  document.getElementById('btnLeaveWaterBreak').onclick = () => {
+    clearInterval(waterBreakTimer);
+    returnHome();
+  };
+
   function startMatch() {
+    clearInterval(waterBreakTimer);
+    if (performance.now() < waterBreakUntil) {
+      clearInputs();
+      Game.state = 'break';
+      showScreen('waterBreakScreen');
+      document.querySelector('#waterBreakScreen h2').focus();
+      const tick = () => {
+        const seconds = Math.max(0, Math.ceil((waterBreakUntil - performance.now()) / 1000));
+        endBreakButton.disabled = seconds > 0;
+        document.getElementById('waterBreakTime').textContent = seconds ? `${seconds}s until the ring is ready` : 'Ready when you are';
+        if (seconds === 0) clearInterval(waterBreakTimer);
+      };
+      waterBreakTimer = setInterval(tick, 250);
+      tick();
+      return;
+    }
     clearInputs();
     Game.state = 'fight';
     document.getElementById('app').classList.add('playing');
@@ -5279,7 +5433,6 @@
     Game.hitstop = 0;
     Game.shake = 0;
     Game.timeScale = 1;
-    Game.refX = 740;
 
     for (let i = 0; i < stains.length; i++) stains[i].a = 0;   // fresh canvas for a new fight
     CFG.ROUNDS_TO_WIN = 1;            // one two-minute bout, with stoppages possible
@@ -5317,6 +5470,7 @@
       Game.p2.belt = !!stage.titleFight && !stage.defence;
       CFG.ROUNDS_TO_WIN = 1;
     } else if (Game.mode === 'tournament') {
+      if (save.tournamentStage >= 7) { save.tournamentStage = 0; persistSave(); }
       const stageIndex = Math.min(6, save.tournamentStage || 0);
       const opponentId = TOURNAMENT_OPPONENTS[stageIndex];
       const opponent = CHARACTERS[opponentId];
@@ -5379,7 +5533,7 @@
 
   function startRound(num) {
     Game.roundNum = num;
-    Game.roundTimer = CFG.ROUND_TIME;
+    Game.roundTimer = Game.mode === 'tournament' ? TOURNAMENT_CLOCKS[Math.min(6, save.tournamentStage || 0)] : CFG.ROUND_TIME;
     Game.roundPhase = 'intro';
     Game.phaseTimer = 1.75;
     Game.timeScale = 1;
@@ -5427,6 +5581,7 @@
   function finishMatch() {
     Game.roundPhase = 'over';
     Game.state = 'result';
+    waterBreakUntil = performance.now() + WATER_BREAK_MS;
     document.getElementById('app').classList.remove('playing');
     if (screen.orientation && typeof screen.orientation.unlock === 'function') screen.orientation.unlock();
     Game.timeScale = 1;
@@ -5438,6 +5593,7 @@
     let reward = 0;
 
     showBelt(null);
+    document.getElementById('resTrophy').hidden = true;
     if (Game.mode === 'story') {
       reward = finishCareerBout(p1Won);
       document.getElementById('btnResultRematch').style.display = 'none';
@@ -5454,7 +5610,7 @@
           document.getElementById('resTitle').textContent = 'TOURNAMENT CHAMPION!';
           document.getElementById('resDesc').textContent = `You defeated the seven-fighter field and claimed the LAST ROUND Championship Trophy!`;
           document.getElementById('btnNextOrRematch').textContent = 'NEW TOURNAMENT';
-          showBelt('#e6bd4a');
+          document.getElementById('resTrophy').hidden = false;
           save.tournamentStage = 7;
         } else {
           document.getElementById('resTitle').textContent = 'ADVANCED!';
@@ -5522,7 +5678,11 @@
     const caption = document.getElementById('champCaption');
     headline.textContent = 'THE FINAL BELL';
     caption.textContent = `${Game.p1.name} has conquered ${Game.p2.name}.`;
-    drawBeltIcon(document.getElementById('champBelt'), '#e8bd4e');
+    const trophy = Game.mode === 'tournament';
+    document.getElementById('champTrophy').hidden = !trophy;
+    const belt = document.getElementById('champBelt');
+    belt.hidden = trophy;
+    if (!trophy) drawBeltIcon(belt, '#e8bd4e');
     const canvas = document.getElementById('champCanvas'), c = canvas.getContext('2d');
     const actor = createFighter(0, Game.p1.name, 322, 1, save.equippedWeapon, save.equippedAura, false, false, Game.p1.characterId);
     actor.state = 'victory';
@@ -5674,8 +5834,6 @@
     updateFighterPhysics(Game.p1);
     updateFighterPhysics(Game.p2);
     resolvePushApart(Game.p1, Game.p2);
-    const refTarget = Math.max(180, Math.min(940, (Game.p1.x + Game.p2.x) * .5 + 180));
-    Game.refX = lerp(Game.refX ?? refTarget, refTarget, .025);
 
     // Keep the previous pose for display interpolation while collision stays deterministic.
     lerpPose(Game.p1.previousPose, Game.p1.pose, 1);
@@ -5805,30 +5963,6 @@
     }
     ctx.globalAlpha = 1; ctx.shadowBlur = 0;
 
-    // The official follows the action at a measured pace, signalling the count.
-    ctx.save();
-    const refX = Game.refX ?? 740, refY = CFG.GROUND_Y - 18;
-    const counting = Game.p1.state === 'knockdown' || Game.p2.state === 'knockdown' || Game.roundPhase === 'ko';
-    ctx.translate(refX, refY); ctx.globalAlpha = .88;
-    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, 1, 27, 5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#1b2331'; ctx.lineWidth = 13; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-8,-52); ctx.lineTo(-10,-10); ctx.moveTo(8,-52); ctx.lineTo(10,-10); ctx.stroke();
-    ctx.fillStyle = '#151920'; ctx.beginPath(); ctx.ellipse(-12,-5,10,4,0,0,Math.PI*2); ctx.ellipse(12,-5,10,4,0,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#aabed0'; ctx.beginPath(); ctx.moveTo(-19,-105); ctx.quadraticCurveTo(0,-112,19,-105);
-    ctx.lineTo(17,-56); ctx.quadraticCurveTo(0,-52,-17,-56); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#e2edf4'; ctx.beginPath(); ctx.moveTo(-8,-105); ctx.lineTo(0,-94); ctx.lineTo(8,-105); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#202631'; ctx.fillRect(-6,-101,12,3); ctx.fillRect(-17,-59,34,4);
-    ctx.strokeStyle = '#aabed0'; ctx.lineWidth = 10; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-18,-99); ctx.lineTo(-29,-67); ctx.moveTo(18,-99);
-    ctx.lineTo(counting ? 36 : 29, counting ? -126 : -67); ctx.stroke();
-    ctx.fillStyle = '#d7e0e6'; ctx.beginPath(); ctx.arc(-29,-66,5,0,Math.PI*2);
-    ctx.arc(counting ? 36 : 29, counting ? -126 : -66,5,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#ad7b60'; ctx.fillRect(-4,-111,8,8);
-    ctx.beginPath(); ctx.ellipse(0,-119,11,13,0,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#352e2b'; ctx.beginPath(); ctx.ellipse(0,-125,11,7,0,Math.PI,Math.PI*2); ctx.fill();
-    ctx.strokeStyle = '#5c4035'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-5,-120); ctx.lineTo(-2,-120); ctx.moveTo(2,-120); ctx.lineTo(5,-120); ctx.stroke();
-    ctx.restore();
-
     // Draw boxers: whoever is on the canvas is drawn last so he lies in front.
     // Blood stains soaked into the canvas (flattened by perspective).
     ctx.fillStyle = '#6e0a0e';
@@ -5846,7 +5980,7 @@
     drawBoxer(ctx, p1Down ? Game.p2 : Game.p1, poseAlpha);
     drawBoxer(ctx, p1Down ? Game.p1 : Game.p2, poseAlpha);
 
-    // Near-side ropes, corner posts and press row in front of the action.
+    // Near-side ropes, corner posts in front of the action.
     ctx.drawImage(bgFrontCache, -80 - camDelta * 0.16, 0);
 
     // Draw Pooled Particles
@@ -6210,22 +6344,22 @@
       </div>
       <div class="fc-divs">${tabs}</div>
       <div class="fc-head"><span>${dv.name} Division · ${dv.belt}</span><b>${status}</b></div>
-      <div class="fc-meta" style="margin-top:8px;padding:10px 12px;border:1px solid rgba(225,6,19,.55);border-radius:8px;background:linear-gradient(110deg,rgba(225,6,19,.18),rgba(12,12,14,.92));display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <strong style="color:#ff7777;letter-spacing:1px">${st.challenge || 'CAREER CHALLENGE'}</strong>
-        <span style="color:#f5d6a0;font-weight:900">AI LEVEL: ${(st.diff || 'normal').toUpperCase()} · REWARD ${st.reward} COINS</span>
+      <div class="fc-meta" style="margin-top:8px;padding:10px 12px;border:1px solid rgba(225,6,19,.55);border-radius:8px;background:#fff0f1;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <strong style="color:#a60919;letter-spacing:1px">${st.challenge || 'CAREER CHALLENGE'}</strong>
+        <span style="color:#333;font-weight:900">AI LEVEL: ${(st.diff || 'normal').toUpperCase()} · REWARD ${st.reward} COINS</span>
       </div>
       <div class="fc-meta" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
-        ${['WBC','WBA','IBF','WBO'].map((org,n)=>`<span style="padding:5px 9px;border:1px solid rgba(245,185,66,.45);border-radius:5px;background:rgba(245,185,66,.08);font-weight:900;letter-spacing:1px;color:#f3d58b">${org} ${champ ? 'CHAMPION' : 'TITLE ROUTE'}</span>`).join('')}
+        ${['WBC','WBA','IBF','WBO'].map((org,n)=>`<span style="padding:5px 9px;border:1px solid rgba(181,9,27,.35);border-radius:5px;background:#fff0f1;font-weight:900;letter-spacing:1px;color:#a60919">${org} ${champ ? 'CHAMPION' : 'TITLE ROUTE'}</span>`).join('')}
       </div>
-      <div class="fc-meta" style="margin:8px 0;padding:12px;border:1px solid rgba(245,185,66,.4);background:linear-gradient(120deg,rgba(245,185,66,.12),rgba(10,10,10,.65));border-radius:9px;line-height:1.5;color:#f4e7c2">
-        <strong style="display:block;letter-spacing:1.2px;color:#f5c45c;margin-bottom:4px">ROAD TO THE BELT · CAREER STORY</strong>
+      <div class="fc-meta" style="margin:8px 0;padding:12px;border:1px solid #ddd;background:#f6f6f6;border-radius:9px;line-height:1.5;color:#333">
+        <strong style="display:block;letter-spacing:1.2px;color:#a60919;margin-bottom:4px">ROAD TO THE BELT · CAREER STORY</strong>
         ${champ ? `THE CHAMPION’S TEST — ${me.name} has the ${dv.name} belt. Every defence adds to the legacy; the next challenger wants to end the reign.` :
           cr.lostTo[dNow] != null ? `THE COMEBACK — The setback is part of the story. ${me.name} gets another shot, but the division has not forgotten the last result.` :
           `THE CONTENDER’S CLIMB — Fight ${idx + 1} of ${total}. ${idx === 0 ? `A first win puts ${me.name} on the rankings board.` : `The pressure rises as ${me.name} closes in on the title shot.`} ${st.name} is known as the ${st.title.toLowerCase()}.` }
-        <span style="display:block;margin-top:5px;color:#d6c9a5">Win to climb the rankings. Losses cost ground; a failed title challenge sends you back two places.</span>
+        <span style="display:block;margin-top:5px;color:#555">Win to climb the rankings. Losses cost ground; a failed title challenge sends you back two places.</span>
       </div>
       <div class="fc-tape">
-        <div class="fc-side"><canvas class="fc-face" width="240" height="240" data-char="${heroId}"></canvas><strong>${me.name}</strong><small>${me.title}</small><small style="color:#e8c36b">${me.signature || "Fight-night kit"}</small></div>
+        <div class="fc-side"><canvas class="fc-face" width="240" height="240" data-char="${heroId}"></canvas><strong>${me.name}</strong><small>${me.title}</small><small style="color:#a60919">${me.signature || "Fight-night kit"}</small></div>
         <div class="fc-mid">
           <em>VS</em>
           ${row('Speed', Math.round(me.speed * 100), Math.round(opp.speed * 100))}
@@ -6234,7 +6368,7 @@
           ${row('Height', formatHeight(me.height), formatHeight(opp.height))}
           <div class="fc-meta">${ARENA_NAMES[st.arena]} &middot; ${st.diff.toUpperCase()} &middot; Purse ${st.reward}c</div>
         </div>
-        <div class="fc-side"><canvas class="fc-face" width="240" height="240" data-char="${st.character}"></canvas><strong>${st.name}</strong><small>${st.title}</small><small style="color:#e8c36b">${opp.signature || "Fight-night kit"}</small></div>
+        <div class="fc-side"><canvas class="fc-face" width="240" height="240" data-char="${st.character}"></canvas><strong>${st.name}</strong><small>${st.title}</small><small style="color:#a60919">${opp.signature || "Fight-night kit"}</small></div>
       </div>
       <ol class="fc-ladder">${ladder.map((s, i) => `
         <li class="${i < idx ? 'done' : i === idx ? 'next' : 'locked'}">
@@ -6610,7 +6744,7 @@
   document.getElementById('btnCloseTraining').onclick = () => { AudioSys.playUI(); showScreen('homeScreen'); };
   document.getElementById('btnCloseHall').onclick = () => { AudioSys.playUI(); showScreen('homeScreen'); };
   document.getElementById('btnCloseTournament').onclick = () => { AudioSys.playUI(); showScreen('homeScreen'); };
-  document.getElementById('btnStartTournament').onclick = () => { AudioSys.unlock(); AudioSys.playUI(); if ((save.tournamentStage||0)>=7) save.tournamentStage=0; Game.mode='tournament'; Game.state='setup'; openSetup('tournament'); startMatch(); };
+  document.getElementById('btnStartTournament').onclick = () => { AudioSys.unlock(); AudioSys.playUI(); Game.mode='tournament'; startMatch(); };
   document.getElementById('btnResetTournament').onclick = () => { save.tournamentStage=0; persistSave(); renderTournament(); showToast('Tournament bracket reset'); };
   document.getElementById('btnCloseArmory').onclick = () => { AudioSys.playUI(); showScreen('homeScreen'); };
   document.getElementById('btnCloseMoves').onclick = () => {
@@ -6659,7 +6793,6 @@
   // Results Screen Buttons
   document.getElementById('btnNextOrRematch').onclick = () => {
     AudioSys.playUI();
-    if (Game.mode === 'tournament' && (save.tournamentStage||0) >= 7) { save.tournamentStage = 0; persistSave(); }
     startMatch();
   };
   document.getElementById('btnResultRematch').onclick = () => { AudioSys.playUI(); startMatch(); };
