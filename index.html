@@ -1557,6 +1557,27 @@
     #homeScreen .home-more summary:focus-visible, #homeScreen .home-play summary:focus-visible { outline:2px solid #fff; outline-offset:2px; }
     .modal-head { border-bottom:2px solid #1c1c1e; }
     .tournament-prize { border-left:4px solid #1c1c1e; }
+    @media (orientation:landscape) {
+      /* Show the full supplied photo with softly filled sides on wide screens. */
+      #homeBg, #homeScreen.light #homeBg { background-size:cover; overflow:hidden; }
+      #homeBg::before, #homeBg::after { content:""; position:absolute; inset:0; background-image:inherit; background-repeat:no-repeat; background-position:center; }
+      #homeBg::before { background-size:cover; filter:blur(18px) brightness(.85); transform:scale(1.08); }
+      #homeBg::after { left:50%; right:auto; width:min(100%, 100vh); transform:translateX(-50%); background-size:contain; mask-image:linear-gradient(90deg,transparent,black 5%,black 95%,transparent); }
+    }
+    @media (orientation:landscape) and (max-height:500px) {
+      #homeScreen .home-layout { grid-template-columns:minmax(0,1fr) minmax(180px, min(300px, 39vw)); gap:clamp(24px, 8vw, 100px); }
+      #homeScreen .brand-card { max-width:320px; padding:10px 14px; gap:6px; }
+      #homeScreen .title-main { font-size:clamp(36px,12vh,54px); }
+      #homeScreen .title-main::after { bottom:-4px; height:3px; }
+      #homeScreen .subtitle { font-size:11px; line-height:1.25; margin-top:5px; }
+      #homeScreen .profile-pill { padding:6px 8px; font-size:10px; flex-wrap:wrap; gap:4px 10px; }
+      #homeScreen .lobby-matchup { margin-top:2px; max-width:300px; }
+      #homeScreen .lobby-matchup canvas { height:clamp(42px,15vh,70px); }
+      #homeScreen .lobby-matchup figcaption { padding:3px 6px; font-size:9px; }
+      #homeScreen .credit { font-size:10px; }
+      #homeScreen .menu-panel { padding:10px; gap:6px; }
+      #homeScreen .btn { padding:8px 12px; }
+    }
     .water-break { max-width:390px; text-align:center; }
     .water-break .btn { justify-content:center; }
     #waterBreakScreen .btn:disabled, #resultScreen .btn:disabled { opacity:.58; cursor:default; }
@@ -2914,6 +2935,7 @@
       state: 'idle',    // idle, move, jump, crouch, dash, attack, block, hit, guardBreak, knockdown, getup, victory, death
       stateTimer: 0,
       animTime: 0,
+      footwork: { x, phase:0, blend:0, direction:1 },
       moveName: null,
       moveFrame: 0,
       moveHitDone: false,
@@ -2992,6 +3014,7 @@
     f.impactFrames = 0; f.impactPower = 0; f.impactSlide = 0;
     f.fallT = 0; f.fallFwd = false; f.duckTimer = 0; f.celebT = 0;
     f.pose = clonePose(POSES.idle);
+    f.footwork = { x, phase:0, blend:0, direction:1 };
     for (let i = 0; i < f.trail.length; i++) f.trail[i].active = false;
     for (let i = 0; i < f.ribbon.length; i++) {
       f.ribbon[i].x = x - facing * i * 9;
@@ -4375,28 +4398,18 @@
     c.restore();
   }
 
-  function drawLeg(c, hx, hy, kx, ky, fx, fy, dir, skin, trunks, seed, down, boot, muscle) {
+  function drawLeg(c, hx, hy, kx, ky, fx, fy, dir, skin, trunks, seed, down, shoe, muscle, wrap, rear) {
+    if (rear) { c.save(); c.globalAlpha = .83; }
     sketchLimb(c, hx, hy, kx, ky, 10 + muscle * 2.4, 6.6, skin, seed);
-    sketchLimb(c, kx, ky, fx, fy, 6.4 + muscle * 1.7, 4.6, skin, seed + 1);
-    sketchLimb(c, hx, hy, hx + (kx - hx) * .62, hy + (ky - hy) * .62, 11, 10.6, trunks, seed + 2);   // trunk leg
-    sketchLimb(c, kx + (fx - kx) * .5, ky + (fy - ky) * .5, fx, fy, 5.4, 5, boot, seed + 3);         // high-top boot
-    c.fillStyle = boot[0];
-    c.beginPath();
-    if (down) c.ellipse(fx, fy - 5, 4, 8, 0, 0, Math.PI * 2);
-    else c.ellipse(fx + dir * 5, fy - 2.5, 9, 4, 0, 0, Math.PI * 2);
-    c.fill();
-    if (!down) {
-      c.fillStyle = '#16110f'; c.fillRect(fx + dir * 5 - 9, fy, 18, 1.6);
-      // Laces stay attached to the boot as the leg moves.
-      const dx = fx - kx, dy = fy - ky, length = Math.hypot(dx,dy) || 1;
-      const nx = -dy / length, ny = dx / length;
-      c.save(); c.strokeStyle = boot[1]; c.lineWidth = .8;
-      for (let i = 0; i < 3; i++) {
-        const t = .69 + i * .08, x = lerp(kx,fx,t), y = lerp(ky,fy,t);
-        c.beginPath(); c.moveTo(x - nx * 2, y - ny * 2); c.lineTo(x + nx * 2, y + ny * 2); c.stroke();
-      }
-      c.restore();
-    }
+    const calfX = lerp(kx,fx,.76), calfY = lerp(ky,fy,.76);
+    sketchLimb(c, kx, ky, calfX, calfY, 6.4 + muscle * 1.7, 4.2, skin, seed + 1);
+    sketchLimb(c, hx, hy, hx + (kx - hx) * .62, hy + (ky - hy) * .62, 11, 10.6, trunks, seed + 2);
+    const lift = Math.max(0, hy + 54 - fy);
+    const angle = down ? -1.2 : -Math.min(.14, lift * .025);
+    // Keep a rolled toe above the mat.
+    const soleLift = Math.max(0, -Math.sin(angle) * 7);
+    drawShoe(c, shoe, fx, fy - soleLift, dir, angle, wrap);
+    if (rear) c.restore();
   }
 
   function setJoint(f, key, x, y) {
@@ -4480,21 +4493,47 @@
     // Legs blend from the standing pose to lying flat as the fall progresses.
     const legLie = ld === 1 ? 0 : Math.PI;
     const hipLA = lerp((90 + p.hipL * dir) * deg, legLie, ft);
-    const kneeLX = hipX + Math.cos(hipLA) * 28;
+    let kneeLX = hipX + Math.cos(hipLA) * 28;
     let kneeLY = hipY + Math.sin(hipLA) * 28;
     const shinLA = hipLA + lerp(p.kneeL * dir * deg, ld * .18, ft);
-    const footLX = kneeLX + Math.cos(shinLA) * 28;
+    let footLX = kneeLX + Math.cos(shinLA) * 28;
     let footLY = kneeLY + Math.sin(shinLA) * 28;
     const hipRA = lerp((90 + p.hipR * dir) * deg, legLie, ft);
-    const kneeRX = hipX + Math.cos(hipRA) * 28;
+    let kneeRX = hipX + Math.cos(hipRA) * 28;
     let kneeRY = hipY + Math.sin(hipRA) * 28;
     const shinRA = hipRA + lerp(p.kneeR * dir * deg, ld * .12, ft);
-    const footRX = kneeRX + Math.cos(shinRA) * 28;
+    let footRX = kneeRX + Math.cos(shinRA) * 28;
     let footRY = kneeRY + Math.sin(shinRA) * 28;
     if (f.grounded && ft < 1) {           // plant the lower foot; the plant fades out as he goes down
       const plant = (f.y - Math.max(footLY, footRY)) * (1 - ft);
       hipY += plant; shY += plant; headY += plant;
       kneeLY += plant; kneeRY += plant; footLY += plant; footRY += plant;
+    }
+
+    // Step-and-follow: a planted shoe moves opposite the body, then lifts to
+    // catch up. The lead and rear alternate while retaining their stance.
+    if (f.grounded && ft === 0 && (f.state === 'move' || f.state === 'idle') && f.footwork.blend > 0) {
+      const walk = f.footwork, stride = 10;
+      const leg = (base, offset) => {
+        const phase = (walk.phase + offset) % 1;
+        const planted = phase < .6;
+        const swing = planted ? 0 : (phase - .6) / .4;
+        const ease = swing * swing * (3 - 2 * swing);
+        const shift = planted ? (0.3 - phase) * stride : (-.3 + ease * .6) * stride;
+        return { x:hipX + dir * (base + shift * walk.direction), y:f.y - Math.sin(swing * Math.PI) * 4 };
+      };
+      const lead = leg(8,0), rear = leg(-19,.5);
+      footLX = lerp(footLX, lead.x, walk.blend); footLY = lerp(footLY, lead.y, walk.blend);
+      footRX = lerp(footRX, rear.x, walk.blend); footRY = lerp(footRY, rear.y, walk.blend);
+      // Reconstruct bent knees between pelvis and each planted or lifted shoe.
+      const knee = (x,y) => {
+        const dx = x-hipX, dy = y-hipY, len = Math.hypot(dx,dy) || 1;
+        const bend = Math.sqrt(Math.max(0, 28 * 28 - len * len / 4));
+        return { x:hipX + dx/2 + dir * dy/len * bend, y:hipY + dy/2 - dir * dx/len * bend };
+      };
+      const leftKnee = knee(footLX,footLY), rightKnee = knee(footRX,footRY);
+      kneeLX = lerp(kneeLX,leftKnee.x,walk.blend); kneeLY = lerp(kneeLY,leftKnee.y,walk.blend);
+      kneeRX = lerp(kneeRX,rightKnee.x,walk.blend); kneeRY = lerp(kneeRY,rightKnee.y,walk.blend);
     }
 
     // Arms go limp and settle on the canvas (reaching past the head on a forward fall).
@@ -4534,6 +4573,7 @@
     const trunks = ch.trunks || BOOT;
     const trim = f.ragePhase ? '#ef4444' : (AURAS[f.auraId] || AURAS.ember).color;
     const accessories = f.accessories || {};
+    const shoe = SHOES[f.shoes] || SHOES.classic, ankleWrap = ACCESSORIES[accessories.ankles];
     const muscle = ch.muscle || .6;
     const ft = f.fallT * f.fallT * (3 - 2 * f.fallT);   // eased fall progress, 0 standing → 1 flat
     const down = ft > .55;
@@ -4580,7 +4620,7 @@
     sketchLimb(c, shX, shY, elLX, elLY, 7.2 + muscle * 2, 5.4 + muscle * .7, skin, boil + 1);
     sketchLimb(c, elLX, elLY, handLX, handLY, 5.4, 4.4, skin, boil + 2);
     drawGlove(c, elLX, elLY, handLX, handLY, glove, boil + 3);
-    drawLeg(c, hipX, hipY, kneeLX, kneeLY, footLX, footLY, dir, skin, trunks, boil + 4, down, (SHOES[f.shoes] || SHOES.classic).colors, muscle);
+    drawLeg(c, hipX, hipY, kneeLX, kneeLY, footLX, footLY, dir, skin, trunks, boil + 4, down, shoe, muscle, ankleWrap, false);
 
     // ---- Torso: lats taper to the waist; sketched chest, ribs and abs ----
     c.save(); c.translate(hipX, hipY); c.rotate(torsoA + Math.PI / 2);
@@ -4729,7 +4769,7 @@
     }
 
     // ---- Near leg and near arm ----
-    drawLeg(c, hipX, hipY, kneeRX, kneeRY, footRX, footRY, dir, skin, trunks, boil + 12, down, (SHOES[f.shoes] || SHOES.classic).colors, muscle);
+    drawLeg(c, hipX, hipY, kneeRX, kneeRY, footRX, footRY, dir, skin, trunks, boil + 12, down, shoe, muscle, ankleWrap, true);
     sketchLimb(c, shX, shY, elRX, elRY, 7.8 + muscle * 2.4, 5.8 + muscle * .7, skin, boil + 16);
     sketchLimb(c, elRX, elRY, handRX, handRY, 5.8 + muscle, 4.7, skin, boil + 17);
     if (f.energy >= CFG.MAX_ENERGY) { c.shadowColor = trim; c.shadowBlur = 12; }   // K.O. punch ready
@@ -4784,16 +4824,6 @@
       }
       c.restore();
     }
-    // Ankle wraps follow both feet and remain visible above the boot line.
-    const ankleItem = ACCESSORIES[accessories.ankles];
-    if (ankleItem && !down) {
-      c.save(); c.strokeStyle = ankleItem.color; c.lineWidth = 3.2; c.lineCap = 'round';
-      for (const ankle of [[footLX, footLY], [footRX, footRY]]) {
-        c.beginPath(); c.moveTo(ankle[0] - 5, ankle[1] - 4); c.lineTo(ankle[0] + 5, ankle[1] - 4); c.stroke();
-        c.beginPath(); c.moveTo(ankle[0] - 4, ankle[1] - 1); c.lineTo(ankle[0] + 4, ankle[1] - 1); c.stroke();
-      }
-      c.restore();
-    }
     c.restore();
 
 
@@ -4822,6 +4852,14 @@
   }
 
   function updateFighterPose(f) {
+    const walk = f.footwork, dx = f.x - walk.x;
+    walk.x = f.x;
+    const stepping = f.grounded && f.state === 'move' && Math.abs(dx) > .02;
+    if (stepping) {
+      walk.direction = Math.sign(dx) * f.facing;
+      walk.phase = (walk.phase + Math.abs(dx) / (CFG.FIGHTER_SCALE * (f.character.buildX || 1) * 10)) % 1;
+    }
+    walk.blend = approach(walk.blend, stepping ? 1 : 0, .14);
     let target = POSES.idle;
     let rate = 0.24;
 
@@ -4876,15 +4914,14 @@
       // Procedural Walk / Run Cycle
       const cyc = f.animTime * (Math.abs(f.vx) > 250 ? 11.5 : 8.5);
       const s = Math.sin(cyc);
-      const c = Math.cos(cyc);
       const wPose = clonePose(POSES.idle);
       // Boxing shuffle: feet never cross, the guard stays up and the head bobs.
       wPose.torso = 12 + s * 3;
       wPose.hipY = 4 + Math.abs(s) * 3;
-      wPose.hipL = -22 + s * 13;
-      wPose.kneeL = 28 + c * 10;
-      wPose.hipR = 24 + s * 13;
-      wPose.kneeR = 18 - c * 8;
+      wPose.hipL = -22;
+      wPose.kneeL = 28;
+      wPose.hipR = 24;
+      wPose.kneeR = 18;
       wPose.shL = -22 + s * 3;
       wPose.shR = -42 - s * 3;
       target = wPose;
@@ -6216,41 +6253,53 @@
     c.beginPath(); c.moveTo(48,58); c.quadraticCurveTo(51,59,54,58); c.moveTo(66,58); c.quadraticCurveTo(69,59,72,58); c.stroke();
   }
 
+  // A consistent product-card stage for every item in the store.
+  function drawItemBackdrop(c, cv) {
+    c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cv.width,cv.height);
+    const bg = c.createLinearGradient(0,0,0,cv.height);
+    bg.addColorStop(0,'#f1f1ef'); bg.addColorStop(1,'#d1d1ce');
+    c.fillStyle=bg; c.fillRect(0,0,cv.width,cv.height);
+    c.fillStyle='#b5091b'; c.fillRect(0,0,cv.width,4);
+    c.fillStyle='rgba(18,18,20,.16)'; c.beginPath(); c.ellipse(80,96,57,5,0,0,Math.PI*2); c.fill();
+  }
+
   function drawGloveIcon(cv, pal) {
-    const c = cv.getContext('2d');
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
-    c.translate(84, 58); c.rotate(-.35);
-    c.fillStyle = '#e9e4d6'; c.fillRect(-62, -20, 36, 44);                                     // taped cuff
-    c.strokeStyle = '#8d8a80'; c.lineWidth = 2;
-    for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-56 + i * 8, -12); c.lineTo(-50 + i * 8, 16); c.stroke(); }
-    c.fillStyle = pal[2]; c.fillRect(-30, -23, 9, 50);
-    c.fillStyle = pal[0];
-    c.beginPath(); c.ellipse(8, 0, 44, 34, 0, 0, Math.PI * 2); c.fill();                       // fist
-    c.beginPath(); c.ellipse(-4, 30, 22, 13, .3, 0, Math.PI * 2); c.fill();                    // thumb
-    c.strokeStyle = pal[2]; c.lineWidth = 3;
-    c.beginPath(); c.ellipse(8, 0, 44, 34, 0, .2, 2.4); c.stroke();
-    c.beginPath(); c.ellipse(-4, 30, 22, 13, .3, 3.4, 5.6); c.stroke();
-    c.strokeStyle = pal[1]; c.lineWidth = 5; c.lineCap = 'round';
-    c.beginPath(); c.ellipse(12, -6, 30, 20, 0, -2.5, -.6); c.stroke();                        // leather shine
+    const c = cv.getContext('2d'); drawItemBackdrop(c,cv);
+    c.save(); c.translate(81,55); c.rotate(-.28);
+    c.fillStyle='#e9e4d6'; c.strokeStyle='#716c66'; c.lineWidth=1.5;
+    c.beginPath(); c.roundRect(-56,-19,34,38,4); c.fill(); c.stroke();
+    c.strokeStyle='#a9a298'; c.lineWidth=1;
+    for (let x=-52;x<-24;x+=7) { c.beginPath(); c.moveTo(x,-17); c.lineTo(x+7,17); c.stroke(); }
+    const leather=c.createLinearGradient(0,-35,0,34);
+    leather.addColorStop(0,pal[1]); leather.addColorStop(.38,pal[0]); leather.addColorStop(1,pal[2]);
+    c.fillStyle=leather; c.strokeStyle=pal[2]; c.lineWidth=2;
+    c.beginPath(); c.moveTo(-28,-23); c.bezierCurveTo(-5,-37,31,-35,44,-19);
+    c.bezierCurveTo(56,-3,49,20,30,29); c.quadraticCurveTo(10,36,-28,23); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(-2,25,20,11,.25,0,Math.PI*2); c.fill(); c.stroke();
+    c.strokeStyle=pal[1]; c.lineWidth=2; c.beginPath(); c.ellipse(13,-9,29,15,0,3.5,5.8); c.stroke();
+    c.strokeStyle=pal[2]; c.lineWidth=1; c.setLineDash([2,2]);
+    c.beginPath(); c.moveTo(-18,-17); c.quadraticCurveTo(0,-22,10,-18); c.stroke();
+    c.restore();
   }
 
   function drawTrunksIcon(cv, trim) {
-    const c = cv.getContext('2d');
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
-    c.fillStyle = '#dedad2';
-    c.beginPath(); c.moveTo(36, 26); c.lineTo(124, 26); c.lineTo(136, 96); c.lineTo(86, 96);
-    c.lineTo(80, 62); c.lineTo(74, 96); c.lineTo(24, 96); c.closePath(); c.fill();
-    c.fillStyle = trim; c.fillRect(34, 18, 92, 16);                                            // waistband
-    c.fillRect(30, 50, 7, 46); c.fillRect(123, 50, 7, 46);                                     // side stripes
-    c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 2;
-    for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(46 + i * 17, 40); c.lineTo(42 + i * 19, 92); c.stroke(); }
-    c.fillStyle = 'rgba(0,0,0,.35)'; c.font = '700 9px "Courier New", monospace'; c.textAlign = 'center';
-    c.fillText('LAST ROUND', 80, 30);
+    const c = cv.getContext('2d'); drawItemBackdrop(c,cv);
+    const cloth=c.createLinearGradient(22,0,140,0);
+    cloth.addColorStop(0,'#a8a8a4'); cloth.addColorStop(.24,'#f9f7f1');
+    cloth.addColorStop(.55,'#d7d5ce'); cloth.addColorStop(.82,'#fff'); cloth.addColorStop(1,'#969693');
+    c.fillStyle=cloth; c.strokeStyle='#757572'; c.lineWidth=1.5;
+    c.beginPath(); c.moveTo(36,25); c.lineTo(124,25); c.lineTo(137,92); c.lineTo(88,96);
+    c.lineTo(80,65); c.lineTo(72,96); c.lineTo(23,92); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle=trim; c.fillRect(34,18,92,14); c.fillRect(30,45,6,47); c.fillRect(124,45,6,47);
+    c.strokeStyle='rgba(0,0,0,.22)'; c.lineWidth=1;
+    c.beginPath(); c.moveTo(50,37); c.quadraticCurveTo(44,57,46,86); c.moveTo(110,37);
+    c.quadraticCurveTo(116,57,114,86); c.moveTo(80,38); c.lineTo(80,62); c.stroke();
+    c.fillStyle='#171717'; c.font='bold 8px Arial'; c.textAlign='center'; c.fillText('LAST ROUND',80,28);
   }
 
   function drawGearIcon(cv, id) {
     const c = cv.getContext('2d');
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+    drawItemBackdrop(c,cv);
     c.lineCap = 'round';
     if (id === 'wraps') {                    // rolled hand wrap with a loose tail
       c.fillStyle = '#e9e4d6'; c.beginPath(); c.ellipse(64, 58, 34, 30, 0, 0, Math.PI * 2); c.fill();
@@ -6266,13 +6315,9 @@
       c.strokeStyle = '#9fd4ff'; c.lineWidth = 4;
       c.beginPath(); c.arc(80, 40, 36, .6, Math.PI - .6); c.stroke();
     } else if (id === 'boots') {             // high-top ring boot
-      c.fillStyle = '#e9e4d6';
-      c.beginPath(); c.moveTo(56, 14); c.lineTo(88, 14); c.lineTo(90, 66); c.lineTo(128, 80); c.lineTo(130, 94); c.lineTo(54, 94); c.closePath(); c.fill();
-      c.fillStyle = '#16110f'; c.fillRect(52, 92, 80, 6);
-      c.strokeStyle = '#b3261e'; c.lineWidth = 2.5;
-      for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(74, 22 + i * 9); c.lineTo(88, 26 + i * 9); c.stroke(); }
+      c.save(); c.translate(65,88); c.scale(3.6,3.6); drawShoe(c, SHOES.classic,0,0); c.restore();
     } else if (id === 'rope') {              // skipping rope with wooden handles
-      c.strokeStyle = '#e9e4d6'; c.lineWidth = 4;
+      c.strokeStyle = '#8c2630'; c.lineWidth = 4;
       c.beginPath(); c.moveTo(48, 40); c.bezierCurveTo(30, 120, 130, 120, 112, 40); c.stroke();
       c.strokeStyle = '#b06a2a'; c.lineWidth = 10;
       c.beginPath(); c.moveTo(48, 14); c.lineTo(48, 42); c.moveTo(112, 14); c.lineTo(112, 42); c.stroke();
@@ -6282,12 +6327,57 @@
       c.beginPath(); c.arc(58, 56, 16, 3.4, 5); c.stroke();
       c.fillStyle = '#c9ced6'; c.fillRect(104, 30, 34, 16);
       c.fillStyle = '#5b3a1c'; c.fillRect(116, 46, 10, 40);
+    } else if (id === 'lung') {
+      // Altitude mask, with paired breathing filters.
+      c.fillStyle='#24272c'; c.strokeStyle='#09090a'; c.lineWidth=2;
+      c.beginPath(); c.roundRect(47,30,66,48,13); c.fill(); c.stroke();
+      c.fillStyle='#d5d7d6'; c.beginPath(); c.arc(63,54,10,0,Math.PI*2); c.arc(97,54,10,0,Math.PI*2); c.fill();
+      c.strokeStyle='#a82732'; c.lineWidth=5; c.beginPath(); c.moveTo(47,42); c.lineTo(26,32); c.moveTo(113,42); c.lineTo(134,32); c.stroke();
+    } else if (id === 'core') {
+      // Medicine ball with stitched panels.
+      const ball=c.createRadialGradient(69,38,2,80,57,38);
+      ball.addColorStop(0,'#e66a6b'); ball.addColorStop(.65,'#9a1724'); ball.addColorStop(1,'#421219');
+      c.fillStyle=ball; c.beginPath(); c.arc(80,57,37,0,Math.PI*2); c.fill();
+      c.strokeStyle='#2c1b1d'; c.lineWidth=2; c.beginPath(); c.ellipse(80,57,19,37,0,0,Math.PI*2); c.moveTo(43,57); c.lineTo(117,57); c.stroke();
+    } else if (id === 'reflex') {
+      // Reflex ball on a tether and a headband.
+      c.strokeStyle='#27282b'; c.lineWidth=4; c.beginPath(); c.arc(80,40,26,Math.PI*1.08,Math.PI*1.92); c.stroke();
+      c.lineWidth=1.5; c.beginPath(); c.moveTo(80,15); c.quadraticCurveTo(118,30,114,51); c.stroke();
+      const ball=c.createRadialGradient(105,58,2,112,64,17);
+      ball.addColorStop(0,'#ff9c98'); ball.addColorStop(1,'#9c101d');
+      c.fillStyle=ball; c.beginPath(); c.arc(112,64,16,0,Math.PI*2); c.fill();
     } else {                                 // cutman: bucket, towel and swab
       c.fillStyle = '#7d8590'; c.beginPath(); c.moveTo(40, 40); c.lineTo(100, 40); c.lineTo(92, 96); c.lineTo(48, 96); c.closePath(); c.fill();
       c.fillStyle = '#aab2bd'; c.fillRect(38, 36, 64, 8);
       c.strokeStyle = '#aab2bd'; c.lineWidth = 3; c.beginPath(); c.arc(70, 38, 30, Math.PI, 0); c.stroke();
       c.fillStyle = '#e9e4d6'; c.beginPath(); c.moveTo(96, 40); c.lineTo(132, 46); c.lineTo(126, 92); c.lineTo(102, 70); c.closePath(); c.fill();
       c.fillStyle = '#b3261e'; c.fillRect(110, 54, 12, 4); c.fillRect(114, 50, 4, 12);
+    }
+  }
+
+  function drawAccessoryIcon(cv, item) {
+    const c=cv.getContext('2d'); drawItemBackdrop(c,cv);
+    const color=item.color;
+    c.lineJoin='round'; c.lineCap='round'; c.lineWidth=3;
+    if (item.slot==='head') {
+      c.fillStyle='#333338'; c.beginPath(); c.ellipse(80,63,39,31,0,Math.PI,Math.PI*2); c.fill();
+      c.strokeStyle=color; c.lineWidth=12; c.beginPath(); c.moveTo(43,58); c.quadraticCurveTo(80,45,117,58); c.stroke();
+      c.lineWidth=5; c.beginPath(); c.moveTo(44,58); c.lineTo(30,79); c.moveTo(43,58); c.lineTo(35,84); c.stroke();
+    } else if (item.slot==='neck') {
+      c.strokeStyle='#4a4a4d'; c.lineWidth=2; c.beginPath(); c.moveTo(37,33); c.quadraticCurveTo(80,101,123,33); c.stroke();
+      c.strokeStyle=color; c.lineWidth=5; c.beginPath(); c.moveTo(40,30); c.quadraticCurveTo(80,102,120,30); c.stroke();
+      c.fillStyle=color; c.beginPath(); c.arc(80,78,8,0,Math.PI*2); c.fill();
+    } else if (item.slot==='face') {
+      c.fillStyle='#bc8969'; c.beginPath(); c.ellipse(80,56,28,37,0,0,Math.PI*2); c.fill();
+      c.fillStyle='#282322'; c.beginPath(); c.arc(71,51,2,0,Math.PI*2); c.arc(89,51,2,0,Math.PI*2); c.fill();
+      c.strokeStyle=color; c.lineWidth=6; c.beginPath(); c.moveTo(84,61); c.lineTo(104,67); c.stroke();
+    } else if (item.slot==='wrists') {
+      c.fillStyle='#333338'; c.beginPath(); c.roundRect(32,33,38,42,9); c.roundRect(90,33,38,42,9); c.fill();
+      c.strokeStyle=color; c.lineWidth=8; c.beginPath(); c.moveTo(34,53); c.lineTo(68,53); c.moveTo(92,53); c.lineTo(126,53); c.stroke();
+      c.strokeStyle='#ffffff80'; c.lineWidth=1.5; c.beginPath(); c.moveTo(36,50); c.lineTo(65,50); c.moveTo(94,50); c.lineTo(123,50); c.stroke();
+    } else {
+      c.save(); c.translate(55,85); c.scale(2.4,2.4); drawShoe(c,SHOES.classic,0,0,1,0,item); c.restore();
+      c.save(); c.translate(88,85); c.scale(2.4,2.4); drawShoe(c,SHOES.classic,0,0,1,0,item); c.restore();
     }
   }
 
@@ -6601,8 +6691,10 @@
       if (wardrobeOnly && !owned) return;
       const card = document.createElement('button'); card.type = 'button'; card.className = 'select-card';
       card.innerHTML = `<canvas class="item-img" width="160" height="110"></canvas><h4>${shoe.name}</h4><p>${save.equippedShoes === id ? 'EQUIPPED' : owned ? 'EQUIP' : shoe.cost + ' Coins'}</p>`;
-      const c = card.querySelector('canvas').getContext('2d');
-      c.save(); c.translate(61,84); c.scale(3.55,3.55); drawShoe(c,shoe,0,0); c.restore();
+      const cv = card.querySelector('canvas'), c = cv.getContext('2d');
+      drawItemBackdrop(c,cv);
+      c.save(); c.globalAlpha=.72; c.translate(58,74); c.scale(2.8,2.8); drawShoe(c,shoe,0,0); c.restore();
+      c.save(); c.translate(76,90); c.scale(3.25,3.25); drawShoe(c,shoe,0,0); c.restore();
       card.onmouseenter = card.onfocus = () => renderFighterPreview({shoes:id});
       card.onmouseleave = card.onblur = () => renderFighterPreview();
       card.onclick = () => {
@@ -6730,13 +6822,7 @@
       card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); } };
       card.onmouseenter = card.onfocus = () => renderFighterPreview({accessory:a});
       card.onmouseleave = card.onblur = () => renderFighterPreview();
-      const cv = card.querySelector('canvas'), c = cv.getContext('2d');
-      c.clearRect(0, 0, cv.width, cv.height); c.strokeStyle = a.color; c.fillStyle = a.color; c.lineWidth = 8; c.lineCap = 'round';
-      if (a.slot === 'head') { c.beginPath(); c.arc(80, 60, 30, Math.PI * 1.12, Math.PI * 1.88); c.stroke(); c.fillRect(48, 48, 8, 12); }
-      else if (a.slot === 'neck') { c.beginPath(); c.arc(80, 28, 34, .2, Math.PI - .2); c.stroke(); c.beginPath(); c.arc(80, 61, 6, 0, Math.PI * 2); c.fill(); }
-      else if (a.slot === 'face') { c.beginPath(); c.arc(80, 52, 30, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(82, 57); c.lineTo(111, 66); c.stroke(); }
-      else if (a.slot === 'wrists') { c.beginPath(); c.roundRect(28, 40, 42, 30, 8); c.roundRect(90, 40, 42, 30, 8); c.stroke(); }
-      else { c.beginPath(); c.roundRect(42, 26, 30, 65, 8); c.roundRect(88, 26, 30, 65, 8); c.stroke(); }
+      drawAccessoryIcon(card.querySelector('canvas'), a);
       xGrid.appendChild(card);
     });
 
