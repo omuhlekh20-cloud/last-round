@@ -1,9 +1,9 @@
 /* Last Round — offline app cache. Bump CACHE when publishing an update. */
-const CACHE = 'last-round-v21-new-animation';
+const CACHE = 'last-round-v23-trophy-gauntlet';
 const CORE = [
   './', './index.html', './fighter-pixel-sprites.png', './manifest.webmanifest',
   './icon.svg', './icon-192.png', './icon-512.png',
-  './icon-maskable.png'
+  './icon-maskable.png', './tournament-trophy.svg'
 ];
 const OPTIONAL = ['./home-bg.jpg', './home-bg.jpeg', './home-bg.png', './home-bg.webp'];
 
