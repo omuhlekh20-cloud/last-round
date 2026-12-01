@@ -1815,7 +1815,7 @@
         </div>
       </div>
 
-      <div class="shop-preview"><canvas id="fighterPreview" width="300" height="300" aria-label="Fighter equipment preview"></canvas><p><strong>FIGHTER PREVIEW</strong><br>See your equipped kit here. Hover or focus an item to try its look before purchase.</p></div>
+      <div class="shop-preview"><canvas id="fighterPreview" width="300" height="300" aria-label="Fighter equipment preview"></canvas><p><strong>FIGHTER PREVIEW</strong><br>See your equipped kit here. Hover or focus to try gear. The original fight sprites have a fixed glove and shoe design.</p></div>
       <div style="font-size:12px;font-weight:700;color:var(--muted);">FIGHT SHOES</div>
       <div class="grid-cards" id="shopShoes"></div>
       <div style="font-size:12px;font-weight:700;color:var(--muted);">GLOVES</div>
@@ -2008,7 +2008,7 @@
     AIR_ACCEL: 650,
     AIR_DRAG: 90,
     FIGHTER_SCALE: 1.8,
-    COUNT_FRAMES: 60        // one second per number of the knockdown count
+    COUNT_FRAMES: 30        // simulation frames per displayed knockdown count
   };
 
   // Each character changes movement, resilience, impact and silhouette, not just its name.
@@ -2858,7 +2858,6 @@
     heavyWind: { hipY: 10,  torso: -16, head: 4,  shL: -24, elL: -128,shR: 40,  elR: -120,hipL: -28, kneeL: 36, hipR: 26,  kneeR: 24 },
     heavyHit:  { hipY: 14,  torso: 36,  head: -18,shL: -20, elL: -125,shR: -104,elR: -10, hipL: -44, kneeL: 52, hipR: 42,  kneeR: 14 },   // overhand
     sweepHit:  { hipY: 24,  torso: 40,  head: -20,shL: -24, elL: -130,shR: -58, elR: -28, hipL: -40, kneeL: 60, hipR: 36,  kneeR: 30 },   // body rip
-    kneeHit:   { hipY: 0, torso: -8, head: -10, shL: -30, elL: -130, shR: -38, elR: -122, hipL: -20, kneeL: 28, hipR: -85, kneeR: 110 },
     upperHit:  { hipY: -6,  torso: 2,   head: -12,shL: -22, elL: -128,shR: -120,elR: -60, hipL: -26, kneeL: 30, hipR: 22,  kneeR: 18 },   // uppercut
     specHit:   { hipY: 12,  torso: 40,  head: -20,shL: 20,  elL: -60, shR: -100,elR: -2,  hipL: -48, kneeL: 56, hipR: 46,  kneeR: 12 }    // K.O. punch
   };
@@ -2910,11 +2909,8 @@
       state: 'idle',    // idle, move, jump, crouch, dash, attack, block, hit, guardBreak, knockdown, getup, victory, death
       stateTimer: 0,
       animTime: 0,
-      gaitPhase: 0,
-      displayStep: { x, travel:0, previousTravel:0, weight:0, previousWeight:0 },
       moveName: null,
       moveFrame: 0,
-      moveFrames: null,
       moveHitDone: false,
       comboCount: 0,
       comboTimer: 0,
@@ -2953,7 +2949,6 @@
       fallFwd: false,    // true = crumples forward, false = topples onto his back
       duckTimer: 0,      // frames left of the quick duck that leads into a crouch
       pose: clonePose(POSES.idle),
-      previousPose: clonePose(POSES.idle),
       // Ring buffer for motion trail tips (no allocations in loop)
       trail: Array.from({ length: 8 }, () => ({ x: 0, y: 0, active: false })),
       trailHead: 0,
@@ -2985,15 +2980,13 @@
     if (fresh) f.cut = 0;
     f.trailHp = f.hp; f.stamina = f.staminaCap;
     f.grounded = true; f.coyote = 0;
-    f.state = 'idle'; f.stateTimer = 0; f.moveName = null; f.moveFrame = 0; f.moveFrames = null;
+    f.state = 'idle'; f.stateTimer = 0; f.moveName = null; f.moveFrame = 0;
     f.comboCount = 0; f.comboTimer = 0; f.juggleCount = 0; f.chainQueued = null;
     f.ragePhase = false; f.invulnFrames = 0; f.guardStun = 0; f.recoil = 0;
     f.balance = 100; f.rockedFrames = 0; f.impactSide = 0;
     f.impactFrames = 0; f.impactPower = 0; f.impactSlide = 0;
-    f.fallT = 0; f.fallFwd = false; f.duckTimer = 0; f.celebT = 0; f.gaitPhase = 0;
+    f.fallT = 0; f.fallFwd = false; f.duckTimer = 0; f.celebT = 0;
     f.pose = clonePose(POSES.idle);
-    f.previousPose = clonePose(POSES.idle);
-    f.displayStep = { x, travel:0, previousTravel:0, weight:0, previousWeight:0 };
     for (let i = 0; i < f.trail.length; i++) f.trail[i].active = false;
     for (let i = 0; i < f.ribbon.length; i++) {
       f.ribbon[i].x = x - facing * i * 9;
@@ -3002,7 +2995,6 @@
   }
 
   function getMoveFrames(f, move) {
-    if (f.state === 'attack' && f.moveName && MOVES[f.moveName] === move && f.moveFrames) return f.moveFrames;
     const w = WEAPONS[f.weaponId];
     const rageMul = f.ragePhase ? 1.18 : 1.0;
     const spd = w.speed * rageMul * (0.85 + f.character.speed * 0.15) * (f.handSpeedMul || 1) * (f.stamina < 18 ? .82 : 1);
@@ -3018,13 +3010,10 @@
     if (!move) return;
     const cost = move.type === 'light' ? 5 : move.type === 'medium' || move.type === 'low' ? 8 :
       move.type === 'heavy' ? 14 : move.type === 'special' ? 20 : 9;
-    if (f.stamina < cost * f.costMul * .5) return;
     f.stamina = Math.max(0, f.stamina - cost * f.costMul);
     f.state = 'attack';
     f.moveName = moveName;
     f.moveFrame = 0;
-    f.moveFrames = null;
-    f.moveFrames = getMoveFrames(f, move);
     f.moveHitDone = false;
     f.chainQueued = null;
     // Transfer momentum into strikes; lunges accelerate after windup, not instantly.
@@ -3376,14 +3365,14 @@
       _hurtPool[1].w = 0; _hurtPool[2].w = 0;
       return _hurtPool;
     }
-    const j = f.joints, sx = S * f.character.buildX, sy = S * f.character.buildY;
-    _hurtPool[0].x = j.head.x - 14 * sx; _hurtPool[0].y = j.head.y - 14 * sy;
-    _hurtPool[0].w = 28 * sx; _hurtPool[0].h = 28 * sy;
-    _hurtPool[1].x = j.torso.x - 18 * sx; _hurtPool[1].y = j.torso.y - 24 * sy;
-    _hurtPool[1].w = 36 * sx; _hurtPool[1].h = 46 * sy;
-    const legTop = j.hip.y - 6 * sy;
-    _hurtPool[2].x = f.x - 20 * sx; _hurtPool[2].y = legTop;
-    _hurtPool[2].w = 40 * sx; _hurtPool[2].h = Math.max(24 * sy, f.y - legTop);
+    const j = f.joints;
+    _hurtPool[0].x = j.head.x - 14 * S; _hurtPool[0].y = j.head.y - 14 * S;
+    _hurtPool[0].w = 28 * S; _hurtPool[0].h = 28 * S;
+    _hurtPool[1].x = j.torso.x - 18 * S; _hurtPool[1].y = j.torso.y - 24 * S;
+    _hurtPool[1].w = 36 * S; _hurtPool[1].h = 46 * S;
+    const legTop = j.hip.y - 6 * S;
+    _hurtPool[2].x = f.x - 20 * S; _hurtPool[2].y = legTop;
+    _hurtPool[2].w = 40 * S; _hurtPool[2].h = Math.max(24 * S, f.y - legTop);
     return _hurtPool;
   }
 
@@ -3395,9 +3384,7 @@
     if (Game.roundPhase !== 'fight') return;
     if (att.state !== 'attack' || att.moveHitDone || !att.moveName) return;
     if (def.invulnFrames > 0 || def.state === 'death') return;
-    // Protect a falling or rising fighter for the entire count.
     if (def.state === 'knockdown' || def.state === 'getup') return;
-    if ((def.x - att.x) * att.facing <= 0) return;
 
     const move = MOVES[att.moveName];
     const frames = getMoveFrames(att, move);
@@ -3406,14 +3393,14 @@
     if (move.high && def.state === 'crouch') return;   // ducked under a head shot
 
     const w = WEAPONS[att.weaponId], S = CFG.FIGHTER_SCALE;
-    const reach = move.range * (move.type === 'throw' ? 1 : w.range) * att.character.reach;
+    const reach = move.range * (move.type === 'throw' ? 1 : w.range);
     const activeProgress = (att.moveFrame - frames.startup + 1) / frames.active;
     const extension = Math.min(1, .68 + activeProgress * .32);
     const inner = (move.type === 'throw' ? 8 : 18) * S;
     _hitbox.w = Math.max(18 * S, reach * extension - inner);
     _hitbox.x = att.facing === 1 ? att.x + inner : att.x - inner - _hitbox.w;
-    _hitbox.y = att.y + move.yOff * att.character.buildY;
-    _hitbox.h = move.h * att.character.buildY;
+    _hitbox.y = att.y + move.yOff;
+    _hitbox.h = move.h;
     const hb = _hitbox;
 
     const hurt = getHurtboxes(def);
@@ -3463,13 +3450,11 @@
     const counter = def.state === 'attack';                        // caught mid-punch
     const fatigue = .68 + .32 * att.stamina / CFG.MAX_STAMINA;     // exhausted arms lose snap and force
     const distance = Math.abs(def.x - att.x);
-    const sweetSpot = reach * .72;
+    const sweetSpot = move.range * w.range * .72;
     const rangeQuality = distance <= sweetSpot ? 1 : Math.max(.72, 1 - (distance - sweetSpot) / Math.max(1, move.range * .95));
-    // A planted punch carries weight; moving onto it adds impact, moving away takes some off.
-    const closingSpeed = (att.vx - def.vx) * att.facing;
-    const drive = Math.max(.78, Math.min(1.18, .94 + closingSpeed / 1600));
-    const dmg = Math.max(1, Math.round(move.dmg * w.dmgMul * att.character.power * fatigue * rangeQuality * drive * .43 * def.armor * (att.powerMul || 1) *
-      (counter ? 1.3 : 1) * (att.ragePhase ? 1.15 : 1)));
+    const drive = Math.min(1.18, .88 + Math.max(0, att.vx * att.facing) / 1500);
+    const dmg = Math.round(move.dmg * w.dmgMul * att.character.power * fatigue * rangeQuality * drive * .74 * def.armor * (att.powerMul || 1) *
+      (counter ? 1.3 : 1) * (att.ragePhase ? 1.15 : 1));
     if (counter) spawnDmgText(def.x, def.y - 172 * CFG.FIGHTER_SCALE, 'COUNTER!', '#ffffff', 1.1);
     def.hp = Math.max(0, def.hp - dmg);
     def.recover = Math.min(def.recover + dmg * def.recMul, def.character.maxHp - def.hp);   // about a third can be shaken off
@@ -3536,7 +3521,7 @@
       def.vy = -300 / Math.sqrt(def.character.mass);
       def.grounded = false;
       triggerRoundKO(att, def);
-    } else if (isHeavy && move.type !== 'throw' && (def.hp < def.character.maxHp * .25 || def.balance <= 0)) {
+    } else if (move.knockdown || (isHeavy && move.type !== 'throw' && (def.hp < def.character.maxHp * .25 || def.balance <= 0))) {
       // Knockdown: the more hurt he is, the longer he stays down for the count (2 to 7).
       def.state = 'knockdown';
       def.downFrames = 0;
@@ -3612,7 +3597,7 @@
     const dx = player.x - ai.x;
     const dist = Math.abs(dx);
     const dirToP = dx >= 0 ? 1 : -1;
-    const preferred = style.range * CFG.FIGHTER_SCALE * .72 * ai.character.reach;
+    const preferred = style.range * CFG.FIGHTER_SCALE * .72;
     const tooClose = dist < preferred * .62;
     const tooFar = dist > preferred * 1.28;
     const tired = ai.stamina < 24;
@@ -4129,7 +4114,7 @@
     bgFarCache.width = W; bgFarCache.height = CFG.WORLD_H;
     bgMidCache.width = W; bgMidCache.height = G;
     bgFloorCache.width = W; bgFloorCache.height = FH;
-    const tint = ({ dojo:'160,190,255', neon:'255,70,185', emerald:'64,242,154', ocean:'65,180,255', sunset:'255,183,100' })[arenaId] || '255,255,255';
+    const tint = arenaId === 'dojo' ? '205,205,205' : arenaId === 'neon' ? '255,70,70' : '255,255,255';
     const rng = seededRandom(arenaId.length * 977 + 5);
 
     // FAR: dark arena bowl, lighting truss, spotlight beams and tiered crowd.
@@ -4153,10 +4138,8 @@
       for (let x = -10 + (row % 2) * 12; x < W + 20; x += r * 2.5) {
         const jx = x + (rng() - .5) * 6, jy = y + (rng() - .5) * 7, l = Math.floor(lum + rng() * 12);
         cf.fillStyle = `rgb(${l + 6},${l},${l + 4})`;
-        cf.beginPath(); cf.ellipse(jx, jy, r * .72, r, 0, 0, Math.PI * 2); cf.fill();
-        cf.fillStyle = `rgb(${Math.max(8,l - 3)},${Math.max(8,l - 2)},${l + 2})`;
-        cf.beginPath(); cf.moveTo(jx - r * 1.5, jy + r * 2.8); cf.quadraticCurveTo(jx - r * 1.5, jy + r, jx, jy + r);
-        cf.quadraticCurveTo(jx + r * 1.5, jy + r, jx + r * 1.5, jy + r * 2.8); cf.closePath(); cf.fill();
+        cf.beginPath(); cf.arc(jx, jy, r, 0, Math.PI * 2); cf.fill();
+        cf.fillRect(jx - r * 1.5, jy + r * .8, r * 3, r * 2.2);
         if (rng() < .035) {               // ringside camera flashes
           cf.fillStyle = 'rgba(255,255,255,.9)';
           cf.beginPath(); cf.arc(jx + r, jy, 1.7, 0, Math.PI * 2); cf.fill();
@@ -4168,67 +4151,40 @@
     cf.fillStyle = haze; cf.fillRect(0, G - 190, W, 190);
 
     // MID: far edge of the canvas, the far-side ropes and both corner posts.
-    const cm = bgMidCtx, edge = G - 30, pl = 190, pr = W - 190;
-    const nearLeft = 146, nearRight = W - nearLeft, matH = FH * .58;
-    const matLeft = nearLeft - 20, matRight = nearRight + 20;
-    const seamLeft = lerp(pl - 16, matLeft, (G - edge) / (matH + G - edge));
-    const seamRight = W - seamLeft;
+    const cm = bgMidCtx, edge = G - 30, pl = 96, pr = W - 96;
     cm.clearRect(0, 0, W, G);
-    const matColor = ({emerald:'#a7d6c5',ocean:'#a7cce3',neon:'#d0acd7',dojo:'#c3cbd9',sunset:'#e4c5aa'})[arenaId] || '#c6c6c6';
     const strip = cm.createLinearGradient(0, edge, 0, G);
-    strip.addColorStop(0, '#d9dce0'); strip.addColorStop(1, matColor);
-    cm.fillStyle = strip; cm.strokeStyle = '#24242c'; cm.lineWidth = 2;
-    cm.beginPath(); cm.moveTo(pl - 16,edge); cm.lineTo(pr + 16,edge); cm.lineTo(seamRight,G);
-    cm.lineTo(seamLeft,G); cm.closePath(); cm.fill();
-    cm.beginPath(); cm.moveTo(pl - 16,edge); cm.lineTo(pr + 16,edge); cm.stroke();
-    const ropeC = ['#bb222f', '#eae9e6', '#bb222f', '#eae9e6'];
+    strip.addColorStop(0, '#dcdcdc'); strip.addColorStop(1, '#c6c6c6');
+    cm.fillStyle = strip; cm.fillRect(0, edge, W, 30);
+    cm.fillStyle = 'rgba(0,0,0,.45)'; cm.fillRect(0, edge - 2, W, 3);
+    const ropeC = ['#e10613', '#f2f2f2', '#e10613', '#f2f2f2'];
     for (let i = 0; i < 4; i++) {
       const y = edge - 138 + i * 34;
       cm.strokeStyle = 'rgba(0,0,0,.5)'; cm.lineWidth = 6;
       cm.beginPath(); cm.moveTo(pl, y + 2); cm.quadraticCurveTo(W * .5, y + 7, pr, y + 2); cm.stroke();
       cm.strokeStyle = ropeC[i]; cm.lineWidth = 4;
       cm.beginPath(); cm.moveTo(pl, y); cm.quadraticCurveTo(W * .5, y + 5, pr, y); cm.stroke();
-      cm.strokeStyle = 'rgba(255,255,255,.38)'; cm.lineWidth = 1;
-      cm.beginPath(); cm.moveTo(pl, y - 1); cm.quadraticCurveTo(W * .5, y + 4, pr, y - 1); cm.stroke();
     }
     cm.strokeStyle = '#d8d8d8'; cm.lineWidth = 2;
     for (let k = 1; k < 3; k++) {
       cm.beginPath(); cm.moveTo(W * k / 3, edge - 135); cm.lineTo(W * k / 3, edge - 32); cm.stroke();
     }
-    // Red and blue corners: steel posts, padded turnbuckles and rope ties.
     for (let side = 0; side < 2; side++) {
-      const x = side ? pr : pl, corner = side ? '#245c99' : '#a82a36';
-      const post = cm.createLinearGradient(x - 9, 0, x + 9, 0);
-      post.addColorStop(0, '#202631'); post.addColorStop(.4, '#737b83'); post.addColorStop(1, '#222733');
-      cm.fillStyle = post; cm.fillRect(x - 8, edge - 166, 16, 166);
-      cm.fillStyle = '#202631'; cm.fillRect(x - 11, edge - 170, 22, 8);
-      for (let i = 0; i < 4; i++) {
-        const y = edge - 148 + i * 34;
-        cm.fillStyle = corner; cm.beginPath(); cm.roundRect(x - 14, y, 28, 22, 5); cm.fill();
-        cm.strokeStyle = 'rgba(255,255,255,.4)'; cm.lineWidth = 1; cm.stroke();
-        cm.strokeStyle = 'rgba(0,0,0,.35)'; cm.beginPath(); cm.moveTo(x - 11, y + 17); cm.lineTo(x + 11, y + 17); cm.stroke();
-      }
+      const x = side ? pr : pl;
+      cm.fillStyle = '#2a2a30'; cm.fillRect(x - 7, edge - 156, 14, 156);
+      cm.fillStyle = '#5a5a63'; cm.fillRect(x - 7, edge - 156, 4, 156);
+      cm.fillStyle = side ? '#f2f2f2' : '#e10613';
+      for (let i = 0; i < 4; i++) cm.fillRect(x - 11, edge - 148 + i * 34, 22, 20);
     }
 
     // FLOOR: lit canvas with centre logo, then the ring apron.
-    const cg = bgFloorCtx;
-    cg.fillStyle = '#121217'; cg.fillRect(0,0,W,FH);
-    cg.save();
-    cg.beginPath(); cg.moveTo(seamLeft,0); cg.lineTo(seamRight,0);
-    cg.lineTo(matRight,matH); cg.lineTo(matLeft,matH); cg.closePath(); cg.clip();
+    const cg = bgFloorCtx, matH = FH * .56;
     const mat = cg.createLinearGradient(0, 0, 0, matH);
-    mat.addColorStop(0, matColor); mat.addColorStop(1, '#7a808f');
+    mat.addColorStop(0, '#c6c6c6'); mat.addColorStop(1, '#7e7e7e');
     cg.fillStyle = mat; cg.fillRect(0, 0, W, matH);
     const pool = cg.createRadialGradient(W * .5, 0, 20, W * .5, 0, 520);
     pool.addColorStop(0, 'rgba(255,255,255,.3)'); pool.addColorStop(1, 'rgba(255,255,255,0)');
     cg.fillStyle = pool; cg.fillRect(0, 0, W, matH);
-    // Subtle canvas weave, seams and a painted centre circle.
-    cg.strokeStyle = 'rgba(36,52,65,.08)'; cg.lineWidth = .6;
-    for (let y = 5; y < matH; y += 5) { cg.beginPath(); cg.moveTo(0,y); cg.lineTo(W,y); cg.stroke(); }
-    cg.save(); cg.translate(W * .5, matH * .58); cg.scale(1,.22);
-    cg.strokeStyle='rgba(32,51,74,.22)'; cg.lineWidth=3; cg.beginPath(); cg.arc(0,0,96,0,Math.PI*2); cg.stroke(); cg.restore();
-    cg.strokeStyle='rgba(255,255,255,.35)'; cg.lineWidth=1;
-    for (const x of [W*.23,W*.77]) { cg.beginPath(); cg.moveTo(x,0); cg.lineTo(x + (x<W/2?-45:45),matH); cg.stroke(); }
     cg.save(); cg.translate(W * .5, 34); cg.scale(1, .5);
     cg.font = '900 30px Arial, sans-serif'; cg.textAlign = 'center';
     cg.fillStyle = 'rgba(255,255,255,.2)'; cg.fillText('LAST ROUND', 0, 0);
@@ -4238,44 +4194,44 @@
       const x = rng() * W, y = 3 + rng() * (matH - 6);
       cg.beginPath(); cg.moveTo(x, y); cg.lineTo(x + 10 + rng() * 60, y + rng()); cg.stroke();
     }
-    cg.restore();
-    cg.fillStyle = '#971823'; cg.fillRect(matLeft, matH, matRight - matLeft, 5);
+    cg.fillStyle = '#c8232c'; cg.fillRect(0, matH, W, 5);
     const apron = cg.createLinearGradient(0, matH + 5, 0, FH);
     apron.addColorStop(0, '#1a1a20'); apron.addColorStop(1, '#070709');
-    cg.fillStyle = apron; cg.fillRect(matLeft, matH + 5, matRight - matLeft, FH - matH - 5);
+    cg.fillStyle = apron; cg.fillRect(0, matH + 5, W, FH - matH - 5);
     cg.font = '800 13px Arial, sans-serif'; cg.fillStyle = 'rgba(255,255,255,.14)'; cg.textAlign = 'center';
-    for (const x of [W*.28,W*.5,W*.72]) cg.fillText('LAST ROUND BOXING', x, matH + 24);
+    for (let x = 140; x < W; x += 330) cg.fillText('CHAMPIONSHIP  BOXING', x, matH + 27);
 
-    // FRONT: near-side ropes, near corner posts (drawn over the boxers).
+    // FRONT: near-side ropes, near corner posts and the ringside press row (drawn over the boxers).
     bgFrontCache.width = W; bgFrontCache.height = CFG.WORLD_H;
     const fr = bgFrontCtx, base = G + matH;
     fr.clearRect(0, 0, W, CFG.WORLD_H);
+    fr.globalAlpha = .3;    // near ropes stay faint so they never hide the boxers
     for (let i = 0; i < 4; i++) {
-      const y = base - 172 + i * 43, rear = edge - 138 + i * 34;
-      fr.strokeStyle = ropeC[i]; fr.lineWidth = 4.5; fr.globalAlpha = .92;
-      fr.beginPath(); fr.moveTo(pl - 8, rear); fr.lineTo(nearLeft, y);
-      fr.moveTo(pr + 8, rear); fr.lineTo(nearRight, y); fr.stroke();
-      // Foreground cables are softened just enough to keep the guard and feet readable.
-      fr.globalAlpha = .62;
-      fr.strokeStyle = '#17141a'; fr.lineWidth = 7;
-      fr.beginPath(); fr.moveTo(nearLeft,y+1); fr.quadraticCurveTo(W*.5,y+7,nearRight,y+1); fr.stroke();
-      fr.strokeStyle = ropeC[i]; fr.lineWidth = 4.6;
-      fr.beginPath(); fr.moveTo(nearLeft,y); fr.quadraticCurveTo(W*.5,y+5,nearRight,y); fr.stroke();
-      fr.strokeStyle = '#fff8'; fr.lineWidth = .7;
-      fr.beginPath(); fr.moveTo(nearLeft,y-1.4); fr.quadraticCurveTo(W*.5,y+3.6,nearRight,y-1.4); fr.stroke();
+      const y = base - 172 + i * 43;
+      fr.strokeStyle = 'rgba(0,0,0,.55)'; fr.lineWidth = 8;
+      fr.beginPath(); fr.moveTo(78, y + 3); fr.quadraticCurveTo(W * .5, y + 11, W - 78, y + 3); fr.stroke();
+      fr.strokeStyle = ropeC[i]; fr.lineWidth = 5.5;
+      fr.beginPath(); fr.moveTo(78, y); fr.quadraticCurveTo(W * .5, y + 8, W - 78, y); fr.stroke();
     }
     fr.globalAlpha = 1;
     for (let side = 0; side < 2; side++) {
-      const x = side ? nearRight : nearLeft;
+      const x = side ? W - 78 : 78;
       fr.fillStyle = '#1f1f24'; fr.fillRect(x - 10, base - 192, 20, 192);
       fr.fillStyle = '#6a6a74'; fr.fillRect(x - 10, base - 192, 5, 192);
-      fr.fillStyle = side ? '#245c99' : '#a82a36';
+      fr.fillStyle = side ? '#f2f2f2' : '#e10613';
       for (let i = 0; i < 4; i++) fr.fillRect(x - 15, base - 184 + i * 43, 30, 26);
+    }
+    fr.fillStyle = '#050506';
+    for (let x = 60; x < W; x += 58) {     // press row and judges, backs to the camera
+      const hx = x + (rng() - .5) * 22, hy = CFG.WORLD_H - 4 - rng() * 8;
+      fr.beginPath(); fr.arc(hx, hy - 16, 13, 0, Math.PI * 2); fr.fill();
+      fr.fillRect(hx - 22, hy - 6, 44, 20);
     }
   }
 
   /* --------------------------------------------------------------------------
-     BOXER RENDERER: an articulated athlete with shaped skin and fabric lighting.
+     BOXER RENDERER: an athlete built from the articulated skeleton and shaded
+     with hand-sketched "boiling" scribble lines and horizontal motion streaks.
      -------------------------------------------------------------------------- */
   const SKINS = {            // [base, highlight line, shadow line]
     deep:  ['#6a3e28', '#c98a5e', '#2a140b'],
@@ -4287,21 +4243,27 @@
 
   function hash1(n) { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }
 
-  // A broad muscle belly, a tapered joint and a diffuse highlight follow the limb.
-  function sketchLimb(c, x1, y1, x2, y2, w1, w2, pal, bulge = 0) {
-    const len = Math.hypot(x2 - x1, y2 - y1) || 1;
-    c.save(); c.translate(x1, y1); c.rotate(Math.atan2(y2 - y1, x2 - x1));
-    const width = Math.max(w1, w2) + bulge;
-    const shade = c.createLinearGradient(0, width, 0, -width);
-    shade.addColorStop(0, pal[2]); shade.addColorStop(.31, pal[0]);
-    shade.addColorStop(.58, pal[0]); shade.addColorStop(.83, pal[1]); shade.addColorStop(1, pal[0]);
-    c.fillStyle = shade; c.strokeStyle = pal[2]; c.lineWidth = .55;
-    c.beginPath(); c.moveTo(0,-w1);
-    c.bezierCurveTo(len*.24,-w1-bulge,len*.69,-w2-bulge,len,-w2);
-    c.quadraticCurveTo(len+w2,0,len,w2);
-    c.bezierCurveTo(len*.66,w2+bulge,len*.25,w1+bulge,0,w1);
-    c.quadraticCurveTo(-w1,0,0,-w1); c.fill(); c.globalAlpha *= .45; c.stroke();
-    c.restore();
+  // Fills a tapered limb, then overlays two scribble passes (light + shadow).
+  function sketchLimb(c, x1, y1, x2, y2, w1, w2, pal, seed) {
+    c.fillStyle = pal[0];
+    drawLimb(c, x1, y1, x2, y2, w1, w2);
+    c.strokeStyle = pal[2]; c.lineWidth = 1.15; c.stroke();     // firm contour so every limb reads clearly
+    c.lineWidth = .7;
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len, n = Math.max(5, (len / 3.4) | 0);
+    for (let pass = 0; pass < 2; pass++) {
+      c.strokeStyle = pal[pass + 1];
+      c.beginPath();
+      for (let i = 0; i <= n; i++) {
+        const t = i / n, w = (w1 + (w2 - w1) * t) * .9;
+        // Light strokes keep to one edge and shadow strokes to the other, so muscle has volume.
+        const h = hash1(seed + pass * 31 + i * 1.37);
+        const o = (pass ? .2 + h * .7 : -.2 - h * .7) * w;
+        const px = x1 + dx * t + nx * o, py = y1 + dy * t + ny * o;
+        if (i) c.lineTo(px, py); else c.moveTo(px, py);
+      }
+      c.stroke();
+    }
   }
 
   // Readable face: outlined head, an eye with white and pupil, heavy brow, nose and mouth,
@@ -4313,29 +4275,29 @@
     const blink = (f.animTime * 60 + f.idx * 47) % 210 < 7;
     c.lineCap = 'round';
 
-    c.strokeStyle = skin[2]; c.lineWidth = .85;
-    c.beginPath(); c.moveTo(hx - dir * 9, hy - 6); c.quadraticCurveTo(hx - dir * 12, hy + 4, hx - dir * 5, hy + 10); c.stroke();
+    c.strokeStyle = skin[2]; c.lineWidth = 1.15;
+    c.beginPath(); c.ellipse(hx, hy, 10.6, 12.2, 0, 0, Math.PI * 2); c.stroke();                      // head contour
     c.beginPath(); c.moveTo(hx - dir * 2, hy + 10.5);
     c.quadraticCurveTo(hx + dir * 6, hy + 13, hx + dir * 10.5, hy + 7); c.stroke();                   // jaw and chin
     c.beginPath(); c.moveTo(hx + dir * 9.2, hy - 1.5);
     c.quadraticCurveTo(hx + dir * 12.8, hy + 2, hx + dir * 10.2, hy + 3.5); c.stroke();               // nose
-    c.beginPath(); c.arc(hx - dir * 6.8, hy + 1, 1.0, 0, Math.PI * 1.5); c.stroke();                  // ear fold
+    c.beginPath(); c.arc(hx - dir * 3.5, hy + 1, 1.5, 0, Math.PI * 1.5); c.stroke();                  // ear fold
     c.strokeStyle = skin[1]; c.lineWidth = 1.5;
     c.beginPath(); c.moveTo(hx + dir, hy + 3);
     c.quadraticCurveTo(hx + dir * 5, hy + 5.6, hx + dir * 8, hy + 3.6); c.stroke();                   // cheekbone light
 
-    const ex = hx + dir * 5.7, ey = hy - .6;
+    const ex = hx + dir * 6.4, ey = hy - .6;
     if (hurt || blink) {                                                                              // eye shut
       c.strokeStyle = '#0c0706'; c.lineWidth = 1.4;
       c.beginPath(); c.moveTo(ex - 2.5, ey + .4); c.lineTo(ex + 2.5, ey + .4); c.stroke();
     } else {
       c.fillStyle = '#f4f1ea';
-      c.beginPath(); c.ellipse(ex, ey, 2.1, tense ? .8 : 1.15, 0, 0, Math.PI * 2); c.fill();          // white of the eye
+      c.beginPath(); c.ellipse(ex, ey, 2.6, tense ? 1.1 : 1.7, 0, 0, Math.PI * 2); c.fill();          // white of the eye
       c.fillStyle = '#0c0706';
-      c.beginPath(); c.arc(ex + dir * .7, ey, .8, 0, Math.PI * 2); c.fill();                         // pupil on the opponent
+      c.beginPath(); c.arc(ex + dir * .8, ey, 1.1, 0, Math.PI * 2); c.fill();                         // pupil on the opponent
     }
     const tilt = tense ? 1.3 : hurt ? -1 : .3;                                                        // brow drops when throwing
-    c.strokeStyle = '#251913'; c.lineWidth = 1.1;
+    c.strokeStyle = '#0c0706'; c.lineWidth = 1.7;
     c.beginPath(); c.moveTo(ex - dir * 3.2, ey - 2.7 - tilt * .4);
     c.lineTo(ex + dir * 2.8, ey - 2.4 + tilt * .8); c.stroke();
 
@@ -4352,31 +4314,17 @@
     }
   }
 
-  function drawGlove(c, ex, ey, hx, hy, pal, wrap) {
+  function drawGlove(c, ex, ey, hx, hy, pal, seed) {
     const a = Math.atan2(hy - ey, hx - ex), cs = Math.cos(a), sn = Math.sin(a);
-    c.save(); c.translate(hx,hy); c.rotate(a);
-    c.fillStyle = wrap ? wrap.color : BOOT[0];
-    c.strokeStyle = BOOT[2]; c.lineWidth = .55;
-    c.beginPath(); c.roundRect(-11,-5.3,11,10.6,1.7); c.fill(); c.stroke();
-    c.strokeStyle = '#ffffffa0';
-    for (let i = 1; i <= 3; i++) {
-      c.beginPath(); c.moveTo(-11 + i * 2,-4.5); c.lineTo(-10 + i * 2,4.5); c.stroke();
-    }
-    c.fillStyle = pal[2]; c.beginPath(); c.roundRect(-5,-5.8,6.4,11.6,1.4); c.fill();
-    c.fillStyle = pal[1]; c.fillRect(-4.4,-2.3,.9,4.6); c.restore();
+    sketchLimb(c, hx - cs * 7, hy - sn * 7, hx - cs, hy - sn, 5.2, 5.6, BOOT, seed);       // taped cuff
     const gx = hx + cs * 5, gy = hy + sn * 5;
-    const leather = c.createLinearGradient(gx - sn * 8, gy + cs * 8, gx + sn * 8, gy - cs * 8);
-    leather.addColorStop(0, pal[2]); leather.addColorStop(.45, pal[0]); leather.addColorStop(1, pal[1]);
-    c.fillStyle = leather;
+    c.fillStyle = pal[0];
     c.beginPath(); c.ellipse(gx, gy, 9.6, 7.8, a, 0, Math.PI * 2); c.fill();
     c.beginPath(); c.ellipse(gx - cs * 2 - sn * 5.5, gy - sn * 2 + cs * 5.5, 4.6, 3.2, a, 0, Math.PI * 2); c.fill(); // thumb
     c.strokeStyle = pal[1];
     c.beginPath(); c.ellipse(gx + cs, gy + sn, 6.6, 4.8, a, -2.4, -.3); c.stroke();
     c.strokeStyle = pal[2];
     c.beginPath(); c.ellipse(gx, gy, 9.6, 7.8, a, .3, 2.6); c.stroke();
-    c.save(); c.translate(gx, gy); c.rotate(a);
-    c.strokeStyle = pal[2]; c.lineWidth = .65; c.setLineDash([1, 1]);
-    c.beginPath(); c.ellipse(-1, 0, 7.5, 5.5, 0, -.8, 2.2); c.stroke(); c.restore();
     // Narrow leather specular strip makes the padded glove read more clearly.
     c.save(); c.globalAlpha = .34; c.strokeStyle = '#ffffff'; c.lineWidth = 1.1; c.lineCap = 'round';
     c.beginPath(); c.moveTo(gx - (cs < 0 ? -1 : 1) * 2, gy - 4);
@@ -4384,7 +4332,7 @@
     c.restore();
   }
 
-  // One shoe renderer serves the fight, the try-on preview and the store card.
+  // Detailed footwear art for the store cards.
   function drawShoe(c, shoe, x, y, facing = 1, angle = 0, wrap) {
     const [base, light, dark] = shoe.colors, collar = shoe.low ? -10 : -15;
     c.save(); c.translate(x, y); c.scale(facing, 1); c.rotate(angle);
@@ -4422,62 +4370,22 @@
     c.restore();
   }
 
-  function drawLeg(c, hx, hy, kx, ky, fx, fy, dir, skin, trunks, shoe, muscle, angle, wrap, far) {
-    if (far) { c.save(); c.filter = 'brightness(.82)'; }
-    const sx = lerp(kx, fx, .86), sy = lerp(ky, fy, .86);
-    // A broad calf tapers back into the Achilles; shaping it separately keeps the knee readable.
-    sketchLimb(c, hx, hy, kx, ky, 8.4 + muscle * 2.1, 5.8, skin, 1.5 + muscle);
-    sketchLimb(c, kx, ky, sx, sy, 5.2, 3.6, skin, 2.1 + muscle);
-    const tx = lerp(hx, kx, .63), ty = lerp(hy, ky, .63);
-    sketchLimb(c, hx, hy, tx, ty, 10.2, 9.3, trunks, .35);
-    const a = Math.atan2(ty - hy, tx - hx);
-    c.save(); c.translate(tx, ty); c.rotate(a);
-    c.strokeStyle = trunks[1]; c.lineWidth = .85; c.globalAlpha = .74;
-    c.beginPath(); c.moveTo(.7, -7.8); c.quadraticCurveTo(5,0,.7,7.8); c.stroke();
-    c.strokeStyle = trunks[2]; c.beginPath(); c.moveTo(-13, -7.1); c.quadraticCurveTo(-5,-5.4,1,-5.7); c.stroke();
-    c.restore();
-
-    drawShoe(c, SHOES[shoe] || SHOES.classic, fx, fy, dir, angle, wrap);
-    if (far) c.restore();
-  }
-
-  // Distance drives the step cycle. While a shoe is planted, its local offset
-  // moves opposite the body by the same distance. Only the swinging shoe lifts.
-  function displayLeg(f, leg, index, alpha) {
-    const dir = f.facing, step = f.displayStep;
-    const weight = lerp(step.previousWeight, step.weight, alpha);
-    const lift = Math.max(0, f.y - leg.fy);
-    const fallbackAngle = f.fallT > .5
-      ? Math.sign((leg.fx - leg.kx) * dir) * -1.25
-      : Math.atan2((leg.fx - leg.kx) * dir, Math.max(1, leg.fy - leg.ky)) * Math.min(.6, lift / 18);
-    if (!f.grounded || f.fallT || weight < .01) return { ...leg, angle:fallbackAngle };
-    const stride = 44, travel = lerp(step.previousTravel, step.travel, alpha);
-    const phase = ((travel / stride - index * .5) % 1 + 1) % 1;
-    const swing = Math.min(1, phase / .42);
-    const ease = swing * swing * (3 - 2 * swing);
-    const strideWeight = Math.min(1, Math.abs(f.vx) / 75);
-    const offset = (ease - phase - .28) * stride * strideWeight / (CFG.FIGHTER_SCALE * f.character.buildX);
-    const fx = lerp(leg.fx, f.x + ((index ? -25 : 6) + offset) * dir, weight);
-    const fy = lerp(leg.fy, f.y - (index ? 1 : 0) - Math.sin(swing * Math.PI) * 7 * strideWeight, weight);
-    // Solve the visible knee from the pelvis and the shoe, bending toward the opponent.
-    // Combat joints stay on the original pose and are evaluated at the fixed simulation rate.
-    const dx = fx - leg.hx, dy = fy - leg.hy;
-    const len = Math.hypot(dx, dy) || 1;
-    const bend = Math.sqrt(Math.max(0, 28 ** 2 - (len * .5) ** 2));
-    const kx = leg.hx + dx * .5 + dy / len * bend * dir;
-    const ky = leg.hy + dy * .5 - dx / len * bend * dir;
-    const angle = (Math.sin(swing * 2 * Math.PI) * .24 - Math.sin(swing * Math.PI) * .06) * strideWeight;
-    // Rotate airborne shoes through the step, and lift the pivot slightly so the
-    // lowest corner of the sole cannot cut through the mat as the shoe rolls.
-    const roll = lerp(fallbackAngle, angle, weight);
-    const sole = Math.max(0, Math.sin(roll) * 17, -Math.sin(roll) * 7);
-    return { ...leg, kx:lerp(leg.kx,kx,weight), ky:lerp(leg.ky,ky,weight), fx, fy:Math.min(fy,f.y - sole), angle:roll };
+  function drawLeg(c, hx, hy, kx, ky, fx, fy, dir, skin, trunks, seed, down, boot) {
+    sketchLimb(c, hx, hy, kx, ky, 9.6, 6.6, skin, seed);
+    sketchLimb(c, kx, ky, fx, fy, 6.4, 4.6, skin, seed + 1);
+    sketchLimb(c, hx, hy, hx + (kx - hx) * .62, hy + (ky - hy) * .62, 11, 10.6, trunks, seed + 2);   // trunk leg
+    sketchLimb(c, kx + (fx - kx) * .5, ky + (fy - ky) * .5, fx, fy, 5.4, 5, boot, seed + 3);         // high-top boot
+    c.fillStyle = boot[0];
+    c.beginPath();
+    if (down) c.ellipse(fx, fy - 5, 4, 8, 0, 0, Math.PI * 2);
+    else c.ellipse(fx + dir * 5, fy - 2.5, 9, 4, 0, 0, Math.PI * 2);
+    c.fill();
+    if (!down) { c.fillStyle = '#16110f'; c.fillRect(fx + dir * 5 - 9, fy, 18, 1.6); }
   }
 
   function setJoint(f, key, x, y) {
     const j = f.joints[key], S = CFG.FIGHTER_SCALE;
-    j.x = f.x + (x - f.x) * S * (f.character.buildX || 1);
-    j.y = f.y + (y - f.y) * S * (f.character.buildY || 1);
+    j.x = f.x + (x - f.x) * S; j.y = f.y + (y - f.y) * S;
   }
 
   // Pixel-art animation renderer. The original articulated renderer remains as a
@@ -4495,17 +4403,15 @@
   };
   function drawPixelBoxer(c, f) {
     if (!pixelAtlasReady || !pixelFighterAtlas.naturalWidth) { drawBoxer(c, f); return; }
-    const p = f.pose || {}, state = f.state || 'idle';
+    const state = f.state || 'idle';
     let frames = PIXEL_ANIM[state] || PIXEL_ANIM.idle;
     if (state === 'attack') {
       const name = f.moveName || 'jab';
       frames = PIXEL_ANIM[name] || (name === 'punch2' ? PIXEL_ANIM.punch2 : PIXEL_ANIM.jab);
       const move = MOVES[name];
       const frame = f.moveFrame || 0;
-      const startup = move ? move.startup : 5;
-      const active = move ? move.active : 4;
-      const recovery = move ? move.recovery : 8;
-      const total = Math.max(1, startup + active + recovery);
+      const timing = move ? getMoveFrames(f, move) : { startup: 5, active: 4 };
+      const { startup, active } = timing;
       const phase = frame < startup ? 0 : frame < startup + active ? 1 : 2;
       const idx = Math.min(frames.length - 1, phase);
       frames = [frames[idx]];
@@ -4540,9 +4446,8 @@
   }
 
 
-  // The simulation and renderer share one skeleton, so combat does not depend on frame rate.
-  function fighterSkeleton(f, pose = f.pose) {
-    const p = pose, dir = f.facing, deg = Math.PI / 180;
+  function fighterSkeleton(f) {
+    const p = f.pose, dir = f.facing, deg = Math.PI / 180;
     const ft = f.fallT * f.fallT * (3 - 2 * f.fallT);
     const ld = f.fallFwd ? -dir : dir;
     // ---- Skeleton kinematics ----
@@ -4606,20 +4511,17 @@
     f.trailHead = (f.trailHead + 1) % f.trail.length;
   }
 
-  function drawBoxer(c, f, alpha = 1) {
-    // Interpolate only the visual pose; simulation and collision stay fixed at 60 Hz.
-    const pose = clonePose(f.previousPose || f.pose);
-    lerpPose(pose, f.pose, alpha);
-    const ch = f.character, dir = f.facing, S = CFG.FIGHTER_SCALE;
+  function drawBoxer(c, f) {
+    const ch = f.character, p = f.pose, dir = f.facing, deg = Math.PI / 180, S = CFG.FIGHTER_SCALE;
     const skin = SKINS[ch.skin] || SKINS.brown;
     const glove = f.glovePalette || (WEAPONS[f.weaponId] || WEAPONS.unarmed).glove;
     const trunks = ch.trunks || BOOT;
     const trim = f.ragePhase ? '#ef4444' : (AURAS[f.auraId] || AURAS.ember).color;
     const accessories = f.accessories || {};
-    const muscle = ch.muscle || .6, armWidth = 1.02 + muscle * .25;
     const ft = f.fallT * f.fallT * (3 - 2 * f.fallT);   // eased fall progress, 0 standing → 1 flat
     const down = ft > .55;
     const home = c === ctx && Game.state === 'home';
+    const boil = Math.floor(f.animTime * 5) * 7.3 + f.idx * 100;   // line "boil" at 9 fps
 
     const hR = Math.max(.25, 1 - (CFG.GROUND_Y - f.y) / 350);
     c.fillStyle = 'rgba(0,0,0,.42)';
@@ -4642,7 +4544,7 @@
     c.save();
     c.translate(f.x, f.y); c.scale(S * (ch.buildX || 1), S * (ch.buildY || 1)); c.translate(-f.x, -f.y);
 
-    const { hipX, hipY, shX, shY, headX, headY, kneeLX, kneeLY, footLX, footLY, kneeRX, kneeRY, footRX, footRY, elLX, elLY, handLX, handLY, elRX, elRY, handRX, handRY, torsoA } = fighterSkeleton(f, pose);
+    const { hipX, hipY, shX, shY, headX, headY, kneeLX, kneeLY, footLX, footLY, kneeRX, kneeRY, footRX, footRY, elLX, elLY, handLX, handLY, elRX, elRY, handRX, handRY, torsoA } = fighterSkeleton(f);
 
     // ---- Sketched motion streaks behind the body ----
     const streaks = home && !down ? 16 : f.state === 'dash' ? 4 : 0;   // only a slip blurs; punches stay crisp
@@ -4657,49 +4559,31 @@
     }
     c.globalAlpha = 1; c.lineWidth = .8; c.lineJoin = 'round';
 
-    const wrist = ACCESSORIES[accessories.wrists], ankle = ACCESSORIES[accessories.ankles];
-    const back = displayLeg(f, {hx:hipX,hy:hipY,kx:kneeLX,ky:kneeLY,fx:footLX,fy:footLY}, 0, alpha);
-    const front = displayLeg(f, {hx:hipX,hy:hipY,kx:kneeRX,ky:kneeRY,fx:footRX,fy:footRY}, 1, alpha);
-    for (const [leg, far] of [[back, true], [front, false]]) {
-      drawLeg(c, leg.hx, leg.hy, leg.kx, leg.ky, leg.fx, leg.fy, dir, skin, trunks, f.shoes, muscle, leg.angle, ankle, far);
-    }
-    // The far shoulder and forearm sit behind the torso.
-    sketchLimb(c, shX, shY, elLX, elLY, 6.4 * armWidth, 4.4 * armWidth, skin, .8 + muscle);
-    sketchLimb(c, elLX, elLY, handLX, handLY, 4.4 * armWidth, 3.3, skin, .9);
-    drawGlove(c, elLX, elLY, handLX, handLY, glove, wrist);
+    // ---- Far arm and far leg ----
+    sketchLimb(c, shX, shY, elLX, elLY, 6.8, 5.4, skin, boil + 1);
+    sketchLimb(c, elLX, elLY, handLX, handLY, 5.4, 4.4, skin, boil + 2);
+    drawGlove(c, elLX, elLY, handLX, handLY, glove, boil + 3);
+    drawLeg(c, hipX, hipY, kneeLX, kneeLY, footLX, footLY, dir, skin, trunks, boil + 4, down, (SHOES[f.shoes] || SHOES.classic).colors);
 
     // ---- Torso: lats taper to the waist; sketched chest, ribs and abs ----
     c.save(); c.translate(hipX, hipY); c.rotate(torsoA + Math.PI / 2);
-    const shoulder = 14 + muscle * 5;
-    const torsoShade = c.createLinearGradient(-shoulder, -20, shoulder, -20);
-    torsoShade.addColorStop(0, skin[2]); torsoShade.addColorStop(.22, skin[0]);
-    torsoShade.addColorStop(.68, skin[0]); torsoShade.addColorStop(1, skin[1]);
-    c.fillStyle = torsoShade;
+    c.fillStyle = skin[0];
     c.beginPath(); c.moveTo(-9, 4);
-    c.quadraticCurveTo(-12, -17, -shoulder, -33); c.quadraticCurveTo(-shoulder * .8, -43, -4, -42);
-    c.quadraticCurveTo(shoulder * .6, -45, shoulder, -33); c.quadraticCurveTo(12, -14, 9, 4); c.closePath(); c.fill();
-    c.strokeStyle = skin[2]; c.lineWidth = 1.05; c.stroke();
-    c.save(); c.scale(dir,1);
-    const pec = c.createLinearGradient(0,-38,0,-22);
-    pec.addColorStop(0, skin[1]); pec.addColorStop(.9, skin[0]); pec.addColorStop(1,skin[2]);
-    c.fillStyle = pec; c.globalAlpha = .34 + muscle * .27;
-    c.beginPath(); c.moveTo(-2,-33); c.quadraticCurveTo(6,-40,15,-34);
-    c.quadraticCurveTo(16,-26,8,-23); c.quadraticCurveTo(1,-23,-2,-27); c.closePath(); c.fill();
-    c.globalAlpha = .24 + muscle * .23; c.strokeStyle = skin[2]; c.lineWidth = .8;
-    c.beginPath(); c.moveTo(-3,-33); c.quadraticCurveTo(-9,-37,-13,-31);
-    c.quadraticCurveTo(-11,-27,-5,-25); c.moveTo(-1,-23); c.quadraticCurveTo(2,-16,1,-9);
-    for (let i=0;i<3;i++) {
-      const y=-20+i*4;
-      c.moveTo(2,y); c.quadraticCurveTo(5,y+2.4,8,y-1);
-      c.moveTo(-1,y+.6); c.quadraticCurveTo(-3,y+1.8,-5,y-.2);
-    }
+    c.quadraticCurveTo(-12, -14, -15, -35); c.quadraticCurveTo(0, -46, 15, -35);
+    c.quadraticCurveTo(12, -14, 9, 4); c.closePath(); c.fill();
+    // Defined anatomy instead of loose hatching: contour, chest, abs and lats.
+    c.strokeStyle = skin[2]; c.lineWidth = 1.15; c.stroke();
+    c.beginPath();
+    c.moveTo(dir * 13, -30); c.quadraticCurveTo(dir * 9, -21, dir * 1, -25);                  // pectoral
+    c.moveTo(dir * 4, -22); c.lineTo(dir * 3, 0);                                             // abs centre line
+    for (let i = 0; i < 3; i++) { c.moveTo(dir * -1, -17 + i * 6); c.lineTo(dir * 9, -18 + i * 6); }   // abs rows
+    c.moveTo(dir * -8, -25); c.lineTo(dir * -11, -8);                                         // lat edge
     c.stroke();
-    c.strokeStyle = skin[1]; c.globalAlpha = .53; c.lineWidth = 1.15;
-    c.beginPath(); c.moveTo(2,-36); c.quadraticCurveTo(8,-37,12,-34); c.stroke(); c.restore();
-    // A soft back and shoulder plane follows the twist of the torso.
-    c.save(); c.globalAlpha = .22; c.fillStyle = skin[2]; c.beginPath();
-    c.moveTo(-shoulder,-34); c.quadraticCurveTo(-shoulder-2,-24,-10,-13);
-    c.quadraticCurveTo(-7,-18,-5,-26); c.lineTo(-2,-39); c.closePath(); c.fill(); c.restore();
+    c.strokeStyle = skin[1]; c.lineWidth = 1.6; c.beginPath();
+    c.moveTo(dir * 12, -34); c.quadraticCurveTo(dir * 6, -31, dir * 2, -35);                  // collarbone light
+    c.moveTo(dir * 10, -27); c.quadraticCurveTo(dir * 7, -24, dir * 3, -27);                  // chest highlight
+    c.moveTo(dir * 7, -14); c.lineTo(dir * 7, -3);                                            // abs highlight
+    c.stroke();
     // Subtle skin sheen gives the chest and shoulders more volume at arena scale.
     c.save();
     const chestGlow = c.createLinearGradient(-12, -38, 13, -5);
@@ -4711,20 +4595,12 @@
     c.quadraticCurveTo(0, -46, 15, -35); c.quadraticCurveTo(12, -14, 9, 4); c.closePath(); c.fill();
     c.restore();
     c.lineWidth = .8;
-    const satin = c.createLinearGradient(-12,0,12,0);
-    satin.addColorStop(0,trunks[2]); satin.addColorStop(.31,trunks[0]); satin.addColorStop(.72,trunks[1]); satin.addColorStop(1,trunks[0]);
-    c.fillStyle = satin;
-    c.beginPath(); c.moveTo(-11.5,-9); c.lineTo(11.5,-9); c.lineTo(12.5,7);
-    c.quadraticCurveTo(0,10,-12.5,7); c.closePath(); c.fill();
-    c.save(); c.globalAlpha = .55; c.strokeStyle = trunks[2]; c.lineWidth = .65;
-    c.beginPath(); c.moveTo(-10,-4); c.quadraticCurveTo(-6,.5,-8,7);
-    c.moveTo(4,-4); c.quadraticCurveTo(3,-.5,1,4); c.stroke(); c.restore();
+    c.fillStyle = trunks[0];
+    c.beginPath(); c.moveTo(-11.5, -9); c.lineTo(11.5, -9); c.lineTo(12.5, 8); c.lineTo(-12.5, 8); c.closePath(); c.fill();
+    c.strokeStyle = trunks[2]; c.beginPath();
+    for (let i = 0; i < 6; i++) { c.moveTo(-11 + hash1(boil + i) * 6, -4 + i * 2); c.lineTo(11 - hash1(boil + i + 9) * 6, -3 + i * 2); }
+    c.stroke();
     c.fillStyle = trim; c.fillRect(-11.6, -9, 23.2, 3.2);
-    // Initials and a contrasting side panel identify the fighter through movement.
-    c.fillStyle = trunks[1]; c.globalAlpha = .85;
-    c.fillRect(dir * 8 - 1.5, -4, 3, 10);
-    c.font = 'bold 4px sans-serif'; c.textAlign = 'center'; c.fillText(ch.mark, -dir * 3, 1);
-    c.globalAlpha = 1;
     if (f.belt) {                               // the champion wears his belt into the ring
       c.fillStyle = '#141414'; c.fillRect(-12.6, -10.5, 25.2, 5.6);
       c.fillStyle = '#d4af37'; c.fillRect(dir * 3 - 4.5, -12.5, 9, 9.5);
@@ -4733,17 +4609,14 @@
     c.restore();
 
     // ---- Neck and head ----
-    sketchLimb(c, shX, shY, headX, headY, 5.6, 5.2, skin, .5);
-    const faceShade = c.createLinearGradient(headX - 12, headY - 8, headX + 12, headY + 6);
-    faceShade.addColorStop(0, skin[2]); faceShade.addColorStop(.28, skin[0]);
-    faceShade.addColorStop(.65, skin[1]); faceShade.addColorStop(1, skin[0]);
-    c.fillStyle = faceShade;
+    sketchLimb(c, shX, shY, headX, headY, 5.6, 5.2, skin, boil + 9);
+    c.fillStyle = skin[0];
     c.beginPath(); c.ellipse(headX, headY, 10.6, 12.2, 0, 0, Math.PI * 2); c.fill();
     c.beginPath(); c.ellipse(headX + dir * 4, headY + 5.5, 7.5, 6.5, 0, 0, Math.PI * 2); c.fill();     // jaw
     c.beginPath(); c.ellipse(headX + dir * 10.5, headY + 1, 2.4, 2.8, 0, 0, Math.PI * 2); c.fill();    // nose
     // (No hatching across the face: it is kept clean so the features stay readable.)
     c.fillStyle = skin[2];
-    c.beginPath(); c.ellipse(headX - dir * 6.8, headY + 1, 1.5, 2.4, 0, 0, Math.PI * 2); c.fill();     // ear
+    c.beginPath(); c.ellipse(headX - dir * 3.5, headY + 1, 2.2, 3.2, 0, 0, Math.PI * 2); c.fill();     // ear
     if (ch.hair) {
       c.fillStyle = ch.hair === 5 ? '#c9c3b8' : (ch.hair === 8 ? '#8b6b4c' : '#120c0a');
       c.beginPath();
@@ -4821,24 +4694,12 @@
       c.restore();
     }
 
-    // ---- Near arm ----
-    sketchLimb(c, shX, shY, elRX, elRY, (6.6 + muscle) * armWidth, 4.4 * armWidth, skin, 1.4 + muscle);
-    // Shoulder and biceps highlights remain attached to the arm during punches.
-    c.save(); c.globalAlpha = .18 + muscle * .16; c.fillStyle = skin[1];
-    c.beginPath(); c.ellipse(shX, shY, 6.5 * armWidth, 5.2 * armWidth, 0, 0, Math.PI * 2); c.fill();
-    const armAngle = Math.atan2(elRY - shY, elRX - shX);
-    c.beginPath(); c.ellipse((shX + elRX) * .5, (shY + elRY) * .5, 7, 2.3 * armWidth, armAngle, 0, Math.PI * 2); c.fill(); c.restore();
-    // Some fighters wear a distinctive ink band on their upper arm.
-    if (['duke','toro','baba','reed','solis','varga'].includes(f.characterId)) {
-      const ax = shX + (elRX - shX) * .5, ay = shY + (elRY - shY) * .5;
-      const angle = Math.atan2(elRY - shY, elRX - shX);
-      c.save(); c.translate(ax, ay); c.rotate(angle); c.strokeStyle = 'rgba(22,28,31,.55)'; c.lineWidth = 1.4;
-      c.beginPath(); c.moveTo(-2,-4); c.lineTo(-2,4); c.moveTo(1,-4); c.lineTo(1,4); c.stroke(); c.restore();
-    }
-    sketchLimb(c, elRX, elRY, handRX, handRY, 4.8 * armWidth, 3.4, skin, 1.25);
+    // ---- Near leg and near arm ----
+    drawLeg(c, hipX, hipY, kneeRX, kneeRY, footRX, footRY, dir, skin, trunks, boil + 12, down, (SHOES[f.shoes] || SHOES.classic).colors);
+    sketchLimb(c, shX, shY, elRX, elRY, 7.4, 5.8, skin, boil + 16);
+    sketchLimb(c, elRX, elRY, handRX, handRY, 5.8, 4.7, skin, boil + 17);
     if (f.energy >= CFG.MAX_ENERGY) { c.shadowColor = trim; c.shadowBlur = 12; }   // K.O. punch ready
-    drawGlove(c, elRX, elRY, handRX, handRY, glove, wrist);
-    c.shadowBlur = 0;
+    drawGlove(c, elRX, elRY, handRX, handRY, glove, boil + 18);
 
     // ---- Equipped player cosmetics (drawn in the live renderer used by fights) ----
     // Neck chains sit across the collar/upper chest and follow torso rotation.
@@ -4870,7 +4731,29 @@
       }
       c.restore();
     }
+    // Wrist tape is placed just outside each glove cuff, not hidden beneath the mitts.
+    const wristItem = ACCESSORIES[accessories.wrists];
+    if (wristItem && !down) {
+      c.save(); c.strokeStyle = wristItem.color; c.lineWidth = 3.6; c.lineCap = 'round';
+      for (const wrist of [[handLX, handLY], [handRX, handRY]]) {
+        const wx = wrist[0] - dir * 7;
+        c.beginPath(); c.moveTo(wx - 4, wrist[1] + 2); c.lineTo(wx + 4, wrist[1] + 2); c.stroke();
+        c.beginPath(); c.moveTo(wx - 3.5, wrist[1] + 5); c.lineTo(wx + 3.5, wrist[1] + 5); c.stroke();
+      }
+      c.restore();
+    }
+    // Ankle wraps follow both feet and remain visible above the boot line.
+    const ankleItem = ACCESSORIES[accessories.ankles];
+    if (ankleItem && !down) {
+      c.save(); c.strokeStyle = ankleItem.color; c.lineWidth = 3.2; c.lineCap = 'round';
+      for (const ankle of [[footLX, footLY], [footRX, footRY]]) {
+        c.beginPath(); c.moveTo(ankle[0] - 5, ankle[1] - 4); c.lineTo(ankle[0] + 5, ankle[1] - 4); c.stroke();
+        c.beginPath(); c.moveTo(ankle[0] - 4, ankle[1] - 1); c.lineTo(ankle[0] + 4, ankle[1] - 1); c.stroke();
+      }
+      c.restore();
+    }
     c.restore();
+
 
   }
 
@@ -4897,15 +4780,6 @@
   }
 
   function updateFighterPose(f) {
-    const step = f.displayStep, travel = f.x - step.x;
-    step.previousTravel = step.travel;
-    step.previousWeight = step.weight;
-    step.x = f.x;
-    const moving = f.grounded && f.state === 'move' && Math.abs(travel) > .1;
-    if (moving) step.travel += travel * f.facing;
-    const ready = f.grounded && (moving || f.state === 'idle' || f.state === 'move');
-    step.weight = approach(step.weight, ready ? 1 : 0, moving ? .14 : .19);
-    if (!moving && ready) step.travel = approach(step.travel, Math.round(step.travel / 44) * 44, 2.5);
     let target = POSES.idle;
     let rate = 0.24;
 
@@ -4945,44 +4819,40 @@
     else if (f.state === 'attack' && f.moveName) {
       const m = MOVES[f.moveName];
       const fr = getMoveFrames(f, m);
-      let wind = POSES.punchWind, strike = f.moveName === 'punch2' ? POSES.punch2Hit : POSES.punchHit;
-      if (f.moveName === 'kick' || f.moveName === 'airKick') { wind = POSES.kickWind; strike = POSES.kickHit; }
-      else if (f.moveName === 'sweep') { wind = POSES.crouch; strike = POSES.sweepHit; }
-      else if (f.moveName === 'upper') { wind = POSES.crouch; strike = POSES.upperHit; }
-      else if (f.moveName === 'knee') { wind = POSES.idle; strike = POSES.kneeHit; }
-      else if (f.moveName === 'heavy' || f.moveName === 'heavyFinisher' || f.moveName === 'bossShock') { wind = POSES.heavyWind; strike = POSES.heavyHit; }
-      else if (f.moveName === 'special' || f.moveName === 'lunge') { wind = POSES.heavyWind; strike = POSES.specHit; }
-      // Load on the back foot, extend into the active frames, then return to guard.
-      // The movement stays in step with the same frame data used for collision.
-      const frame = f.moveFrame, loadEnd = Math.max(1, fr.startup * .55);
-      let from, to, t;
-      if (frame < loadEnd) { from = POSES.idle; to = wind; t = frame / loadEnd; }
-      else if (frame < fr.startup) { from = wind; to = strike; t = .8 * (frame - loadEnd) / (fr.startup - loadEnd); }
-      else if (frame < fr.startup + fr.active) { from = wind; to = strike; t = .8 + .2 * (frame - fr.startup + 1) / fr.active; }
-      else { from = strike; to = POSES.idle; t = Math.min(1, (frame - fr.startup - fr.active) / fr.recovery); }
-      t = Math.max(0, Math.min(1, t)); t = t * t * (3 - 2 * t);
-      const punchPose = clonePose(from);
-      lerpPose(punchPose, to, t);
-      target = punchPose; rate = .82;
+      const isWind = f.moveFrame < fr.startup;
+      if (f.moveName === 'kick' || f.moveName === 'airKick') target = isWind ? POSES.kickWind : POSES.kickHit;
+      else if (f.moveName === 'sweep') target = isWind ? POSES.crouch : POSES.sweepHit;
+      else if (f.moveName === 'upper') target = isWind ? POSES.crouch : POSES.upperHit;
+      else if (f.moveName === 'heavy' || f.moveName === 'heavyFinisher' || f.moveName === 'bossShock') target = isWind ? POSES.heavyWind : POSES.heavyHit;
+      else if (f.moveName === 'special' || f.moveName === 'lunge') target = isWind ? POSES.heavyWind : POSES.specHit;
+      else target = isWind ? POSES.punchWind : f.moveName === 'punch2' ? POSES.punch2Hit : POSES.punchHit;
+      // Snap out fast, then bring the hand straight back to the guard during recovery.
+      const retract = f.moveFrame > fr.startup + fr.active + fr.recovery * .35;
+      if (retract) target = POSES.idle;
+      rate = isWind ? 0.42 : retract ? 0.3 : 0.62;
     } else if (f.state === 'move') {
-      // Step-and-follow shuffle: the rear foot follows the lead foot, rather than crossing it.
-      // Distance, not animation time, drives the cycle, so an idle boxer never walks in place.
-      const pace = Math.min(1, Math.abs(f.vx) / 272);
-      f.gaitPhase += f.vx * f.facing * CFG.FIXED_DT / (30 * f.character.buildY);
-      const lead = Math.sin(f.gaitPhase), follow = Math.sin(f.gaitPhase - .85);
+      // Procedural Walk / Run Cycle
+      const cyc = f.animTime * (Math.abs(f.vx) > 250 ? 11.5 : 8.5);
+      const s = Math.sin(cyc);
+      const c = Math.cos(cyc);
       const wPose = clonePose(POSES.idle);
-      wPose.torso += lead * 2.2 * pace; wPose.head -= lead * 1.5 * pace;
-      wPose.hipY += Math.abs(lead) * 1.2 * pace;
-      wPose.hipL += follow * 10 * pace; wPose.kneeL += Math.max(0, Math.cos(f.gaitPhase - .85)) * 8 * pace;
-      wPose.hipR += lead * 10 * pace; wPose.kneeR += Math.max(0, Math.cos(f.gaitPhase)) * 8 * pace;
-      wPose.shL += follow * 2 * pace; wPose.shR -= lead * 2 * pace;
-      target = wPose; rate = .28;
+      // Boxing shuffle: feet never cross, the guard stays up and the head bobs.
+      wPose.torso = 12 + s * 3;
+      wPose.hipY = 4 + Math.abs(s) * 3;
+      wPose.hipL = -22 + s * 13;
+      wPose.kneeL = 28 + c * 10;
+      wPose.hipR = 24 + s * 13;
+      wPose.kneeR = 18 - c * 8;
+      wPose.shL = -22 + s * 3;
+      wPose.shR = -42 - s * 3;
+      target = wPose;
+      rate = 0.34;
     } else {
       // Breathing Idle
       // Ready stance: light bounce on the balls of the feet with a slow head sway.
       const br = Math.sin(f.animTime * 3.4);
       const iPose = clonePose(POSES.idle);
-      iPose.hipY += Math.sin(f.animTime * 2.6) * 1.2;
+      iPose.hipY += Math.abs(Math.sin(f.animTime * 5.2)) * 3;
       iPose.torso += Math.sin(f.animTime * 2.6) * 3;
       iPose.head += Math.sin(f.animTime * 2.6 + 1) * 2;
       iPose.shL += br * 2;
@@ -4997,16 +4867,6 @@
       }
       target = iPose;
       rate = 0.16;
-    }
-
-    // Each fighting style carries its own ready posture without changing controls.
-    if (f.state === 'idle' || f.state === 'move') {
-      const style = getBoxingStyle(f).id;
-      const stance = clonePose(target);
-      if (style === 'outboxer' || style === 'counter') { stance.torso -= 3; stance.shL -= 4; stance.shR -= 3; }
-      else if (style === 'slugger' || style === 'giant') { stance.hipY += 2; stance.torso += 4; stance.shL += 4; }
-      else if (style === 'swarmer' || style === 'bodywork') { stance.hipY += 3; stance.torso += 5; stance.kneeL += 5; stance.kneeR += 5; }
-      target = stance;
     }
 
     // Layer impact over the current action: torso twists away, chin snaps, guard opens,
@@ -5042,19 +4902,18 @@
     lerpPose(f.pose, target, rate);
   }
 
-  function drawLimb(c, x1, y1, x2, y2, w1, w2, fill = true) {
+  function drawLimb(c, x1, y1, x2, y2, w1, w2) {
     const dx = x2 - x1, dy = y2 - y1;
     const len = Math.hypot(dx, dy) || 1;
     const nx = -dy / len, ny = dx / len;
-    const ux = dx / len, uy = dy / len;
     c.beginPath();
     c.moveTo(x1 + nx * w1, y1 + ny * w1);
     c.lineTo(x2 + nx * w2, y2 + ny * w2);
-    c.quadraticCurveTo(x2 + ux * w2, y2 + uy * w2, x2 - nx * w2, y2 - ny * w2);
+    c.arc(x2, y2, w2, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
     c.lineTo(x1 - nx * w1, y1 - ny * w1);
-    c.quadraticCurveTo(x1 - ux * w1, y1 - uy * w1, x1 + nx * w1, y1 + ny * w1);
+    c.arc(x1, y1, w1, Math.atan2(-ny, -nx), Math.atan2(ny, nx), false);
     c.closePath();
-    if (fill) c.fill();
+    c.fill();
   }
 
   function drawFighter(c, f) {
@@ -5959,9 +5818,6 @@
     // Hit-stop freeze
     if (Game.hitstop > 0) {
       Game.hitstop--;
-      // Freeze the interpolated picture at the impact pose, including the last freeze frame.
-      lerpPose(Game.p1.previousPose, Game.p1.pose, 1);
-      lerpPose(Game.p2.previousPose, Game.p2.pose, 1);
       Game.shake *= 0.85;
       return;
     }
@@ -6006,9 +5862,6 @@
     updateFighterPhysics(Game.p2);
     resolvePushApart(Game.p1, Game.p2);
 
-    // Keep the previous pose for display interpolation while collision stays deterministic.
-    lerpPose(Game.p1.previousPose, Game.p1.pose, 1);
-    lerpPose(Game.p2.previousPose, Game.p2.pose, 1);
     // Update collision geometry at the fixed simulation rate, before resolving hits.
     updateFighterPose(Game.p1);
     updateFighterPose(Game.p2);
@@ -6086,7 +5939,7 @@
     ctx.scale(Game.camZ, Game.camZ);
     ctx.translate(-Game.camX, -(CFG.GROUND_Y - 40));
 
-    // The crowd can parallax. All physical parts of the ring use one origin.
+    // Draw 3 pre-rendered parallax layers based on fighters' midpoint
     const camDelta = (Game.p1.x + Game.p2.x) * 0.5 - CFG.WORLD_W * 0.5;
     const homeScene = Game.state === 'home';
     if (homeScene) {
@@ -6097,8 +5950,8 @@
       drawPosterSmears(ctx);
     } else {
       ctx.drawImage(bgFarCache, -80 - camDelta * 0.03, 0);
-      ctx.drawImage(bgMidCache, -80, 0);
-      ctx.drawImage(bgFloorCache, -80, CFG.GROUND_Y);
+      ctx.drawImage(bgMidCache, -80 - camDelta * 0.09, 0);
+      ctx.drawImage(bgFloorCache, -80 - camDelta * 0.14, CFG.GROUND_Y);
 
       // Broadcast-grade arena lighting: soft moving pools of light and a fine
       // canvas sheen. Kept in the world layer so it scales cleanly on tablets.
@@ -6147,12 +6000,11 @@
 
     const p1Down = Game.p1.state === 'knockdown' || Game.p1.state === 'death';
 
-    const poseAlpha = Game.state !== 'fight' || Game.hitstop > 0 ? 1 : Math.max(0, Math.min(1, accum / CFG.FIXED_DT));
-    drawBoxer(ctx, p1Down ? Game.p2 : Game.p1, poseAlpha);
-    drawBoxer(ctx, p1Down ? Game.p1 : Game.p2, poseAlpha);
+    drawPixelBoxer(ctx, p1Down ? Game.p2 : Game.p1);
+    drawPixelBoxer(ctx, p1Down ? Game.p1 : Game.p2);
 
-    // Near-side ropes, corner posts in front of the action.
-    if (!homeScene) ctx.drawImage(bgFrontCache, -80, 0);
+    // Near-side ropes, corner posts and press row in front of the action.
+    ctx.drawImage(bgFrontCache, -80 - camDelta * 0.16, 0);
 
     // Draw Pooled Particles
     for (let i = 0; i < POOL_PARTICLES; i++) {
