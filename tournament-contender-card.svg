@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 110">
+  <defs>
+    <linearGradient id="bg"><stop stop-color="#141216"/><stop offset=".6" stop-color="#12352d"/><stop offset="1" stop-color="#19151b"/></linearGradient>
+    <linearGradient id="beam" x2="0%" y2="100%"><stop stop-color="#83c7a8" stop-opacity=".67"/><stop offset="1" stop-color="#83c7a8" stop-opacity=".06"/></linearGradient>
+    <linearGradient id="gold"><stop stop-color="#a8682e"/><stop offset=".42" stop-color="#ffdb89"/><stop offset="1" stop-color="#a46126"/></linearGradient>
+    <linearGradient id="shade"><stop stop-color="#141216"/><stop offset=".72" stop-color="#141216" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h720v110H0z"/>
+
+  <path d="M340 77Q510-48 732 16M360 90Q527-27 732 28M385 96Q540 2 732 42" fill="none" stroke="#91d1b4" stroke-opacity=".4" stroke-width="4" stroke-dasharray="5 4"/>
+  <path d="M447 8 565 110h-88L427 8Zm218 0L545 110h82L685 8Z" fill="url(#beam)"/>
+  <path d="m465 83 59-32h125l59 32-59 24H526Z" fill="#7dc9ab" fill-opacity=".65"/>
+  <path d="M465 85V65l59-32h125l59 32v22m-243-21 61 22h124l58-22m-243 10 61 23h124l58-23m-184-43v20m125-20v20" stroke="#e4fff4" stroke-width="2" fill="none" stroke-opacity=".9"/>
+  <path fill="url(#shade)" d="M0 0h720v110H0z"/>
+</svg>

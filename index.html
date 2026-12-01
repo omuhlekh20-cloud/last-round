@@ -1490,7 +1490,7 @@
     .stat-track { background:#ddd; } .stat-fill { background:#b5091b; }
     .career-progress, .shop-preview { background:#f6f6f6; border-color:#ddd; color:#171717; }
     .career-progress b { color:#a60919; }
-    .shop-preview canvas { background:radial-gradient(circle,#ddd,#aaa); }
+    .shop-preview canvas { height:auto; aspect-ratio:1; background:radial-gradient(circle,#ddd,#aaa); }
     #shopShoes .select-card h4 { color:#171717; }
     .fc-tape { background:#f6f6f6; border-color:#ddd; }
     .fc-meta, .fc-side small, .fc-ladder small { color:#555; }
@@ -1521,23 +1521,43 @@
     .atk-btn.pressed, .btn-spec.ready { background:#b5091b; }
     #rotateHint { background:#171717; }
     @media (max-width:720px) and (orientation:portrait) { #homeScreen .home-layout { grid-template-columns:minmax(0,1fr); } #homeScreen .brand-card { padding:14px; } }
-    .lobby-matchup { display:flex; gap:10px; align-items:center; width:fit-content; padding:8px 10px; background:#171717; color:#fff; border-radius:6px; }
-    .lobby-matchup div { display:grid; gap:3px; justify-items:center; font-size:9px; text-align:center; }
-    .lobby-matchup canvas { width:68px; height:68px; border-radius:4px; }
-    .lobby-matchup span { color:#ff8590; font-weight:900; font-size:12px; }
-    .home-more summary { padding:8px; cursor:pointer; font-weight:700; }
-    .home-more > .btn, .home-more > .btn-row { margin-top:6px; }
-    .home-more > .btn { width:100%; }
-    .gauntlet-bout { display:grid; grid-template-columns:52px 1fr auto; align-items:center; gap:10px; padding:6px 10px; border:1px solid var(--border); border-radius:5px; }
-    .gauntlet-bout.current { background:#fff0f1; border-color:var(--accent); }
-    .gauntlet-bout canvas { width:52px; height:52px; border-radius:4px; }
-    .gauntlet-bout small { display:block; color:var(--muted); margin-top:4px; }
-    .gauntlet-bout strong { color:var(--accent); font-size:11px; text-transform:uppercase; }
-    .gauntlet-tally { color:var(--accent); text-align:center; }
+    #homeScreen .title-main { font-size:clamp(48px, 8vw, 100px); }
+    .lobby-matchup { display:grid; grid-template-columns:1fr 1fr; gap:2px; position:relative; max-width:420px; margin-top:12px; }
+    .lobby-matchup figure { display:grid; margin:0; background:#171717; color:#fff; overflow:hidden; border-radius:5px; }
+    .lobby-matchup canvas { display:block; width:100%; height:clamp(90px,17vh,150px); object-fit:cover; object-position:center 44%; }
+    .lobby-matchup figcaption { padding:5px 8px; font-size:10px; font-weight:800; letter-spacing:.04em; }
+    .lobby-matchup span { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); padding:5px 6px; background:#b5091b; color:#fff; font-weight:900; font-size:10px; }
+    .home-more summary { padding:9px; cursor:pointer; font-weight:700; }
+    #homeScreen .home-play summary.btn { display:flex; flex-direction:row; align-items:center; list-style:none; cursor:pointer; justify-content:space-between; }
+    .home-play summary::-webkit-details-marker { display:none; }
+    .home-play summary::after { content:'+'; font:700 20px/1 Arial,sans-serif; }
+    .home-play[open] summary::after { content:'−'; }
+    .home-play .btn:not(summary), .home-more > .btn, .home-more > .btn-row { margin-top:6px; }
+    .home-play .btn:not(summary), .home-more > .btn { width:100%; }
+    .tournament-card { max-width:760px; max-height:90vh; overflow:auto; }
+    .tournament-prize { display:flex; align-items:center; gap:14px; padding:10px; background:#f5f1ea; border-radius:6px; }
+    .tournament-prize img { flex:0 0 auto; }
+    .tournament-prize .eyebrow { display:block; margin-bottom:3px; }
+    .tournament-prize p { margin:4px 0; font-size:13px; }
+    .tournament-route { display:grid; gap:12px; margin:6px 0; }
+    .gauntlet-phase { border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+    .gauntlet-phase header { position:relative; min-height:83px; display:grid; align-content:center; padding:10px 14px; background:#19151a; color:#fff; isolation:isolate; }
+    .gauntlet-phase header img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:right center; z-index:-1; }
+    .gauntlet-phase h3 { margin:2px 0; font-size:clamp(16px,4vw,24px); letter-spacing:.03em; }
+    .gauntlet-phase header small { color:#e6dbe0; }
+    .gauntlet-bout { display:grid; grid-template-columns:48px minmax(0,1fr) auto; align-items:center; gap:8px; padding:6px 10px; border-top:1px solid var(--border); }
+    .gauntlet-bout.current { background:#fff0f1; box-shadow:inset 3px 0 var(--accent); }
+    .gauntlet-bout canvas { width:48px; height:48px; border-radius:4px; }
+    .gauntlet-bout small { display:block; color:var(--muted); margin-top:3px; }
+    .gauntlet-bout strong { color:var(--accent); font-size:10px; text-transform:uppercase; }
+    .gauntlet-tally { color:var(--accent); }
     .trophy-art { margin:0 auto; object-fit:contain; }
     .water-break { max-width:390px; text-align:center; }
     .water-break .btn { justify-content:center; }
-    .water-break .btn:disabled { opacity:.55; cursor:default; }
+    #waterBreakScreen .btn:disabled, #resultScreen .btn:disabled { opacity:.58; cursor:default; }
+    .rest-panel { padding:8px 10px; color:#222; background:#f5f5f5; border:1px solid #ddd; border-radius:6px; font-size:13px; }
+    .rest-panel p { margin:5px 0; }
+    .rest-panel progress { width:100%; height:8px; display:block; accent-color:#b5091b; }
   </style>
 </head>
 <body>
@@ -1674,55 +1694,49 @@
     <div class="home-shade"></div>
     <div class="home-grain"></div>
     <div class="bg-missing">Background picture not found: save it as home-bg.jpg next to index.html</div>
-    <div class="home-foot"><span class="press-start">Press Start</span><span>1 Credit &middot; Two-minute bouts</span></div>
     <div class="home-layout">
       <div class="brand-card">
         <div class="eyebrow">CHAMPIONSHIP BOXING</div>
         <h1 class="title-main">LAST <span>ROUND</span></h1>
-        <p class="subtitle">Jab, slip and counter your way to the title. Weighty punches, real ring footwork and knockouts that leave them on the canvas.</p>
+        <p class="subtitle">Work your way up the career ladder or take on seven challengers for the Last Round Trophy.</p>
         <div class="profile-pill">
           <span>Coins: <span class="coins-badge" id="homeCoins">0</span></span>
           <span>Wins: <span id="homeWins">0</span></span>
           <span id="homeWeaponBadge" style="color:#ff9c78;">Unarmed</span>
         </div>
         <div class="lobby-matchup" aria-label="Featured fighters">
-          <div><canvas id="lobbyHero" width="240" height="240" aria-hidden="true"></canvas><b id="lobbyHeroName"></b></div>
-          <span>VS</span>
-          <div><canvas id="lobbyRival" width="240" height="240" aria-hidden="true"></canvas><b id="lobbyRivalName"></b></div>
+          <figure><canvas id="lobbyHero" width="360" height="276" aria-hidden="true"></canvas><figcaption id="lobbyHeroName"></figcaption></figure>
+          <span aria-hidden="true">VS</span>
+          <figure><canvas id="lobbyRival" width="360" height="276" aria-hidden="true"></canvas><figcaption id="lobbyRivalName"></figcaption></figure>
         </div>
         <div class="credit">Created by Omuhle Khumalo</div>
       </div>
 
       <div class="menu-panel">
-        <button class="btn btn-primary" id="btnStoryMode">
-          <span>Career Lobby</span>
-          <small>3 Divisions &middot; Win &amp; Defend Belts</small>
-        </button>
-        <button class="btn" id="btnQuickFight">
-          <span>Quick Fight</span>
-          <small>Custom Arena &amp; AI</small>
-        </button>
-        <button class="btn" id="btnTournament"><span>Championship Tournament</span><small>7 challengers · one trophy</small></button>
-        <details class="home-more" id="homeMore"><summary>More options</summary>
-        <div class="btn-row">
-          <button class="btn" id="btnTraining"><span>Training Gym</span><small>Permanent upgrades</small></button>
-          <button class="btn" id="btnHall"><span>Hall of Fame</span><small>Career legacy</small></button>
-        </div>
-        <button class="btn" id="btnLocal2P">
-          <span>Local 2-Player</span>
-          <small>Same-Screen Versus</small>
-        </button>
-        <div class="btn-row">
-          <button class="btn" id="btnArmory"><span>Store</span><small>Equipment &amp; styles</small></button>
-          <button class="btn" id="btnWardrobe"><span>Wardrobe</span><small>Your equipped look</small></button>
-        </div>
-        <div class="btn-row">
-          <button class="btn" id="btnSettings"><span>Settings</span><small>Controls</small></button>
-          <button class="btn" id="btnHomeMute"><span>Audio</span><small id="homeAudioState">ON</small></button>
-        </div>
-        <button class="btn" id="btnMoves"><span>Moves &amp; Rules</span><small>Controls and scoring</small></button>
+        <details id="homePlay" class="home-play">
+          <summary class="btn btn-primary"><span>Play</span></summary>
+          <button class="btn" id="btnStoryMode"><span>Career Lobby</span><small>Win &amp; defend belts</small></button>
+          <button class="btn" id="btnQuickFight"><span>Quick Fight</span><small>Custom arena &amp; AI</small></button>
+          <button class="btn" id="btnLocal2P"><span>Local 2-Player</span><small>Same-screen versus</small></button>
         </details>
-        <button class="btn" id="btnInstall" style="display:none;"><span>Install App</span><small>Play Offline</small></button>
+        <button class="btn" id="btnTournament"><span>Trophy Tournament</span><small>7 challengers · 3 venues</small></button>
+        <details class="home-more" id="homeMore">
+          <summary>More options</summary>
+          <div class="btn-row">
+            <button class="btn" id="btnArmory"><span>Store</span><small>Equipment &amp; styles</small></button>
+            <button class="btn" id="btnWardrobe"><span>Wardrobe</span><small>Your equipped look</small></button>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btnTraining"><span>Training Gym</span><small>Permanent upgrades</small></button>
+            <button class="btn" id="btnHall"><span>Hall of Fame</span><small>Career legacy</small></button>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btnSettings"><span>Settings</span><small>Controls</small></button>
+            <button class="btn" id="btnHomeMute"><span>Audio</span><small id="homeAudioState">ON</small></button>
+          </div>
+          <button class="btn" id="btnMoves"><span>Moves &amp; Rules</span><small>Controls and scoring</small></button>
+          <button class="btn" id="btnInstall" style="display:none;"><span>Install App</span><small>Play Offline</small></button>
+        </details>
       </div>
     </div>
   </div>
@@ -1886,12 +1900,16 @@
     <div id="hallStats" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;"></div>
     <h3 style="color:var(--gold);margin:18px 0 8px;">RIVALRY BOARD</h3><div id="rivalryBoard" style="font-size:13px;color:var(--muted);"></div>
   </div></div>
-  <div id="tournamentScreen" class="screen"><div class="modal-card" style="max-width:620px;max-height:88vh;overflow:auto;">
+  <div id="tournamentScreen" class="screen"><div class="modal-card tournament-card">
     <div class="modal-head"><h2>The Last Round Trophy Gauntlet</h2><button class="hud-mini-btn" id="btnCloseTournament">BACK</button></div>
-    <p style="color:var(--muted);font-size:13px;">Win seven straight bouts to lift the trophy. Sprint bouts give you 60 seconds, Contender bouts give you 90, and the final gives you two minutes. A loss resets the run; wins are saved between bouts.</p>
-    <img class="trophy-art" src="tournament-trophy.svg" alt="Last Round championship trophy" width="110" height="100" />
-    <div id="tournamentBracket" style="display:grid;gap:8px;margin:14px 0;"></div>
+    <div class="tournament-prize">
+      <img src="tournament-trophy.svg" alt="Gold Last Round championship trophy" width="82" height="77" />
+      <div><div class="eyebrow">THE PRIZE</div><b>Last Round Championship Trophy</b>
+      <p>Win seven straight bouts across three venues. Wins are saved between bouts; a loss ends the run.</p>
+      <p class="gauntlet-tally" id="tournamentTally"></p></div>
+    </div>
     <button class="btn btn-primary" id="btnStartTournament">ENTER TOURNAMENT</button>
+    <div id="tournamentBracket" class="tournament-route"></div>
     <button class="btn" id="btnResetTournament">RESET TOURNAMENT</button>
   </div></div>
 
@@ -1921,7 +1939,10 @@
       <div class="eyebrow">BETWEEN BOUTS</div>
       <h2 tabindex="-1">Water Break</h2>
       <p>Take a sip and relax your hands. The next bout waits for you.</p>
-      <p id="waterBreakTime"></p>
+      <div class="rest-panel">
+        <p id="waterBreakTime"></p>
+        <progress id="waterBreakProgress" aria-label="Water break progress"></progress>
+      </div>
       <button class="btn btn-primary" id="btnEndWaterBreak" disabled>Enter the ring</button>
       <button class="btn" id="btnLeaveWaterBreak">Return to Home</button>
     </div>
@@ -1938,6 +1959,11 @@
       <div class="profile-pill" style="margin:0 auto;">
         <span>Reward: <span class="coins-badge" id="resCoins">+0 Coins</span></span>
         <span>Total: <span class="coins-badge" id="resTotalCoins">0</span></span>
+      </div>
+      <div class="rest-panel">
+        <b>Water break</b>
+        <p id="resultBreakTime"></p>
+        <progress id="resultBreakProgress" aria-label="Water break progress"></progress>
       </div>
       <button class="btn btn-primary" id="btnNextOrRematch" style="justify-content:center;">Rematch</button>
       <button class="btn" id="btnResultRematch" style="justify-content:center;display:none;">Rematch Opponent</button>
@@ -1982,7 +2008,7 @@
     AIR_ACCEL: 650,
     AIR_DRAG: 90,
     FIGHTER_SCALE: 1.8,
-    COUNT_FRAMES: 60        // one second per number of the referee's count
+    COUNT_FRAMES: 60        // one second per number of the knockdown count
   };
 
   // Each character changes movement, resilience, impact and silhouette, not just its name.
@@ -2021,7 +2047,15 @@
   }
   const CHAR_IDS = Object.keys(CHARACTERS);
   const TOURNAMENT_OPPONENTS = ['akane', 'raiden', 'sensei', 'kage', 'duke', 'toro', 'baba'];
-  const TOURNAMENT_CLOCKS = [60, 60, 60, 90, 90, 90, 120];
+  const TOURNAMENT_PHASES = [
+    { name:'Opening Bell', venue:'Cold Steel Gym', arena:'dojo', clock:60, end:3, art:'opening-bell' },
+    { name:'The Contender Card', venue:'Emerald Coliseum', arena:'emerald', clock:90, end:6, art:'contender-card' },
+    { name:'Trophy Night', venue:'Championship Arena', arena:'sunset', clock:120, end:7, art:'trophy-night' }
+  ];
+
+  function tournamentPhase(stage) {
+    return TOURNAMENT_PHASES.find(phase => stage < phase.end) || TOURNAMENT_PHASES.at(-1);
+  }
 
   const WEAPONS = {
     // Glove sets (ids kept from the save format). glove: [base, highlight, shadow]
@@ -2033,6 +2067,10 @@
     },
     pearl: { id:'pearl', name:'Pearl Sparring 14oz', cost:250, range:1, speed:1.02, dmgMul:1.03,
       glove:['#dedad5','#fff','#696467'], desc:'Padded white leather with a balanced feel.', stats:{ power:74, speed:74, reach:70 } },
+    alpine: { id:'alpine', name:'Alpine Lace-Up 12oz', cost:280, range:1.02, speed:1.08, dmgMul:1.04,
+      glove:['#2f624f','#a1dfbf','#102a22'], desc:'Forest leather with a sculpted thumb and padded cuff.', stats:{ power:76, speed:80, reach:73 } },
+    copper: { id:'copper', name:'Copper Corner 16oz', cost:360, range:1.03, speed:1.04, dmgMul:1.09,
+      glove:['#9d481d','#ffc58d','#431a11'], desc:'Copper leather with a thick sparring pad.', stats:{ power:83, speed:76, reach:74 } },
     burgundy: { id:'burgundy', name:'Oxblood Fight 10oz', cost:410, range:1.04, speed:1.12, dmgMul:1.07,
       glove:['#801827','#f97b88','#320811'], desc:'Firm leather with a tapered cuff.', stats:{ power:81, speed:87, reach:76 } },
     nunchucks: {
@@ -2128,6 +2166,8 @@
     redwraps:   { id: 'redwraps',   name: 'Red Knuckle Wraps',      slot: 'wrists',cost: 165, color: '#d93636', desc: 'Red wraps visible above both gloves.' },
     bluewraps:  { id: 'bluewraps',  name: 'Blue Knuckle Wraps',     slot: 'wrists',cost: 165, color: '#2878d0', desc: 'Blue wraps visible above both gloves.' },
     goldwraps:  { id: 'goldwraps',  name: 'Gold Championship Wraps',slot:'wrists',cost: 280, color: '#e0b43c', desc: 'Gold-trimmed wrist wraps.' },
+    sagewraps:  { id:'sagewraps', name:'Sage Cotton Wraps', slot:'wrists', cost:175, color:'#82b29a', desc:'Two-tone tape under the glove cuff.' },
+    copperankles:{ id:'copperankles', name:'Copper Ankle Tape', slot:'ankles', cost:185, color:'#d88a50', desc:'Warm copper tape tucked above the shoes.' },
     blackwraps: { id: 'blackwraps',name: 'Blackout Wrist Tape',    slot: 'wrists',cost: 190, color: '#252a34', desc: 'Dark wrist tape for a stripped-back look.' },
     redankles:  { id: 'redankles', name: 'Crimson Ankle Tape',     slot: 'ankles',cost: 155, color: '#d93636', desc: 'Red tape around both ankles.' },
     blueankles: { id: 'blueankles',name: 'Blue Ankle Tape',        slot: 'ankles',cost: 155, color: '#2878d0', desc: 'Blue tape around both ankles.' },
@@ -2142,7 +2182,10 @@
     electric: { name: 'Electric Blue', cost: 220, colors: ['#235bc5', '#a5d7ff', '#10264e'] },
     pearl: { name: 'Pearl Court High Tops', cost: 260, colors: ['#dddcdc', '#fff', '#333238'] },
     oxblood: { name: 'Oxblood Leather Boots', cost: 335, colors: ['#761b2b', '#f4848a', '#310a11'] },
-    graphite: { name: 'Graphite Mesh Trainers', cost: 310, colors: ['#383d43', '#b4b9bf', '#17191d'] }
+    graphite: { name: 'Graphite Mesh Trainers', cost: 310, colors: ['#383d43', '#b4b9bf', '#17191d'], low:true, mesh:true },
+    ivory: { name:'Ivory Canvas Low Tops', cost:185, colors:['#d7c7ac','#fff3d9','#706251'], low:true, mesh:true },
+    jade: { name:'Jade Split-Sole', cost:265, colors:['#21604d','#9be4bb','#0d3028'], low:true },
+    scarlet: { name:'Scarlet Ring High Tops', cost:325, colors:['#93263e','#ffb1b6','#36121d'] }
   };
 
   const ARENAS = {
@@ -2868,6 +2911,7 @@
       stateTimer: 0,
       animTime: 0,
       gaitPhase: 0,
+      displayStep: { x, travel:0, previousTravel:0, weight:0, previousWeight:0 },
       moveName: null,
       moveFrame: 0,
       moveFrames: null,
@@ -2949,6 +2993,7 @@
     f.fallT = 0; f.fallFwd = false; f.duckTimer = 0; f.celebT = 0; f.gaitPhase = 0;
     f.pose = clonePose(POSES.idle);
     f.previousPose = clonePose(POSES.idle);
+    f.displayStep = { x, travel:0, previousTravel:0, weight:0, previousWeight:0 };
     for (let i = 0; i < f.trail.length; i++) f.trail[i].active = false;
     for (let i = 0; i < f.ribbon.length; i++) {
       f.ribbon[i].x = x - facing * i * 9;
@@ -3009,7 +3054,7 @@
       f.facing = opp.x >= f.x ? 1 : -1;
     }
 
-    // The referee holds punches until the downed fighter is back on their feet.
+    // Punches are held until the downed fighter is back on their feet.
     if (opp.state === 'knockdown' || opp.state === 'getup') {
       inp.buffered = {};
       if (f.state === 'attack') { f.state = 'idle'; f.moveName = null; f.chainQueued = null; }
@@ -3185,7 +3230,7 @@
     } else if (f.state === 'knockdown') {
       if (f.grounded) {
         f.stateTimer--;
-        // Referee's count, called out above the downed boxer.
+        // Knockdown count, displayed above the downed boxer.
         if (f.hp > 0 && Game.roundPhase === 'fight') {
           f.downFrames = (f.downFrames || 0) + 1;
           if (f.downFrames % CFG.COUNT_FRAMES === 0) {
@@ -3499,7 +3544,7 @@
       Game.timeScale = .4;                             // the knockdown plays out in slow motion
       att.points += 25;
       const left = def.hp / def.character.maxHp;
-      if (def.knockdowns >= 3) {                       // three-knockdown rule: the referee waves it off
+      if (def.knockdowns >= 3) {                       // three-knockdown rule: the bout ends
         def.tko = true;
         def.stateTimer = 45;
         triggerRoundKO(att, def);
@@ -4124,14 +4169,19 @@
 
     // MID: far edge of the canvas, the far-side ropes and both corner posts.
     const cm = bgMidCtx, edge = G - 30, pl = 190, pr = W - 190;
-    const nearLeft = 146, nearRight = W - nearLeft;
+    const nearLeft = 146, nearRight = W - nearLeft, matH = FH * .58;
+    const matLeft = nearLeft - 20, matRight = nearRight + 20;
+    const seamLeft = lerp(pl - 16, matLeft, (G - edge) / (matH + G - edge));
+    const seamRight = W - seamLeft;
     cm.clearRect(0, 0, W, G);
+    const matColor = ({emerald:'#a7d6c5',ocean:'#a7cce3',neon:'#d0acd7',dojo:'#c3cbd9',sunset:'#e4c5aa'})[arenaId] || '#c6c6c6';
     const strip = cm.createLinearGradient(0, edge, 0, G);
-    strip.addColorStop(0, '#dcdcdc'); strip.addColorStop(1, '#c6c6c6');
-    cm.fillStyle = strip; cm.fillRect(0, edge, W, 30);
-    cm.fillStyle = 'rgba(0,0,0,.45)'; cm.fillRect(0, edge - 2, W, 3);
-    const ropeAccent = '#b5091b';
-    const ropeC = [ropeAccent, '#f2f2f2', ropeAccent, '#f2f2f2'];
+    strip.addColorStop(0, '#d9dce0'); strip.addColorStop(1, matColor);
+    cm.fillStyle = strip; cm.strokeStyle = '#24242c'; cm.lineWidth = 2;
+    cm.beginPath(); cm.moveTo(pl - 16,edge); cm.lineTo(pr + 16,edge); cm.lineTo(seamRight,G);
+    cm.lineTo(seamLeft,G); cm.closePath(); cm.fill();
+    cm.beginPath(); cm.moveTo(pl - 16,edge); cm.lineTo(pr + 16,edge); cm.stroke();
+    const ropeC = ['#bb222f', '#eae9e6', '#bb222f', '#eae9e6'];
     for (let i = 0; i < 4; i++) {
       const y = edge - 138 + i * 34;
       cm.strokeStyle = 'rgba(0,0,0,.5)'; cm.lineWidth = 6;
@@ -4161,9 +4211,13 @@
     }
 
     // FLOOR: lit canvas with centre logo, then the ring apron.
-    const cg = bgFloorCtx, matH = FH * .56;
+    const cg = bgFloorCtx;
+    cg.fillStyle = '#121217'; cg.fillRect(0,0,W,FH);
+    cg.save();
+    cg.beginPath(); cg.moveTo(seamLeft,0); cg.lineTo(seamRight,0);
+    cg.lineTo(matRight,matH); cg.lineTo(matLeft,matH); cg.closePath(); cg.clip();
     const mat = cg.createLinearGradient(0, 0, 0, matH);
-    mat.addColorStop(0, ({emerald:'#a7d6c5',ocean:'#a7cce3',neon:'#d0acd7',dojo:'#c3cbd9',sunset:'#e4c5aa'})[arenaId] || '#c6c6c6'); mat.addColorStop(1, '#6e7587');
+    mat.addColorStop(0, matColor); mat.addColorStop(1, '#7a808f');
     cg.fillStyle = mat; cg.fillRect(0, 0, W, matH);
     const pool = cg.createRadialGradient(W * .5, 0, 20, W * .5, 0, 520);
     pool.addColorStop(0, 'rgba(255,255,255,.3)'); pool.addColorStop(1, 'rgba(255,255,255,0)');
@@ -4184,26 +4238,31 @@
       const x = rng() * W, y = 3 + rng() * (matH - 6);
       cg.beginPath(); cg.moveTo(x, y); cg.lineTo(x + 10 + rng() * 60, y + rng()); cg.stroke();
     }
-    cg.fillStyle = '#c8232c'; cg.fillRect(0, matH, W, 5);
+    cg.restore();
+    cg.fillStyle = '#971823'; cg.fillRect(matLeft, matH, matRight - matLeft, 5);
     const apron = cg.createLinearGradient(0, matH + 5, 0, FH);
     apron.addColorStop(0, '#1a1a20'); apron.addColorStop(1, '#070709');
-    cg.fillStyle = apron; cg.fillRect(0, matH + 5, W, FH - matH - 5);
+    cg.fillStyle = apron; cg.fillRect(matLeft, matH + 5, matRight - matLeft, FH - matH - 5);
     cg.font = '800 13px Arial, sans-serif'; cg.fillStyle = 'rgba(255,255,255,.14)'; cg.textAlign = 'center';
-    for (let x = 140; x < W; x += 330) cg.fillText('CHAMPIONSHIP  BOXING', x, matH + 27);
+    for (const x of [W*.28,W*.5,W*.72]) cg.fillText('LAST ROUND BOXING', x, matH + 24);
 
     // FRONT: near-side ropes, near corner posts (drawn over the boxers).
     bgFrontCache.width = W; bgFrontCache.height = CFG.WORLD_H;
     const fr = bgFrontCtx, base = G + matH;
     fr.clearRect(0, 0, W, CFG.WORLD_H);
-    fr.globalAlpha = .52;
     for (let i = 0; i < 4; i++) {
-      const y = base - 172 + i * 43;
-      fr.strokeStyle = 'rgba(0,0,0,.55)'; fr.lineWidth = 8;
-      fr.beginPath(); fr.moveTo(nearLeft, y + 3); fr.quadraticCurveTo(W * .5, y + 11, nearRight, y + 3); fr.stroke();
-      fr.strokeStyle = ropeC[i]; fr.lineWidth = 5.5;
-      fr.beginPath(); fr.moveTo(pl, edge - 138 + i * 34); fr.lineTo(nearLeft, y);
-      fr.moveTo(pr, edge - 138 + i * 34); fr.lineTo(nearRight, y); fr.stroke();
-      fr.beginPath(); fr.moveTo(nearLeft, y); fr.quadraticCurveTo(W * .5, y + 8, nearRight, y); fr.stroke();
+      const y = base - 172 + i * 43, rear = edge - 138 + i * 34;
+      fr.strokeStyle = ropeC[i]; fr.lineWidth = 4.5; fr.globalAlpha = .92;
+      fr.beginPath(); fr.moveTo(pl - 8, rear); fr.lineTo(nearLeft, y);
+      fr.moveTo(pr + 8, rear); fr.lineTo(nearRight, y); fr.stroke();
+      // Foreground cables are softened just enough to keep the guard and feet readable.
+      fr.globalAlpha = .62;
+      fr.strokeStyle = '#17141a'; fr.lineWidth = 7;
+      fr.beginPath(); fr.moveTo(nearLeft,y+1); fr.quadraticCurveTo(W*.5,y+7,nearRight,y+1); fr.stroke();
+      fr.strokeStyle = ropeC[i]; fr.lineWidth = 4.6;
+      fr.beginPath(); fr.moveTo(nearLeft,y); fr.quadraticCurveTo(W*.5,y+5,nearRight,y); fr.stroke();
+      fr.strokeStyle = '#fff8'; fr.lineWidth = .7;
+      fr.beginPath(); fr.moveTo(nearLeft,y-1.4); fr.quadraticCurveTo(W*.5,y+3.6,nearRight,y-1.4); fr.stroke();
     }
     fr.globalAlpha = 1;
     for (let side = 0; side < 2; side++) {
@@ -4216,8 +4275,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     BOXER RENDERER: an athlete built from the articulated skeleton and shaded
-     with hand-sketched "boiling" scribble lines and horizontal motion streaks.
+     BOXER RENDERER: an articulated athlete with shaped skin and fabric lighting.
      -------------------------------------------------------------------------- */
   const SKINS = {            // [base, highlight line, shadow line]
     deep:  ['#6a3e28', '#c98a5e', '#2a140b'],
@@ -4229,15 +4287,21 @@
 
   function hash1(n) { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }
 
-  // A soft edge light and shadow give the articulated limbs volume.
-  function sketchLimb(c, x1, y1, x2, y2, w1, w2, pal) {
-    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len, ny = dx / len;
-    const shade = c.createLinearGradient(x1 - nx * w1, y1 - ny * w1, x1 + nx * w1, y1 + ny * w1);
-    shade.addColorStop(0, pal[2]); shade.addColorStop(.26, pal[0]);
-    shade.addColorStop(.7, pal[0]); shade.addColorStop(1, pal[1]);
-    c.fillStyle = shade; drawLimb(c, x1, y1, x2, y2, w1, w2);
-    c.save(); c.globalAlpha = .48; c.strokeStyle = pal[2]; c.lineWidth = .7; c.stroke(); c.restore();
+  // A broad muscle belly, a tapered joint and a diffuse highlight follow the limb.
+  function sketchLimb(c, x1, y1, x2, y2, w1, w2, pal, bulge = 0) {
+    const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+    c.save(); c.translate(x1, y1); c.rotate(Math.atan2(y2 - y1, x2 - x1));
+    const width = Math.max(w1, w2) + bulge;
+    const shade = c.createLinearGradient(0, width, 0, -width);
+    shade.addColorStop(0, pal[2]); shade.addColorStop(.31, pal[0]);
+    shade.addColorStop(.58, pal[0]); shade.addColorStop(.83, pal[1]); shade.addColorStop(1, pal[0]);
+    c.fillStyle = shade; c.strokeStyle = pal[2]; c.lineWidth = .55;
+    c.beginPath(); c.moveTo(0,-w1);
+    c.bezierCurveTo(len*.24,-w1-bulge,len*.69,-w2-bulge,len,-w2);
+    c.quadraticCurveTo(len+w2,0,len,w2);
+    c.bezierCurveTo(len*.66,w2+bulge,len*.25,w1+bulge,0,w1);
+    c.quadraticCurveTo(-w1,0,0,-w1); c.fill(); c.globalAlpha *= .45; c.stroke();
+    c.restore();
   }
 
   // Readable face: outlined head, an eye with white and pupil, heavy brow, nose and mouth,
@@ -4288,9 +4352,18 @@
     }
   }
 
-  function drawGlove(c, ex, ey, hx, hy, pal, seed) {
+  function drawGlove(c, ex, ey, hx, hy, pal, wrap) {
     const a = Math.atan2(hy - ey, hx - ex), cs = Math.cos(a), sn = Math.sin(a);
-    sketchLimb(c, hx - cs * 7, hy - sn * 7, hx - cs, hy - sn, 5.2, 5.6, BOOT, seed);       // taped cuff
+    c.save(); c.translate(hx,hy); c.rotate(a);
+    c.fillStyle = wrap ? wrap.color : BOOT[0];
+    c.strokeStyle = BOOT[2]; c.lineWidth = .55;
+    c.beginPath(); c.roundRect(-11,-5.3,11,10.6,1.7); c.fill(); c.stroke();
+    c.strokeStyle = '#ffffffa0';
+    for (let i = 1; i <= 3; i++) {
+      c.beginPath(); c.moveTo(-11 + i * 2,-4.5); c.lineTo(-10 + i * 2,4.5); c.stroke();
+    }
+    c.fillStyle = pal[2]; c.beginPath(); c.roundRect(-5,-5.8,6.4,11.6,1.4); c.fill();
+    c.fillStyle = pal[1]; c.fillRect(-4.4,-2.3,.9,4.6); c.restore();
     const gx = hx + cs * 5, gy = hy + sn * 5;
     const leather = c.createLinearGradient(gx - sn * 8, gy + cs * 8, gx + sn * 8, gy - cs * 8);
     leather.addColorStop(0, pal[2]); leather.addColorStop(.45, pal[0]); leather.addColorStop(1, pal[1]);
@@ -4311,30 +4384,94 @@
     c.restore();
   }
 
-  function drawLeg(c, hx, hy, kx, ky, fx, fy, dir, skin, trunks, seed, down, shoe, muscle, lift, wrap) {
-    const boot = (SHOES[shoe] || SHOES.classic).colors;
-    sketchLimb(c, hx, hy, kx, ky, 9 + muscle * 2, 6.6, skin, seed);
-    sketchLimb(c, kx, ky, lerp(kx, fx, .79), lerp(ky, fy, .79), 6.1 + muscle, 4.5, skin, seed + 1);
-    sketchLimb(c, hx, hy, hx + (kx - hx) * .62, hy + (ky - hy) * .62, 11, 10.6, trunks, seed + 2);
-    c.save(); c.translate(fx, fy); c.scale(dir, 1);
-    const shinAngle = Math.atan2((fx - kx) * dir, Math.max(1, fy - ky));
-    c.rotate(down ? Math.sign((fx - kx) * dir) * -1.35 : shinAngle * Math.min(.6, lift / 18));
-    const leather = c.createLinearGradient(-6, -7, 12, -12);
-    leather.addColorStop(0, boot[2]); leather.addColorStop(.42, boot[0]); leather.addColorStop(1, boot[1]);
-    c.fillStyle = leather; c.strokeStyle = boot[2]; c.lineWidth = .8;
-    c.beginPath(); c.moveTo(-5, -2); c.lineTo(-6, -14); c.quadraticCurveTo(-2, -17, 4, -14);
-    c.lineTo(6, -8); c.quadraticCurveTo(16, -6, 17, -3);
-    c.quadraticCurveTo(18, 0, 13, 0); c.lineTo(-5, 0); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = boot[2]; c.beginPath(); c.roundRect(-5, -2, 22, 2, 1); c.fill();
-    c.strokeStyle = boot[1]; c.lineWidth = .85;
-    for (let i = 0; i < 4; i++) {
-      c.beginPath(); c.moveTo(-1 + i, -13 + i * 1.9); c.lineTo(4 + i, -12.5 + i * 1.9); c.stroke();
+  // One shoe renderer serves the fight, the try-on preview and the store card.
+  function drawShoe(c, shoe, x, y, facing = 1, angle = 0, wrap) {
+    const [base, light, dark] = shoe.colors, collar = shoe.low ? -10 : -15;
+    c.save(); c.translate(x, y); c.scale(facing, 1); c.rotate(angle);
+    c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = .8;
+    const upper = c.createLinearGradient(-7, collar, 13, 0);
+    upper.addColorStop(0, dark); upper.addColorStop(.28, base);
+    upper.addColorStop(.68, light); upper.addColorStop(1, base);
+    c.fillStyle = upper; c.strokeStyle = dark;
+    c.beginPath(); c.moveTo(-7, -2); c.quadraticCurveTo(-8, -6, -5, collar);
+    c.quadraticCurveTo(-2, collar + 1, 3, collar - 1); c.quadraticCurveTo(4, -9, 7, -6);
+    c.quadraticCurveTo(10, -5, 14, -5); c.quadraticCurveTo(18, -5, 18, -2);
+    c.lineTo(16, 0); c.lineTo(-6, 0); c.closePath(); c.fill(); c.stroke();
+
+    c.fillStyle = dark; c.beginPath(); c.roundRect(-7.3, -2.3, 25.4, 2.7, 1.1); c.fill();
+    c.strokeStyle = light; c.globalAlpha = .78; c.lineWidth = .6;
+    c.beginPath(); c.moveTo(-6, -1.7); c.lineTo(16.5, -1.7); c.stroke();
+    c.strokeStyle = dark; c.globalAlpha = .68;
+    c.beginPath(); c.moveTo(-4, collar + 2); c.lineTo(-5, -4); c.lineTo(9,-4);
+    c.quadraticCurveTo(11,-4,11.5,-5); c.stroke();
+    c.strokeStyle = light; c.globalAlpha = .95;
+    for (let i = 0, count = shoe.low ? 3 : 5; i < count; i++) {
+      const t = i / count, yy = lerp(collar + 2, -5, t), xx = lerp(1, 6, t);
+      c.beginPath(); c.moveTo(xx - 1.8, yy); c.lineTo(xx + 1.5, yy + .5); c.stroke();
     }
-    if (wrap && !down) {
-      c.strokeStyle = wrap.color; c.lineWidth = 2;
-      c.beginPath(); c.moveTo(-5, -13); c.quadraticCurveTo(-1, -12, 4, -13); c.stroke();
+    if (shoe.mesh) {
+      c.strokeStyle = dark; c.globalAlpha = .65; c.lineWidth = .4;
+      for (let i = 0; i < 4; i++) {
+        c.beginPath(); c.moveTo(-4 + i, -7); c.lineTo(-4 + i + .8, -5); c.stroke();
+      }
+    }
+    if (wrap) {
+      c.strokeStyle = wrap.color; c.globalAlpha = 1; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(-4, collar - 1.5); c.quadraticCurveTo(-1, collar, 2.5, collar - 1.5); c.stroke();
     }
     c.restore();
+  }
+
+  function drawLeg(c, hx, hy, kx, ky, fx, fy, dir, skin, trunks, shoe, muscle, angle, wrap, far) {
+    if (far) { c.save(); c.filter = 'brightness(.82)'; }
+    const sx = lerp(kx, fx, .86), sy = lerp(ky, fy, .86);
+    // A broad calf tapers back into the Achilles; shaping it separately keeps the knee readable.
+    sketchLimb(c, hx, hy, kx, ky, 8.4 + muscle * 2.1, 5.8, skin, 1.5 + muscle);
+    sketchLimb(c, kx, ky, sx, sy, 5.2, 3.6, skin, 2.1 + muscle);
+    const tx = lerp(hx, kx, .63), ty = lerp(hy, ky, .63);
+    sketchLimb(c, hx, hy, tx, ty, 10.2, 9.3, trunks, .35);
+    const a = Math.atan2(ty - hy, tx - hx);
+    c.save(); c.translate(tx, ty); c.rotate(a);
+    c.strokeStyle = trunks[1]; c.lineWidth = .85; c.globalAlpha = .74;
+    c.beginPath(); c.moveTo(.7, -7.8); c.quadraticCurveTo(5,0,.7,7.8); c.stroke();
+    c.strokeStyle = trunks[2]; c.beginPath(); c.moveTo(-13, -7.1); c.quadraticCurveTo(-5,-5.4,1,-5.7); c.stroke();
+    c.restore();
+
+    drawShoe(c, SHOES[shoe] || SHOES.classic, fx, fy, dir, angle, wrap);
+    if (far) c.restore();
+  }
+
+  // Distance drives the step cycle. While a shoe is planted, its local offset
+  // moves opposite the body by the same distance. Only the swinging shoe lifts.
+  function displayLeg(f, leg, index, alpha) {
+    const dir = f.facing, step = f.displayStep;
+    const weight = lerp(step.previousWeight, step.weight, alpha);
+    const lift = Math.max(0, f.y - leg.fy);
+    const fallbackAngle = f.fallT > .5
+      ? Math.sign((leg.fx - leg.kx) * dir) * -1.25
+      : Math.atan2((leg.fx - leg.kx) * dir, Math.max(1, leg.fy - leg.ky)) * Math.min(.6, lift / 18);
+    if (!f.grounded || f.fallT || weight < .01) return { ...leg, angle:fallbackAngle };
+    const stride = 44, travel = lerp(step.previousTravel, step.travel, alpha);
+    const phase = ((travel / stride - index * .5) % 1 + 1) % 1;
+    const swing = Math.min(1, phase / .42);
+    const ease = swing * swing * (3 - 2 * swing);
+    const strideWeight = Math.min(1, Math.abs(f.vx) / 75);
+    const offset = (ease - phase - .28) * stride * strideWeight / (CFG.FIGHTER_SCALE * f.character.buildX);
+    const fx = lerp(leg.fx, f.x + ((index ? -25 : 6) + offset) * dir, weight);
+    const fy = lerp(leg.fy, f.y - (index ? 1 : 0) - Math.sin(swing * Math.PI) * 7 * strideWeight, weight);
+    // Solve the visible knee from the pelvis and the shoe, bending toward the opponent.
+    // Combat joints stay on the original pose and are evaluated at the fixed simulation rate.
+    const dx = fx - leg.hx, dy = fy - leg.hy;
+    const len = Math.hypot(dx, dy) || 1;
+    const bend = Math.sqrt(Math.max(0, 28 ** 2 - (len * .5) ** 2));
+    const kx = leg.hx + dx * .5 + dy / len * bend * dir;
+    const ky = leg.hy + dy * .5 - dx / len * bend * dir;
+    const angle = (Math.sin(swing * 2 * Math.PI) * .24 - Math.sin(swing * Math.PI) * .06) * strideWeight;
+    // Rotate airborne shoes through the step, and lift the pivot slightly so the
+    // lowest corner of the sole cannot cut through the mat as the shoe rolls.
+    const roll = lerp(fallbackAngle, angle, weight);
+    const sole = Math.max(0, Math.sin(roll) * 17, -Math.sin(roll) * 7);
+    return { ...leg, kx:lerp(leg.kx,kx,weight), ky:lerp(leg.ky,ky,weight), fx, fy:Math.min(fy,f.y - sole), angle:roll };
   }
 
   function setJoint(f, key, x, y) {
@@ -4475,15 +4612,14 @@
     lerpPose(pose, f.pose, alpha);
     const ch = f.character, dir = f.facing, S = CFG.FIGHTER_SCALE;
     const skin = SKINS[ch.skin] || SKINS.brown;
-    const glove = (WEAPONS[f.weaponId] || WEAPONS.unarmed).glove;
+    const glove = f.glovePalette || (WEAPONS[f.weaponId] || WEAPONS.unarmed).glove;
     const trunks = ch.trunks || BOOT;
     const trim = f.ragePhase ? '#ef4444' : (AURAS[f.auraId] || AURAS.ember).color;
     const accessories = f.accessories || {};
     const muscle = ch.muscle || .6, armWidth = 1.02 + muscle * .25;
     const ft = f.fallT * f.fallT * (3 - 2 * f.fallT);   // eased fall progress, 0 standing → 1 flat
     const down = ft > .55;
-    const home = Game.state === 'home';
-    const boil = f.idx * 100 + Math.floor(f.animTime * 8) % 3; // slow hand-drawn line variation
+    const home = c === ctx && Game.state === 'home';
 
     const hR = Math.max(.25, 1 - (CFG.GROUND_Y - f.y) / 350);
     c.fillStyle = 'rgba(0,0,0,.42)';
@@ -4521,11 +4657,16 @@
     }
     c.globalAlpha = 1; c.lineWidth = .8; c.lineJoin = 'round';
 
-    // ---- Far arm and far leg ----
-    sketchLimb(c, shX, shY, elLX, elLY, 6.8 * armWidth, 5.4 * armWidth, skin, boil + 1);
-    sketchLimb(c, elLX, elLY, handLX, handLY, 5.4 * armWidth, 4.4, skin, boil + 2);
-    drawGlove(c, elLX, elLY, handLX, handLY, glove, boil + 3);
-    drawLeg(c, hipX, hipY, kneeLX, kneeLY, footLX, footLY, dir, skin, trunks, boil + 4, down, f.shoes, muscle, Math.max(0, f.y - footLY), ACCESSORIES[accessories.ankles]);
+    const wrist = ACCESSORIES[accessories.wrists], ankle = ACCESSORIES[accessories.ankles];
+    const back = displayLeg(f, {hx:hipX,hy:hipY,kx:kneeLX,ky:kneeLY,fx:footLX,fy:footLY}, 0, alpha);
+    const front = displayLeg(f, {hx:hipX,hy:hipY,kx:kneeRX,ky:kneeRY,fx:footRX,fy:footRY}, 1, alpha);
+    for (const [leg, far] of [[back, true], [front, false]]) {
+      drawLeg(c, leg.hx, leg.hy, leg.kx, leg.ky, leg.fx, leg.fy, dir, skin, trunks, f.shoes, muscle, leg.angle, ankle, far);
+    }
+    // The far shoulder and forearm sit behind the torso.
+    sketchLimb(c, shX, shY, elLX, elLY, 6.4 * armWidth, 4.4 * armWidth, skin, .8 + muscle);
+    sketchLimb(c, elLX, elLY, handLX, handLY, 4.4 * armWidth, 3.3, skin, .9);
+    drawGlove(c, elLX, elLY, handLX, handLY, glove, wrist);
 
     // ---- Torso: lats taper to the waist; sketched chest, ribs and abs ----
     c.save(); c.translate(hipX, hipY); c.rotate(torsoA + Math.PI / 2);
@@ -4537,28 +4678,24 @@
     c.beginPath(); c.moveTo(-9, 4);
     c.quadraticCurveTo(-12, -17, -shoulder, -33); c.quadraticCurveTo(-shoulder * .8, -43, -4, -42);
     c.quadraticCurveTo(shoulder * .6, -45, shoulder, -33); c.quadraticCurveTo(12, -14, 9, 4); c.closePath(); c.fill();
-    // Defined anatomy instead of loose hatching: contour, chest, abs and lats.
-    c.strokeStyle = skin[2]; c.lineWidth = 1.3; c.stroke();
-    c.save(); c.globalAlpha = .25 + muscle * .30; c.beginPath();
-    c.moveTo(dir * 13, -30); c.quadraticCurveTo(dir * 9, -21, dir * 1, -25);                  // pectoral
-    c.moveTo(dir * 4, -22); c.lineTo(dir * 3, 0);                                             // abs centre line
-    for (let i = 0; i < 3; i++) { c.moveTo(dir * -1, -17 + i * 6); c.lineTo(dir * 9, -18 + i * 6); }   // abs rows
-    c.moveTo(dir * -8, -25); c.lineTo(dir * -11, -8);                                         // lat edge
-    c.stroke();
-    // Individual pectoral, oblique and abdominal contours follow the rotating torso.
-    c.lineWidth = .65; c.beginPath();
-    c.moveTo(-12,-29); c.quadraticCurveTo(-7,-22,0,-26); c.quadraticCurveTo(7,-22,12,-29);
-    c.moveTo(-10,-19); c.quadraticCurveTo(-7,-15,-8,-10);
-    c.moveTo(10,-19); c.quadraticCurveTo(7,-15,8,-10);
-    for (let row=0; row<3; row++) {
-      const y=-17+row*5; c.moveTo(-5,y); c.quadraticCurveTo(0,y+2,5,y);
+    c.strokeStyle = skin[2]; c.lineWidth = 1.05; c.stroke();
+    c.save(); c.scale(dir,1);
+    const pec = c.createLinearGradient(0,-38,0,-22);
+    pec.addColorStop(0, skin[1]); pec.addColorStop(.9, skin[0]); pec.addColorStop(1,skin[2]);
+    c.fillStyle = pec; c.globalAlpha = .34 + muscle * .27;
+    c.beginPath(); c.moveTo(-2,-33); c.quadraticCurveTo(6,-40,15,-34);
+    c.quadraticCurveTo(16,-26,8,-23); c.quadraticCurveTo(1,-23,-2,-27); c.closePath(); c.fill();
+    c.globalAlpha = .24 + muscle * .23; c.strokeStyle = skin[2]; c.lineWidth = .8;
+    c.beginPath(); c.moveTo(-3,-33); c.quadraticCurveTo(-9,-37,-13,-31);
+    c.quadraticCurveTo(-11,-27,-5,-25); c.moveTo(-1,-23); c.quadraticCurveTo(2,-16,1,-9);
+    for (let i=0;i<3;i++) {
+      const y=-20+i*4;
+      c.moveTo(2,y); c.quadraticCurveTo(5,y+2.4,8,y-1);
+      c.moveTo(-1,y+.6); c.quadraticCurveTo(-3,y+1.8,-5,y-.2);
     }
-    c.stroke(); c.restore();
-    c.strokeStyle = skin[1]; c.lineWidth = 1.0; c.beginPath();
-    c.moveTo(dir * 12, -34); c.quadraticCurveTo(dir * 6, -31, dir * 2, -35);                  // collarbone light
-    c.moveTo(dir * 10, -27); c.quadraticCurveTo(dir * 7, -24, dir * 3, -27);                  // chest highlight
-    c.moveTo(dir * 7, -14); c.lineTo(dir * 7, -3);                                            // abs highlight
     c.stroke();
+    c.strokeStyle = skin[1]; c.globalAlpha = .53; c.lineWidth = 1.15;
+    c.beginPath(); c.moveTo(2,-36); c.quadraticCurveTo(8,-37,12,-34); c.stroke(); c.restore();
     // A soft back and shoulder plane follows the twist of the torso.
     c.save(); c.globalAlpha = .22; c.fillStyle = skin[2]; c.beginPath();
     c.moveTo(-shoulder,-34); c.quadraticCurveTo(-shoulder-2,-24,-10,-13);
@@ -4574,11 +4711,14 @@
     c.quadraticCurveTo(0, -46, 15, -35); c.quadraticCurveTo(12, -14, 9, 4); c.closePath(); c.fill();
     c.restore();
     c.lineWidth = .8;
-    c.fillStyle = trunks[0];
-    c.beginPath(); c.moveTo(-11.5, -9); c.lineTo(11.5, -9); c.lineTo(12.5, 8); c.lineTo(-12.5, 8); c.closePath(); c.fill();
-    c.strokeStyle = trunks[2]; c.beginPath();
-    for (let i = 0; i < 6; i++) { c.moveTo(-11 + hash1(boil + i) * 6, -4 + i * 2); c.lineTo(11 - hash1(boil + i + 9) * 6, -3 + i * 2); }
-    c.stroke();
+    const satin = c.createLinearGradient(-12,0,12,0);
+    satin.addColorStop(0,trunks[2]); satin.addColorStop(.31,trunks[0]); satin.addColorStop(.72,trunks[1]); satin.addColorStop(1,trunks[0]);
+    c.fillStyle = satin;
+    c.beginPath(); c.moveTo(-11.5,-9); c.lineTo(11.5,-9); c.lineTo(12.5,7);
+    c.quadraticCurveTo(0,10,-12.5,7); c.closePath(); c.fill();
+    c.save(); c.globalAlpha = .55; c.strokeStyle = trunks[2]; c.lineWidth = .65;
+    c.beginPath(); c.moveTo(-10,-4); c.quadraticCurveTo(-6,.5,-8,7);
+    c.moveTo(4,-4); c.quadraticCurveTo(3,-.5,1,4); c.stroke(); c.restore();
     c.fillStyle = trim; c.fillRect(-11.6, -9, 23.2, 3.2);
     // Initials and a contrasting side panel identify the fighter through movement.
     c.fillStyle = trunks[1]; c.globalAlpha = .85;
@@ -4593,7 +4733,7 @@
     c.restore();
 
     // ---- Neck and head ----
-    sketchLimb(c, shX, shY, headX, headY, 5.6, 5.2, skin, boil + 9);
+    sketchLimb(c, shX, shY, headX, headY, 5.6, 5.2, skin, .5);
     const faceShade = c.createLinearGradient(headX - 12, headY - 8, headX + 12, headY + 6);
     faceShade.addColorStop(0, skin[2]); faceShade.addColorStop(.28, skin[0]);
     faceShade.addColorStop(.65, skin[1]); faceShade.addColorStop(1, skin[0]);
@@ -4681,9 +4821,8 @@
       c.restore();
     }
 
-    // ---- Near leg and near arm ----
-    drawLeg(c, hipX, hipY, kneeRX, kneeRY, footRX, footRY, dir, skin, trunks, boil + 12, down, f.shoes, muscle, Math.max(0, f.y - footRY), ACCESSORIES[accessories.ankles]);
-    sketchLimb(c, shX, shY, elRX, elRY, (7.1 + muscle * .9) * armWidth, 5.8 * armWidth, skin, boil + 16);
+    // ---- Near arm ----
+    sketchLimb(c, shX, shY, elRX, elRY, (6.6 + muscle) * armWidth, 4.4 * armWidth, skin, 1.4 + muscle);
     // Shoulder and biceps highlights remain attached to the arm during punches.
     c.save(); c.globalAlpha = .18 + muscle * .16; c.fillStyle = skin[1];
     c.beginPath(); c.ellipse(shX, shY, 6.5 * armWidth, 5.2 * armWidth, 0, 0, Math.PI * 2); c.fill();
@@ -4696,9 +4835,10 @@
       c.save(); c.translate(ax, ay); c.rotate(angle); c.strokeStyle = 'rgba(22,28,31,.55)'; c.lineWidth = 1.4;
       c.beginPath(); c.moveTo(-2,-4); c.lineTo(-2,4); c.moveTo(1,-4); c.lineTo(1,4); c.stroke(); c.restore();
     }
-    sketchLimb(c, elRX, elRY, handRX, handRY, 5.8 * armWidth, 4.7, skin, boil + 17);
+    sketchLimb(c, elRX, elRY, handRX, handRY, 4.8 * armWidth, 3.4, skin, 1.25);
     if (f.energy >= CFG.MAX_ENERGY) { c.shadowColor = trim; c.shadowBlur = 12; }   // K.O. punch ready
-    drawGlove(c, elRX, elRY, handRX, handRY, glove, boil + 18);
+    drawGlove(c, elRX, elRY, handRX, handRY, glove, wrist);
+    c.shadowBlur = 0;
 
     // ---- Equipped player cosmetics (drawn in the live renderer used by fights) ----
     // Neck chains sit across the collar/upper chest and follow torso rotation.
@@ -4730,16 +4870,6 @@
       }
       c.restore();
     }
-    const wristItem = ACCESSORIES[accessories.wrists];
-    if (wristItem && !down) {
-      for (const [ex, ey, hx, hy] of [[elLX, elLY, handLX, handLY], [elRX, elRY, handRX, handRY]]) {
-        const angle = Math.atan2(hy - ey, hx - ex);
-        c.save(); c.translate(hx, hy); c.rotate(angle);
-        c.fillStyle = wristItem.color; c.fillRect(-10, -5, 5, 10);
-        c.strokeStyle = '#ffffff88'; c.lineWidth = .65;
-        c.beginPath(); c.moveTo(-8, -5); c.lineTo(-8, 5); c.stroke(); c.restore();
-      }
-    }
     c.restore();
 
   }
@@ -4767,6 +4897,15 @@
   }
 
   function updateFighterPose(f) {
+    const step = f.displayStep, travel = f.x - step.x;
+    step.previousTravel = step.travel;
+    step.previousWeight = step.weight;
+    step.x = f.x;
+    const moving = f.grounded && f.state === 'move' && Math.abs(travel) > .1;
+    if (moving) step.travel += travel * f.facing;
+    const ready = f.grounded && (moving || f.state === 'idle' || f.state === 'move');
+    step.weight = approach(step.weight, ready ? 1 : 0, moving ? .14 : .19);
+    if (!moving && ready) step.travel = approach(step.travel, Math.round(step.travel / 44) * 44, 2.5);
     let target = POSES.idle;
     let rate = 0.24;
 
@@ -5300,7 +5439,11 @@
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
     if (id) document.getElementById(id).classList.add('active');
-    if (id === 'homeScreen') document.getElementById('homeMore').open = false;
+    if (id === 'homeScreen') {
+      document.getElementById('homePlay').open = false;
+      document.getElementById('homeMore').open = false;
+    }
+    showWaterBreakCountdown(id);
     document.getElementById('homeDuelCaption').style.display = id === 'homeScreen' ? 'flex' : 'none';
   }
 
@@ -5349,9 +5492,10 @@
 
   function refreshHomeStats() {
     const featured = CHARACTERS[save.selectedCharacter] ? save.selectedCharacter : 'shadow';
-    const rival = featured === 'cobra' ? 'sorokin' : 'cobra';
+    const next = TOURNAMENT_OPPONENTS[save.tournamentStage] || TOURNAMENT_OPPONENTS[0];
+    const rival = featured === next ? 'kuro' : next;
     for (const [slot, id] of [['Hero', featured], ['Rival', rival]]) {
-      drawPortrait(document.getElementById('lobby' + slot), id);
+      drawFightPoster(document.getElementById('lobby' + slot), id, slot === 'Rival');
       document.getElementById('lobby' + slot + 'Name').textContent = CHARACTERS[id].name;
     }
     document.getElementById('homeCoins').textContent = save.coins;
@@ -5363,15 +5507,25 @@
   function renderTournament() {
     const stage = Math.max(0, Math.min(7, save.tournamentStage || 0));
     const wrap = document.getElementById('tournamentBracket');
-    wrap.innerHTML = TOURNAMENT_OPPONENTS.map((id, i) => {
-      const phase = i < 3 ? 'Sprint' : i < 6 ? 'Contender' : 'Trophy Final';
-      return `<div class="gauntlet-bout${i === stage ? ' current' : ''}">
-        <canvas width="240" height="240" data-fighter="${id}" aria-hidden="true"></canvas>
-        <div><b>${CHARACTERS[id].name}</b><small>${phase} · ${TOURNAMENT_CLOCKS[i]}s · Bout ${i + 1}</small></div>
-        <strong>${i < stage ? 'Won' : i === stage ? 'Up next' : 'Locked'}</strong>
-      </div>`;
-    }).join('') + `<b class="gauntlet-tally">${stage}/7 wins · ${save.tournamentTitles || 0} trophies earned</b>`;
-    wrap.querySelectorAll('canvas').forEach(cv => drawPortrait(cv, cv.dataset.fighter));
+    let offset = 0;
+    wrap.innerHTML = TOURNAMENT_PHASES.map((phase, chapter) => {
+      const bouts = TOURNAMENT_OPPONENTS.slice(offset, phase.end).map((id, j) => {
+        const i = offset + j;
+        return `<div class="gauntlet-bout${i === stage ? ' current' : ''}"${i === stage ? ' aria-current="step"' : ''}>
+          <canvas width="144" height="144" data-fighter="${id}" aria-hidden="true"></canvas>
+          <div><b>${CHARACTERS[id].name}</b><small>Bout ${i + 1} · ${CHARACTERS[id].title}</small></div>
+          <strong>${i < stage ? 'Won' : i === stage ? 'Up next' : 'Locked'}</strong>
+        </div>`;
+      }).join('');
+      offset = phase.end;
+      return `<section class="gauntlet-phase">
+        <header><img src="tournament-${phase.art}.svg" alt="" width="720" height="110" />
+          <small>PHASE 0${chapter + 1} · ${phase.venue}</small><h3>${phase.name}</h3><small>${phase.clock}s per bout</small>
+        </header>${bouts}
+      </section>`;
+    }).join('');
+    wrap.querySelectorAll('canvas').forEach(cv => drawFightPoster(cv, cv.dataset.fighter, true));
+    document.getElementById('tournamentTally').textContent = `${stage}/${TOURNAMENT_OPPONENTS.length} wins · ${save.tournamentTitles || 0} trophies earned`;
     document.getElementById('btnStartTournament').textContent = stage >= 7 ? 'START A NEW TOURNAMENT' : stage ? 'CONTINUE TOURNAMENT' : 'ENTER TOURNAMENT';
   }
 
@@ -5402,27 +5556,36 @@
   const WATER_BREAK_MS = 12000;
   let waterBreakUntil = 0, waterBreakTimer;
   const endBreakButton = document.getElementById('btnEndWaterBreak');
-  endBreakButton.onclick = () => { if (performance.now() >= waterBreakUntil) startMatch(); };
-  document.getElementById('btnLeaveWaterBreak').onclick = () => {
+  endBreakButton.onclick = startMatch;
+  document.getElementById('btnLeaveWaterBreak').onclick = returnHome;
+
+  function showWaterBreakCountdown(screenId) {
     clearInterval(waterBreakTimer);
-    returnHome();
-  };
+    const result = screenId === 'resultScreen';
+    if (!result && screenId !== 'waterBreakScreen') return;
+    const label = document.getElementById(result ? 'resultBreakTime' : 'waterBreakTime');
+    const progress = document.getElementById(result ? 'resultBreakProgress' : 'waterBreakProgress');
+    const buttons = result ? [document.getElementById('btnNextOrRematch'), document.getElementById('btnResultRematch')] : [endBreakButton];
+    progress.max = WATER_BREAK_MS;
+    const tick = () => {
+      const remaining = Math.max(0, waterBreakUntil - performance.now());
+      const seconds = Math.ceil(remaining / 1000);
+      progress.value = WATER_BREAK_MS - remaining;
+      const message = seconds ? `Rest your hands · ${seconds}s until the next bout` : 'Ready when you are';
+      if (label.textContent !== message) label.textContent = message;
+      buttons.forEach(button => { button.disabled = remaining > 0; });
+      if (!remaining) clearInterval(waterBreakTimer);
+      return remaining > 0;
+    };
+    if (tick()) waterBreakTimer = setInterval(tick, 200);
+  }
 
   function startMatch() {
-    clearInterval(waterBreakTimer);
     if (performance.now() < waterBreakUntil) {
       clearInputs();
       Game.state = 'break';
       showScreen('waterBreakScreen');
       document.querySelector('#waterBreakScreen h2').focus();
-      const tick = () => {
-        const seconds = Math.max(0, Math.ceil((waterBreakUntil - performance.now()) / 1000));
-        endBreakButton.disabled = seconds > 0;
-        document.getElementById('waterBreakTime').textContent = seconds ? `${seconds}s until the ring is ready` : 'Ready when you are';
-        if (seconds === 0) clearInterval(waterBreakTimer);
-      };
-      waterBreakTimer = setInterval(tick, 250);
-      tick();
       return;
     }
     clearInputs();
@@ -5476,9 +5639,10 @@
       const opponent = CHARACTERS[opponentId];
       Game.opponentCharacter = opponentId;
       Game.difficulty = stageIndex < 2 ? 'hard' : stageIndex < 4 ? 'elite' : stageIndex < 6 ? 'nightmare' : 'legend';
-      Game.arena = ['sunset','dojo','neon','emerald','sunset','ocean','neon'][stageIndex];
+      Game.arena = tournamentPhase(stageIndex).arena;
       Game.p1 = createFighter(0, hero.name, 330, 1, save.equippedWeapon, save.equippedAura, false, false, heroId);
       Game.p2 = createFighter(1, opponent.name, 790, -1, 'unarmed', 'crimson', true, stageIndex === 6, opponentId);
+      Game.p2.glovePalette = opponent.trunks; // corner colors are cosmetic
       const tier = stageIndex;
       Game.p2.speedMul *= 1 + tier * .035; Game.p2.powerMul *= 1 + tier * .055;
       if (stageIndex >= 4) Game.p2.character = { ...Game.p2.character, maxHp: Math.round(Game.p2.character.maxHp * (1 + (stageIndex-3)*.06)) }, Game.p2.hp = Game.p2.trailHp = Game.p2.character.maxHp;
@@ -5533,7 +5697,7 @@
 
   function startRound(num) {
     Game.roundNum = num;
-    Game.roundTimer = Game.mode === 'tournament' ? TOURNAMENT_CLOCKS[Math.min(6, save.tournamentStage || 0)] : CFG.ROUND_TIME;
+    Game.roundTimer = Game.mode === 'tournament' ? tournamentPhase(save.tournamentStage).clock : CFG.ROUND_TIME;
     Game.roundPhase = 'intro';
     Game.phaseTimer = 1.75;
     Game.timeScale = 1;
@@ -5543,9 +5707,14 @@
     Game.p1.homeX = 380; Game.p2.homeX = 740;
     updatePips();
     const forTitle = num === 1 && Game.mode === 'story' && Game.bout && Game.bout.titleFight;
-    showBanner(`ROUND ${num}`, forTitle
-      ? `FOR THE ${DIVISIONS[save.career.division].belt.toUpperCase()}`
-      : `${Game.p1.name} VS ${Game.p2.name}`);
+    if (Game.mode === 'tournament') {
+      const phase = tournamentPhase(save.tournamentStage);
+      showBanner(phase.name.toUpperCase(), `BOUT ${save.tournamentStage + 1} · ${phase.venue.toUpperCase()}`);
+    } else {
+      showBanner(`ROUND ${num}`, forTitle
+        ? `FOR THE ${DIVISIONS[save.career.division].belt.toUpperCase()}`
+        : `${Game.p1.name} VS ${Game.p2.name}`);
+    }
     AudioSys.playGong();
   }
 
@@ -5676,8 +5845,8 @@
   function startChampionshipScene() {
     const headline = document.getElementById('champHeadline');
     const caption = document.getElementById('champCaption');
-    headline.textContent = 'THE FINAL BELL';
-    caption.textContent = `${Game.p1.name} has conquered ${Game.p2.name}.`;
+    headline.textContent = Game.mode === 'tournament' ? 'TROPHY WINNER' : 'THE FINAL BELL';
+    caption.textContent = Game.mode === 'tournament' ? `${Game.p1.name} lifts the Last Round Championship Trophy.` : `${Game.p1.name} has defeated ${Game.p2.name}.`;
     const trophy = Game.mode === 'tournament';
     document.getElementById('champTrophy').hidden = !trophy;
     const belt = document.getElementById('champBelt');
@@ -5748,7 +5917,9 @@
     if (specBtn) specBtn.classList.toggle('ready', p1.energy >= CFG.MAX_ENERGY);
 
     const seconds = Math.max(0, Math.ceil(Game.roundTimer));
-    document.getElementById('roundLabel').textContent = `ROUND ${Game.roundNum}`;
+    document.getElementById('roundLabel').textContent = Game.mode === 'tournament'
+      ? `BOUT ${Math.min(save.tournamentStage + 1, TOURNAMENT_OPPONENTS.length)} / ${TOURNAMENT_OPPONENTS.length}`
+      : `ROUND ${Game.roundNum}`;
     document.getElementById('timerDisplay').textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
     const c1 = document.getElementById('p1Combo');
@@ -5915,7 +6086,7 @@
     ctx.scale(Game.camZ, Game.camZ);
     ctx.translate(-Game.camX, -(CFG.GROUND_Y - 40));
 
-    // Draw 3 pre-rendered parallax layers based on fighters' midpoint
+    // The crowd can parallax. All physical parts of the ring use one origin.
     const camDelta = (Game.p1.x + Game.p2.x) * 0.5 - CFG.WORLD_W * 0.5;
     const homeScene = Game.state === 'home';
     if (homeScene) {
@@ -5926,8 +6097,8 @@
       drawPosterSmears(ctx);
     } else {
       ctx.drawImage(bgFarCache, -80 - camDelta * 0.03, 0);
-      ctx.drawImage(bgMidCache, -80 - camDelta * 0.09, 0);
-      ctx.drawImage(bgFloorCache, -80 - camDelta * 0.14, CFG.GROUND_Y);
+      ctx.drawImage(bgMidCache, -80, 0);
+      ctx.drawImage(bgFloorCache, -80, CFG.GROUND_Y);
 
       // Broadcast-grade arena lighting: soft moving pools of light and a fine
       // canvas sheen. Kept in the world layer so it scales cleanly on tablets.
@@ -5981,7 +6152,7 @@
     drawBoxer(ctx, p1Down ? Game.p1 : Game.p2, poseAlpha);
 
     // Near-side ropes, corner posts in front of the action.
-    ctx.drawImage(bgFrontCache, -80 - camDelta * 0.16, 0);
+    if (!homeScene) ctx.drawImage(bgFrontCache, -80, 0);
 
     // Draw Pooled Particles
     for (let i = 0; i < POOL_PARTICLES; i++) {
@@ -6049,6 +6220,32 @@
      ========================================================================== */
   /* ---- Drawn pictures: boxer portraits for the fight card, item images for the shop ---- */
   const ARENA_NAMES = { sunset: 'Championship Arena', dojo: 'Cold Steel Gym', neon: 'Vegas Strip', emerald: 'Emerald Coliseum', ocean: 'Ocean Dome' };
+
+  function drawFightPoster(canvas, id, rival, rivalWeapon) {
+    const ch = CHARACTERS[id], c = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const bg = c.createLinearGradient(0,0,w,h);
+    bg.addColorStop(0,'#121217'); bg.addColorStop(.7,rival ? '#5d1726' : '#353944'); bg.addColorStop(1,'#111114');
+    c.fillStyle = bg; c.fillRect(0,0,w,h);
+    c.fillStyle = '#ffffff20'; c.beginPath(); c.moveTo(w*.34,0); c.lineTo(w*.88,0);
+    c.lineTo(w*.52,h); c.lineTo(w*.03,h); c.closePath(); c.fill();
+    c.strokeStyle = '#fff4'; c.lineWidth = 2;
+    for (let y=.49; y<.91; y+=.13) {
+      c.beginPath(); c.moveTo(0,h*y); c.lineTo(w,h*(y-.12)); c.stroke();
+    }
+    c.textAlign = rival ? 'right' : 'left';
+    c.font = `900 ${Math.round(w*.31)}px Arial`;
+    c.fillStyle = '#ffffff25'; c.fillText(ch.mark,w*(rival ? .95 : .05),h*.87);
+    const fighter = createFighter(rival ? 1 : 0, ch.name, 0, rival ? -1 : 1,
+      rival ? (rivalWeapon || 'unarmed') : save.equippedWeapon,
+      rival ? 'crimson' : save.equippedAura, rival, false, id);
+    if (rival && !rivalWeapon) fighter.glovePalette = ch.trunks;
+    c.save(); c.translate(w*(rival ? .57 : .40),0);
+    const zoom = h / 153;
+    c.scale(zoom,zoom);
+    c.translate(0,-CFG.GROUND_Y + 249);
+    drawBoxer(c,fighter); c.restore();
+  }
 
   function drawPortrait(cv, charId) {
     const ch = CHARACTERS[charId] || CHARACTERS.shadow, skin = SKINS[ch.skin] || SKINS.brown;
@@ -6377,7 +6574,8 @@
           <span>${s.name}<small>${s.title} &middot; ${ARENA_NAMES[s.arena]}</small></span>
           <u>${i < idx ? 'Beaten' : i === idx ? 'Next fight' : 'Locked'}</u>
         </li>`).reverse().join('')}</ol>`;
-    wrap.querySelectorAll('canvas').forEach(cv => drawPortrait(cv, cv.dataset.char));
+    wrap.querySelectorAll('.fc-face').forEach((cv, i) => drawFightPoster(cv, cv.dataset.char, i === 1, i === 1 ? st.weapon : undefined));
+    wrap.querySelectorAll('.fc-ladder canvas').forEach(cv => drawPortrait(cv, cv.dataset.char));
     const recover = document.getElementById('btnRecover');
     if (recover) recover.onclick = () => { save.progression.injury = 0; persistSave(); renderFightCard(); showToast('Rest complete. You are ready to fight.'); };
     // Division tabs: you move up a weight class by winning the belt below it.
@@ -6485,7 +6683,10 @@
     const fighter = createFighter(0, CHARACTERS[id].name, 130, 1, tryOn.weapon || save.equippedWeapon, tryOn.aura || save.equippedAura, false, false, id);
     fighter.shoes = tryOn.shoes || save.equippedShoes;
     if (tryOn.accessory) fighter.accessories[tryOn.accessory.slot] = tryOn.accessory.id;
-    c.clearRect(0,0,canvas.width,canvas.height); c.save(); c.translate(0,-300); c.scale(1.15,1.15); drawBoxer(c, fighter); c.restore();
+    const zoom = (canvas.height - 10) / 260;
+    c.clearRect(0,0,canvas.width,canvas.height);
+    c.save(); c.translate(canvas.width * .45,canvas.height - 8);
+    c.scale(zoom,zoom); c.translate(-fighter.x,-fighter.y); drawBoxer(c, fighter); c.restore();
   }
   function renderShoes() {
     const host = document.getElementById('shopShoes'); host.innerHTML = '';
@@ -6495,9 +6696,7 @@
       const card = document.createElement('button'); card.type = 'button'; card.className = 'select-card';
       card.innerHTML = `<canvas class="item-img" width="160" height="110"></canvas><h4>${shoe.name}</h4><p>${save.equippedShoes === id ? 'EQUIPPED' : owned ? 'EQUIP' : shoe.cost + ' Coins'}</p>`;
       const c = card.querySelector('canvas').getContext('2d');
-      c.fillStyle = shoe.colors[0]; c.beginPath(); c.moveTo(47,22); c.lineTo(89,22); c.lineTo(91,62); c.quadraticCurveTo(100,70,124,76); c.lineTo(124,88); c.lineTo(40,88); c.closePath(); c.fill();
-      c.fillStyle = shoe.colors[2]; c.fillRect(40,86,84,5); c.strokeStyle = shoe.colors[1]; c.lineWidth = 3;
-      for (let y=35;y<65;y+=8) { c.beginPath(); c.moveTo(56,y); c.lineTo(81,y); c.stroke(); }
+      c.save(); c.translate(61,84); c.scale(3.55,3.55); drawShoe(c,shoe,0,0); c.restore();
       card.onmouseenter = card.onfocus = () => renderFighterPreview({shoes:id});
       card.onmouseleave = card.onblur = () => renderFighterPreview();
       card.onclick = () => {
