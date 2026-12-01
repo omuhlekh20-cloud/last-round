@@ -1369,6 +1369,63 @@
     .champ-light { font-size:54px; filter:drop-shadow(0 0 18px #ffd36c); }
     @keyframes champReveal { from { opacity:0; transform:scale(.55) rotate(-15deg); } to { opacity:1; transform:scale(1) rotate(0); } }
     @media (max-height:480px) { .action-cluster { transform:scale(.78); transform-origin:bottom right; } .shop-preview canvas { width:110px; height:110px; } }
+
+    /* Fight-night presentation */
+    .fc-face, .fc-ladder canvas { filter:none; }
+    #app::after { display:none; }
+    #setupScreen .modal-card { border:1px solid #4a5a77; border-top:4px solid #dc4650; border-radius:12px; box-shadow:0 24px 80px #000b; }
+    .roster-grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+    .roster-pick { position:relative; display:flex; align-items:center; gap:9px; min-width:0; min-height:78px; padding:7px; text-align:left; border-radius:8px; background:linear-gradient(145deg,#273449,#131c2d); border:1px solid #516079; box-shadow:none; }
+    .roster-pick:hover { background:linear-gradient(145deg,#394962,#1b2b41); }
+    .roster-pick.selected { border-color:#ffd36c; background:linear-gradient(145deg,#463d36,#202639); box-shadow:inset 0 0 0 1px #ffd36c; }
+    .roster-pick canvas { width:70px; height:70px; flex:none; border-radius:5px; border:1px solid #ffffff35; object-fit:cover; }
+    .roster-pick { min-height:88px; background:linear-gradient(145deg,#303b4d,#111925); }
+    .roster-meta { display:block; margin-top:5px; font:700 9px system-ui,sans-serif; color:#e7b66f; letter-spacing:.04em; }
+    .roster-copy { display:block; min-width:0; }
+    .roster-pick strong { font-size:11px; line-height:1.2; color:#fff; }
+    .roster-pick small { font-size:10px; line-height:1.2; color:#c2cddd; }
+    .roster-pick.selected::after { content:'✓'; position:absolute; top:4px; right:7px; color:#ffd36c; font-size:13px; font-weight:900; }
+    #rosterDetails, .roster-details { margin-top:7px; padding:8px 10px; background:#101b2b; border-left:3px solid #e7b55d; border-radius:3px; color:#c2cddd; font-size:11px; line-height:1.5; }
+    .fighter-hud { padding:8px 10px; background:linear-gradient(110deg,rgba(12,18,29,.94),rgba(12,18,29,.64)); border-top:3px solid #d75159; border-radius:6px; }
+    .fighter-hud.p2 { border-top-color:#65a9df; }
+    .hud-name-row { font-family:system-ui,sans-serif; letter-spacing:.05em; }
+    .hp-bar-outer { border:1px solid #ffffff6b; border-radius:3px; height:15px; box-shadow:none; }
+    .meter-outer { height:6px; border:0; background:#ffffff25; }
+    .meter-labels { display:flex; justify-content:space-between; width:88%; color:#d1d9e4; font:700 9px system-ui,sans-serif; letter-spacing:.08em; }
+    .p2 .meter-labels { flex-direction:row-reverse; }
+    .round-label { color:#d2dbea; font:700 9px system-ui,sans-serif; letter-spacing:.18em; }
+    .timer-box { font-family:system-ui,sans-serif; border:1px solid #ffffff55; border-radius:5px; background:rgba(12,18,29,.94); box-shadow:none; }
+    @media (max-width:700px) {
+      .roster-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .roster-pick { min-height:64px; gap:5px; padding:5px; }
+      .roster-pick canvas { width:43px; height:43px; }
+      .roster-pick strong { font-size:10px; }
+      .roster-pick small { font-size:9px; }
+      .fighter-hud { padding:5px 6px; }
+      .meter-labels { font-size:8px; }
+    }
+    @media (max-width:600px) {
+      .fc-divs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .fc-div { min-width:0; padding:7px 3px; letter-spacing:0; }
+      .fc-div b { font-size:clamp(10px,3vw,14px); letter-spacing:0; overflow-wrap:anywhere; }
+      .fc-head { font-size:18px; gap:8px; }
+      .fc-tape { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:10px; }
+      .fc-tape .fc-side:first-child { grid-column:1; grid-row:1; }
+      .fc-tape .fc-side:last-child { grid-column:2; grid-row:1; }
+      .fc-tape .fc-mid { grid-column:1 / -1; grid-row:2; min-width:0; }
+      .fc-row { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:4px; font-size:10px; }
+      .fc-row span { min-width:50px; }
+      .fc-ladder li { grid-template-columns:24px 36px minmax(0,1fr) auto; gap:5px; padding:5px; }
+      .fc-ladder canvas { width:36px; height:36px; }
+      .fc-ladder span { font-size:11px; overflow-wrap:anywhere; }
+      .fc-ladder u { font-size:8px; letter-spacing:0; }
+    }
+    @media (max-width:500px) {
+      .fc-div b { font-size:9px; letter-spacing:-.02em; overflow-wrap:normal; }
+      .roster-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .roster-pick canvas { width:43px; height:43px; }
+      .roster-pick { padding-right:14px; }
+    }
   </style>
 </head>
 <body>
@@ -1389,6 +1446,7 @@
           <div class="hp-trail" id="p1HpTrail"></div>
           <div class="hp-fill" id="p1HpFill"></div>
         </div>
+        <div class="meter-labels"><span>STAMINA</span><span>SKILL</span></div>
         <div class="sub-bars">
           <div class="meter-outer" title="Guard Stamina"><div class="stamina-fill" id="p1Stam"></div></div>
           <div class="meter-outer" title="K.O. Meter"><div class="energy-fill" id="p1Energy"></div></div>
@@ -1396,6 +1454,7 @@
       </div>
 
       <div class="hud-center">
+        <span class="round-label" id="roundLabel">ROUND 1</span>
         <div class="timer-box" id="timerDisplay">60</div>
         <div class="hud-top-actions">
           <button class="hud-mini-btn" id="btnMuteHud">SFX</button>
@@ -1414,6 +1473,7 @@
           <div class="hp-trail" id="p2HpTrail"></div>
           <div class="hp-fill" id="p2HpFill"></div>
         </div>
+        <div class="meter-labels"><span>STAMINA</span><span>SKILL</span></div>
         <div class="sub-bars">
           <div class="meter-outer"><div class="stamina-fill" id="p2Stam"></div></div>
           <div class="meter-outer"><div class="energy-fill" id="p2Energy"></div></div>
@@ -1574,6 +1634,7 @@
       <div id="opponentRosterWrap" style="display:none;">
         <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;" id="opponentRosterHeading">CHOOSE OPPONENT</div>
         <div class="roster-grid" id="opponentRosterGrid"></div>
+        <p id="opponentDetails" class="roster-details"></p>
       </div>
 
       <div id="quickOptionsWrap">
@@ -1583,6 +1644,9 @@
             <button class="chip" data-diff="easy">Easy</button>
             <button class="chip active" data-diff="normal">Normal</button>
             <button class="chip" data-diff="hard">Hard</button>
+          <button class="chip" data-diff="elite">Elite</button>
+          <button class="chip" data-diff="nightmare">Nightmare</button>
+          <button class="chip" data-diff="legend">Legend</button>
           </div>
         </div>
 
@@ -1705,7 +1769,7 @@
   </div></div>
   <div id="tournamentScreen" class="screen"><div class="modal-card" style="max-width:620px;max-height:88vh;overflow:auto;">
     <div class="modal-head"><h2>8-Fighter Championship</h2><button class="hud-mini-btn" id="btnCloseTournament">BACK</button></div>
-    <p style="color:var(--muted);font-size:13px;">Win seven consecutive bouts to become the tournament champion. Progress is saved between fights.</p>
+    <p style="color:var(--muted);font-size:13px;">Win seven consecutive bouts to become champion. A loss restarts the bracket; wins are saved between fights.</p>
     <div id="tournamentBracket" style="display:grid;gap:8px;margin:14px 0;"></div>
     <button class="btn btn-primary" id="btnStartTournament">ENTER TOURNAMENT</button>
     <button class="btn" id="btnResetTournament">RESET TOURNAMENT</button>
@@ -1800,8 +1864,23 @@
     toro:   { name: 'EL TORO', title: 'Body Puncher', mark: 'ET', color: '#84cc16', skin: 'tan', hair: 0, beard: 4, signature: 'Olive trunks', buildX: 1.08, buildY: .99, trunks: ['#4d7c0f', '#b6f25a', '#22380a'], speed: .95, mass: 1.15, power: 1.12, jump: 1, maxHp: 108 },
     finn:   { name: 'FINN DOYLE', title: 'Relentless Swarmer', mark: 'FD', color: '#e879f9', skin: 'light', hair: 1, beard: 0, signature: 'Magenta waistband', buildX: .90, buildY: 1.04, trunks: ['#9d2fb0', '#f0a6fb', '#48115a'], speed: 1.16, mass: .9, power: .96, jump: 1, maxHp: 94 },
     baba:   { name: 'BABA OKAFOR', title: 'Heavy-Handed Giant', mark: 'BO', color: '#14b8a6', skin: 'deep', hair: 9, beard: 3, signature: 'Teal giant', buildX: 1.15, buildY: 1.00, trunks: ['#0f766e', '#5eead4', '#053b37'], speed: .8, mass: 1.42, power: 1.24, jump: 1, maxHp: 125 },
-    kuro:   { name: 'THE HAMMER', title: 'Undisputed Champion', mark: 'TH', color: '#ef4444', skin: 'deep', hair: 0, beard: 4, signature: 'Black-and-red champion', buildX: 1.10, buildY: .99, trunks: ['#1b1b1f', '#55555e', '#000000'], speed: .9, mass: 1.38, power: 1.2, jump: 1, maxHp: 120 }
+    kuro:   { name: 'THE HAMMER', title: 'Undisputed Champion', mark: 'TH', color: '#ef4444', skin: 'deep', hair: 0, beard: 4, signature: 'Black-and-red champion', buildX: 1.10, buildY: .99, trunks: ['#1b1b1f', '#55555e', '#000000'], speed: .9, mass: 1.38, power: 1.2, jump: 1, maxHp: 120 },
+    cobra:  { name:'AMADOU DIALLO', title:'The Cobra · Counter Specialist', mark:'AD', color:'#e3be52', skin:'deep', hair:1, beard:0, signature:'Gold cobra trim', buildX:.87, trunks:['#604719','#e3be52','#302208'], speed:1.19, mass:.84, power:.95, maxHp:90 },
+    reed:   { name:'MILES REED', title:'Inside Pressure Fighter', mark:'MR', color:'#e88648', skin:'brown', hair:6, beard:2, signature:'Copper stripe', buildX:.96, trunks:['#9d4a28','#f4ad6a','#4c2319'], speed:1.10, mass:.95, power:1.03, maxHp:98 },
+    takeda: { name:'KENJI TAKEDA', title:'Precision Technician', mark:'KT', color:'#e6e3df', skin:'tan', hair:4, beard:0, signature:'Silver double stripe', buildX:.94, trunks:['#595d67','#e5e7eb','#252932'], speed:1.07, mass:.96, power:1.00, maxHp:98 },
+    solis:  { name:'MATEO SOLIS', title:'Rib-Breaking Body Puncher', mark:'MS', color:'#e3a6a4', skin:'tan', hair:7, beard:2, signature:'Burgundy chevron', buildX:1.08, trunks:['#772b3c','#efa5a7','#3a1423'], speed:.98, mass:1.13, power:1.14, maxHp:109 },
+    atlas:  { name:'ATLAS KING', title:'Long-Reach Giant', mark:'AK', color:'#8bb7e3', skin:'deep', hair:3, beard:3, signature:'Steel blue panels', buildX:1.15, trunks:['#315678','#91bce4','#152b42'], speed:.81, mass:1.35, power:1.16, maxHp:120 },
+    varga:  { name:'NIKO VARGA', title:'Punishing Slugger', mark:'NV', color:'#d7a85b', skin:'light', hair:8, beard:3, signature:'Bronze knockout trim', buildX:1.16, trunks:['#75482d','#dba95d','#382217'], speed:.86, mass:1.36, power:1.23, maxHp:124 }
   };
+  // Height is in inches; musculature and reach vary without changing saved character IDs.
+  const BODY_PROFILES = {
+    shadow:[70,.62], akane:[68,.55], raiden:[74,.48], sensei:[72,.88], kage:[66,.48],
+    duke:[71,.65], toro:[69,.87], finn:[67,.55], baba:[78,.95], kuro:[74,.92],
+    cobra:[65,.57], reed:[67,.72], takeda:[73,.55], solis:[69,.90], atlas:[79,.89], varga:[76,.96]
+  };
+  for (const [id, [height, muscle]] of Object.entries(BODY_PROFILES)) {
+    Object.assign(CHARACTERS[id], { height, muscle, buildY:height / 70, reach:1 + (height - 70) * .006 });
+  }
   const CHAR_IDS = Object.keys(CHARACTERS);
   const TOURNAMENT_OPPONENTS = ['akane', 'raiden', 'sensei', 'kage', 'duke', 'toro', 'baba'];
 
@@ -1991,6 +2070,17 @@
     { name: 'IVAN “THE ANVIL” DRAGO', character: 'kuro', title: 'Former World Champion', weapon: 'unarmed', aura: 'crimson', arena: 'sunset', diff: 'elite', boss: false, reward: 300 }
   );
 
+  // Two new contenders per division appear before the champion.
+  LIGHTWEIGHT_LADDER.splice(-1, 0,
+    {name:'AMADOU DIALLO', character:'cobra', title:'Counter Specialist', weapon:'unarmed', aura:'gold', arena:'ocean', diff:'elite', boss:false, reward:180},
+    {name:'MILES REED', character:'reed', title:'Pressure Fighter', weapon:'unarmed', aura:'ember', arena:'emerald', diff:'nightmare', boss:false, reward:195});
+  MIDDLEWEIGHT_LADDER.splice(-1, 0,
+    {name:'KENJI TAKEDA', character:'takeda', title:'Precision Technician', weapon:'unarmed', aura:'azure', arena:'ocean', diff:'elite', boss:false, reward:235},
+    {name:'MATEO SOLIS', character:'solis', title:'Body Puncher', weapon:'unarmed', aura:'crimson', arena:'emerald', diff:'nightmare', boss:false, reward:250});
+  HEAVYWEIGHT_LADDER.splice(-1, 0,
+    {name:'NIKO VARGA', character:'varga', title:'Power Slugger', weapon:'unarmed', aura:'gold', arena:'ocean', diff:'elite', boss:false, reward:320},
+    {name:'ATLAS KING', character:'atlas', title:'Long-Reach Giant', weapon:'unarmed', aura:'azure', arena:'emerald', diff:'nightmare', boss:false, reward:350});
+
   // Weight divisions. Each has its own belt; lighter men are quicker, heavier men hit harder.
   const DIVISIONS = [
     { name: 'Lightweight',  belt: 'WBC · WBA · IBF · WBO Lightweight titles',  limit: '135 lb',  color: '#c9c9c9', speed: 1.12, power: .9,   ladder: LIGHTWEIGHT_LADDER },
@@ -2028,7 +2118,8 @@
      ========================================================================== */
   const SAVE_KEY = 'shadow_duel_save_v1';
   const defaultSave = {
-    coins: 120,
+    coins: 0,
+    progressionResetVersion: 1,
     wins: 0,
     unlockedWeapons: ['unarmed'],
     unlockedAuras: ['ember'],
@@ -2040,6 +2131,7 @@
     gear: [],
     // Career: per-division progress, belts held, successful defences, and who took a lost belt.
     career: { division: 0, stage: [0, 0, 0], belts: [false, false, false], defences: [0, 0, 0], lostTo: [null, null, null] },
+    careerLadderVersion: 2,
     progression: { fights: 0, wins: 0, losses: 0, xp: 0, injury: 0 },
     unlockedShoes: ['classic'],
     equippedShoes: 'classic',
@@ -2063,9 +2155,31 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return structuredClone(defaultSave);
       const parsed = JSON.parse(raw);
+      if (parsed.progressionResetVersion !== 1) {
+        // A one-time new career season resets progression while keeping control preferences.
+        const fresh = structuredClone(defaultSave);
+        fresh.settings = { ...defaultSave.settings, ...(parsed.settings || {}) };
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(fresh)); } catch {}
+        return fresh;
+      }
+      const career = { ...structuredClone(defaultSave.career), ...(parsed.career || {}) };
+      if (parsed.career && parsed.careerLadderVersion !== 2) {
+        // Old champion positions: 7, 10, 7. Preserve the next opponent and unlocked divisions.
+        const oldChampion = [7, 10, 7];
+        career.stage = oldChampion.map((last, i) => {
+          const stage = Number.isInteger(career.stage?.[i]) ? career.stage[i] : 0;
+          return stage >= last ? stage + 2 : stage;
+        });
+        career.lostTo = oldChampion.map((last, i) => {
+          const index = career.lostTo?.[i];
+          return Number.isInteger(index) && index >= last ? index + 2 : (index ?? null);
+        });
+      }
       return {
         ...structuredClone(defaultSave),
         ...parsed,
+        career,
+        careerLadderVersion: 2,
         unlockedWeapons: Array.isArray(parsed.unlockedWeapons) ? parsed.unlockedWeapons : [...defaultSave.unlockedWeapons],
         unlockedAuras: Array.isArray(parsed.unlockedAuras) ? parsed.unlockedAuras : [...defaultSave.unlockedAuras],
         gear: Array.isArray(parsed.gear) ? parsed.gear : [],
@@ -2607,8 +2721,10 @@
       state: 'idle',    // idle, move, jump, crouch, dash, attack, block, hit, guardBreak, knockdown, getup, victory, death
       stateTimer: 0,
       animTime: 0,
+      gaitPhase: 0,
       moveName: null,
       moveFrame: 0,
+      moveFrames: null,
       moveHitDone: false,
       comboCount: 0,
       comboTimer: 0,
@@ -2678,12 +2794,12 @@
     if (fresh) f.cut = 0;
     f.trailHp = f.hp; f.stamina = f.staminaCap;
     f.grounded = true; f.coyote = 0;
-    f.state = 'idle'; f.stateTimer = 0; f.moveName = null; f.moveFrame = 0;
+    f.state = 'idle'; f.stateTimer = 0; f.moveName = null; f.moveFrame = 0; f.moveFrames = null;
     f.comboCount = 0; f.comboTimer = 0; f.juggleCount = 0; f.chainQueued = null;
     f.ragePhase = false; f.invulnFrames = 0; f.guardStun = 0; f.recoil = 0;
     f.balance = 100; f.rockedFrames = 0; f.impactSide = 0;
     f.impactFrames = 0; f.impactPower = 0; f.impactSlide = 0;
-    f.fallT = 0; f.fallFwd = false; f.duckTimer = 0; f.celebT = 0;
+    f.fallT = 0; f.fallFwd = false; f.duckTimer = 0; f.celebT = 0; f.gaitPhase = 0;
     f.pose = clonePose(POSES.idle);
     for (let i = 0; i < f.trail.length; i++) f.trail[i].active = false;
     for (let i = 0; i < f.ribbon.length; i++) {
@@ -2693,6 +2809,7 @@
   }
 
   function getMoveFrames(f, move) {
+    if (f.state === 'attack' && f.moveName && MOVES[f.moveName] === move && f.moveFrames) return f.moveFrames;
     const w = WEAPONS[f.weaponId];
     const rageMul = f.ragePhase ? 1.18 : 1.0;
     const spd = w.speed * rageMul * (0.85 + f.character.speed * 0.15) * (f.handSpeedMul || 1) * (f.stamina < 18 ? .82 : 1);
@@ -2713,6 +2830,8 @@
     f.state = 'attack';
     f.moveName = moveName;
     f.moveFrame = 0;
+    f.moveFrames = null;
+    f.moveFrames = getMoveFrames(f, move);
     f.moveHitDone = false;
     f.chainQueued = null;
     // Transfer momentum into strikes; lunges accelerate after windup, not instantly.
@@ -2742,7 +2861,13 @@
       f.facing = opp.x >= f.x ? 1 : -1;
     }
 
-    const fwd = (f.facing === 1 && inp.right) || (f.facing === -1 && inp.left);
+    // The referee holds punches until the downed fighter is back on their feet.
+    if (opp.state === 'knockdown' || opp.state === 'getup') {
+      inp.buffered = {};
+      if (f.state === 'attack') { f.state = 'idle'; f.moveName = null; f.chainQueued = null; }
+      if (canAct(f)) f.state = inp.left || inp.right ? 'move' : 'idle';
+      return;
+    }
 
     // Handle combo chaining during active/recovery frames of chainable attacks
     if (f.state === 'attack' && f.moveName) {
@@ -3058,14 +3183,14 @@
       _hurtPool[1].w = 0; _hurtPool[2].w = 0;
       return _hurtPool;
     }
-    const j = f.joints;
-    _hurtPool[0].x = j.head.x - 14 * S; _hurtPool[0].y = j.head.y - 14 * S;
-    _hurtPool[0].w = 28 * S; _hurtPool[0].h = 28 * S;
-    _hurtPool[1].x = j.torso.x - 18 * S; _hurtPool[1].y = j.torso.y - 24 * S;
-    _hurtPool[1].w = 36 * S; _hurtPool[1].h = 46 * S;
-    const legTop = j.hip.y - 6 * S;
-    _hurtPool[2].x = f.x - 20 * S; _hurtPool[2].y = legTop;
-    _hurtPool[2].w = 40 * S; _hurtPool[2].h = Math.max(24 * S, f.y - legTop);
+    const j = f.joints, sx = S * f.character.buildX, sy = S * f.character.buildY;
+    _hurtPool[0].x = j.head.x - 14 * sx; _hurtPool[0].y = j.head.y - 14 * sy;
+    _hurtPool[0].w = 28 * sx; _hurtPool[0].h = 28 * sy;
+    _hurtPool[1].x = j.torso.x - 18 * sx; _hurtPool[1].y = j.torso.y - 24 * sy;
+    _hurtPool[1].w = 36 * sx; _hurtPool[1].h = 46 * sy;
+    const legTop = j.hip.y - 6 * sy;
+    _hurtPool[2].x = f.x - 20 * sx; _hurtPool[2].y = legTop;
+    _hurtPool[2].w = 40 * sx; _hurtPool[2].h = Math.max(24 * sy, f.y - legTop);
     return _hurtPool;
   }
 
@@ -3077,8 +3202,9 @@
     if (Game.roundPhase !== 'fight') return;
     if (att.state !== 'attack' || att.moveHitDone || !att.moveName) return;
     if (def.invulnFrames > 0 || def.state === 'death') return;
-    // Queensberry rules: no hitting a man who is down or still rising.
-    if (def.grounded && (def.state === 'knockdown' || def.state === 'getup')) return;
+    // Protect a falling or rising fighter for the entire count.
+    if (def.state === 'knockdown' || def.state === 'getup') return;
+    if ((def.x - att.x) * att.facing <= 0) return;
 
     const move = MOVES[att.moveName];
     const frames = getMoveFrames(att, move);
@@ -3087,14 +3213,14 @@
     if (move.high && def.state === 'crouch') return;   // ducked under a head shot
 
     const w = WEAPONS[att.weaponId], S = CFG.FIGHTER_SCALE;
-    const reach = move.range * (move.type === 'throw' ? 1 : w.range);
+    const reach = move.range * (move.type === 'throw' ? 1 : w.range) * att.character.reach;
     const activeProgress = (att.moveFrame - frames.startup + 1) / frames.active;
     const extension = Math.min(1, .68 + activeProgress * .32);
     const inner = (move.type === 'throw' ? 8 : 18) * S;
     _hitbox.w = Math.max(18 * S, reach * extension - inner);
     _hitbox.x = att.facing === 1 ? att.x + inner : att.x - inner - _hitbox.w;
-    _hitbox.y = att.y + move.yOff;
-    _hitbox.h = move.h;
+    _hitbox.y = att.y + move.yOff * att.character.buildY;
+    _hitbox.h = move.h * att.character.buildY;
     const hb = _hitbox;
 
     const hurt = getHurtboxes(def);
@@ -3144,9 +3270,11 @@
     const counter = def.state === 'attack';                        // caught mid-punch
     const fatigue = .68 + .32 * att.stamina / CFG.MAX_STAMINA;     // exhausted arms lose snap and force
     const distance = Math.abs(def.x - att.x);
-    const sweetSpot = move.range * w.range * .72;
+    const sweetSpot = reach * .72;
     const rangeQuality = distance <= sweetSpot ? 1 : Math.max(.72, 1 - (distance - sweetSpot) / Math.max(1, move.range * .95));
-    const drive = Math.min(1.18, .88 + Math.max(0, att.vx * att.facing) / 1500);
+    // A planted punch carries weight; moving onto it adds impact, moving away takes some off.
+    const closingSpeed = (att.vx - def.vx) * att.facing;
+    const drive = Math.max(.78, Math.min(1.18, .94 + closingSpeed / 1600));
     const dmg = Math.max(1, Math.round(move.dmg * w.dmgMul * att.character.power * fatigue * rangeQuality * drive * .43 * def.armor * (att.powerMul || 1) *
       (counter ? 1.3 : 1) * (att.ragePhase ? 1.15 : 1)));
     if (counter) spawnDmgText(def.x, def.y - 172 * CFG.FIGHTER_SCALE, 'COUNTER!', '#ffffff', 1.1);
@@ -3263,7 +3391,13 @@
     toro:   { id:'bodywork',  label:'BODY PUNCHER',range:118, pressure:.78, circle:.16, guard:.48, body:.82, heavy:.36, combo:.58, patience:.30 },
     finn:   { id:'swarmer',   label:'RELENTLESS SWARMER',range:112, pressure:.92, circle:.12, guard:.28, body:.35, heavy:.18, combo:.92, patience:.12 },
     baba:   { id:'giant',     label:'HEAVY-HANDED GIANT',range:138, pressure:.54, circle:.08, guard:.58, body:.32, heavy:.78, combo:.24, patience:.44 },
-    kuro:   { id:'champion',  label:'CHAMPION',range:158, pressure:.62, circle:.38, guard:.72, body:.30, heavy:.48, combo:.72, patience:.52 }
+    kuro:   { id:'champion',  label:'CHAMPION',range:158, pressure:.62, circle:.38, guard:.72, body:.30, heavy:.48, combo:.72, patience:.52 },
+    cobra:  { id:'counter', label:'COUNTER SPECIALIST', range:178, pressure:.31, circle:.70, guard:.88, body:.20, heavy:.30, combo:.48, patience:.86 },
+    reed:   { id:'swarmer', label:'PRESSURE FIGHTER', range:120, pressure:.91, circle:.21, guard:.44, body:.46, heavy:.25, combo:.84, patience:.18 },
+    takeda: { id:'outboxer', label:'PRECISION TECHNICIAN', range:208, pressure:.30, circle:.76, guard:.77, body:.14, heavy:.18, combo:.56, patience:.82 },
+    solis:  { id:'bodywork', label:'BODY PUNCHER', range:126, pressure:.84, circle:.22, guard:.58, body:.90, heavy:.42, combo:.65, patience:.34 },
+    atlas:  { id:'giant', label:'LONG-REACH GIANT', range:193, pressure:.48, circle:.24, guard:.68, body:.20, heavy:.68, combo:.38, patience:.58 },
+    varga:  { id:'slugger', label:'PUNISHING SLUGGER', range:145, pressure:.76, circle:.16, guard:.52, body:.38, heavy:.76, combo:.42, patience:.33 }
   };
 
   function getBoxingStyle(f) {
@@ -3281,7 +3415,7 @@
     const dx = player.x - ai.x;
     const dist = Math.abs(dx);
     const dirToP = dx >= 0 ? 1 : -1;
-    const preferred = style.range * CFG.FIGHTER_SCALE * .72;
+    const preferred = style.range * CFG.FIGHTER_SCALE * .72 * ai.character.reach;
     const tooClose = dist < preferred * .62;
     const tooFar = dist > preferred * 1.28;
     const tired = ai.stamina < 24;
@@ -3390,7 +3524,7 @@
         if (ai.energy >= CFG.MAX_ENERGY && !hurt && r < .12) {
           bufferAction(ai.idx, 'special');
         } else if (style.id === 'bodywork' && r < style.body) {
-          bufferAction(ai.idx, 'sweep');
+          inp.down = true; bufferAction(ai.idx, 'kick');
         } else if ((style.id === 'slugger' || style.id === 'giant') && r < style.heavy && !tired) {
           if (r < .22) { inp.up = true; bufferAction(ai.idx, 'heavy'); } else bufferAction(ai.idx, 'heavy');
         } else if (style.id === 'outboxer' || style.id === 'counter') {
@@ -3402,7 +3536,7 @@
           else if (r < .82) bufferAction(ai.idx, 'kick');
           else { if (dirToP > 0) inp.right = true; else inp.left = true; bufferAction(ai.idx, 'punch'); }
         } else if (style.id === 'bodywork') {
-          if (r < .55) bufferAction(ai.idx, 'sweep');
+          if (r < .55) { inp.down = true; bufferAction(ai.idx, 'kick'); }
           else if (r < .82) bufferAction(ai.idx, 'punch');
           else { inp.up = true; bufferAction(ai.idx, 'heavy'); }
         } else {
@@ -3928,27 +4062,15 @@
 
   function hash1(n) { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }
 
-  // Fills a tapered limb, then overlays two scribble passes (light + shadow).
-  function sketchLimb(c, x1, y1, x2, y2, w1, w2, pal, seed) {
-    c.fillStyle = pal[0];
-    drawLimb(c, x1, y1, x2, y2, w1, w2);
-    c.strokeStyle = pal[2]; c.lineWidth = 1.15; c.stroke();     // firm contour so every limb reads clearly
-    c.lineWidth = .7;
+  // A soft edge light and shadow give the articulated limbs volume.
+  function sketchLimb(c, x1, y1, x2, y2, w1, w2, pal) {
     const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len, ny = dx / len, n = Math.max(5, (len / 3.4) | 0);
-    for (let pass = 0; pass < 2; pass++) {
-      c.strokeStyle = pal[pass + 1];
-      c.beginPath();
-      for (let i = 0; i <= n; i++) {
-        const t = i / n, w = (w1 + (w2 - w1) * t) * .9;
-        // Light strokes keep to one edge and shadow strokes to the other, so muscle has volume.
-        const h = hash1(seed + pass * 31 + i * 1.37);
-        const o = (pass ? .2 + h * .7 : -.2 - h * .7) * w;
-        const px = x1 + dx * t + nx * o, py = y1 + dy * t + ny * o;
-        if (i) c.lineTo(px, py); else c.moveTo(px, py);
-      }
-      c.stroke();
-    }
+    const nx = -dy / len, ny = dx / len;
+    const shade = c.createLinearGradient(x1 - nx * w1, y1 - ny * w1, x1 + nx * w1, y1 + ny * w1);
+    shade.addColorStop(0, pal[2]); shade.addColorStop(.26, pal[0]);
+    shade.addColorStop(.7, pal[0]); shade.addColorStop(1, pal[1]);
+    c.fillStyle = shade; drawLimb(c, x1, y1, x2, y2, w1, w2);
+    c.save(); c.globalAlpha = .48; c.strokeStyle = pal[2]; c.lineWidth = .7; c.stroke(); c.restore();
   }
 
   // Readable face: outlined head, an eye with white and pupil, heavy brow, nose and mouth,
@@ -3960,29 +4082,29 @@
     const blink = (f.animTime * 60 + f.idx * 47) % 210 < 7;
     c.lineCap = 'round';
 
-    c.strokeStyle = skin[2]; c.lineWidth = 1.15;
+    c.strokeStyle = skin[2]; c.lineWidth = .65;
     c.beginPath(); c.ellipse(hx, hy, 10.6, 12.2, 0, 0, Math.PI * 2); c.stroke();                      // head contour
     c.beginPath(); c.moveTo(hx - dir * 2, hy + 10.5);
     c.quadraticCurveTo(hx + dir * 6, hy + 13, hx + dir * 10.5, hy + 7); c.stroke();                   // jaw and chin
     c.beginPath(); c.moveTo(hx + dir * 9.2, hy - 1.5);
     c.quadraticCurveTo(hx + dir * 12.8, hy + 2, hx + dir * 10.2, hy + 3.5); c.stroke();               // nose
-    c.beginPath(); c.arc(hx - dir * 3.5, hy + 1, 1.5, 0, Math.PI * 1.5); c.stroke();                  // ear fold
+    c.beginPath(); c.arc(hx - dir * 6.8, hy + 1, 1.0, 0, Math.PI * 1.5); c.stroke();                  // ear fold
     c.strokeStyle = skin[1]; c.lineWidth = 1.5;
     c.beginPath(); c.moveTo(hx + dir, hy + 3);
     c.quadraticCurveTo(hx + dir * 5, hy + 5.6, hx + dir * 8, hy + 3.6); c.stroke();                   // cheekbone light
 
-    const ex = hx + dir * 6.4, ey = hy - .6;
+    const ex = hx + dir * 5.7, ey = hy - .6;
     if (hurt || blink) {                                                                              // eye shut
       c.strokeStyle = '#0c0706'; c.lineWidth = 1.4;
       c.beginPath(); c.moveTo(ex - 2.5, ey + .4); c.lineTo(ex + 2.5, ey + .4); c.stroke();
     } else {
       c.fillStyle = '#f4f1ea';
-      c.beginPath(); c.ellipse(ex, ey, 2.6, tense ? 1.1 : 1.7, 0, 0, Math.PI * 2); c.fill();          // white of the eye
+      c.beginPath(); c.ellipse(ex, ey, 2.1, tense ? .8 : 1.15, 0, 0, Math.PI * 2); c.fill();          // white of the eye
       c.fillStyle = '#0c0706';
-      c.beginPath(); c.arc(ex + dir * .8, ey, 1.1, 0, Math.PI * 2); c.fill();                         // pupil on the opponent
+      c.beginPath(); c.arc(ex + dir * .7, ey, .8, 0, Math.PI * 2); c.fill();                         // pupil on the opponent
     }
     const tilt = tense ? 1.3 : hurt ? -1 : .3;                                                        // brow drops when throwing
-    c.strokeStyle = '#0c0706'; c.lineWidth = 1.7;
+    c.strokeStyle = '#251913'; c.lineWidth = 1.1;
     c.beginPath(); c.moveTo(ex - dir * 3.2, ey - 2.7 - tilt * .4);
     c.lineTo(ex + dir * 2.8, ey - 2.4 + tilt * .8); c.stroke();
 
@@ -4003,7 +4125,9 @@
     const a = Math.atan2(hy - ey, hx - ex), cs = Math.cos(a), sn = Math.sin(a);
     sketchLimb(c, hx - cs * 7, hy - sn * 7, hx - cs, hy - sn, 5.2, 5.6, BOOT, seed);       // taped cuff
     const gx = hx + cs * 5, gy = hy + sn * 5;
-    c.fillStyle = pal[0];
+    const leather = c.createLinearGradient(gx - sn * 8, gy + cs * 8, gx + sn * 8, gy - cs * 8);
+    leather.addColorStop(0, pal[2]); leather.addColorStop(.45, pal[0]); leather.addColorStop(1, pal[1]);
+    c.fillStyle = leather;
     c.beginPath(); c.ellipse(gx, gy, 9.6, 7.8, a, 0, Math.PI * 2); c.fill();
     c.beginPath(); c.ellipse(gx - cs * 2 - sn * 5.5, gy - sn * 2 + cs * 5.5, 4.6, 3.2, a, 0, Math.PI * 2); c.fill(); // thumb
     c.strokeStyle = pal[1];
@@ -4037,7 +4161,8 @@
 
   function setJoint(f, key, x, y) {
     const j = f.joints[key], S = CFG.FIGHTER_SCALE;
-    j.x = f.x + (x - f.x) * S; j.y = f.y + (y - f.y) * S;
+    j.x = f.x + (x - f.x) * S * (f.character.buildX || 1);
+    j.y = f.y + (y - f.y) * S * (f.character.buildY || 1);
   }
 
   // Pixel-art animation renderer. The original articulated renderer remains as a
@@ -4100,40 +4225,11 @@
   }
 
 
-  function drawBoxer(c, f) {
-    const ch = f.character, p = f.pose, dir = f.facing, deg = Math.PI / 180, S = CFG.FIGHTER_SCALE;
-    const skin = SKINS[ch.skin] || SKINS.brown;
-    const glove = (WEAPONS[f.weaponId] || WEAPONS.unarmed).glove;
-    const trunks = ch.trunks || BOOT;
-    const trim = f.ragePhase ? '#ef4444' : (AURAS[f.auraId] || AURAS.ember).color;
-    const accessories = f.accessories || {};
-    const ft = f.fallT * f.fallT * (3 - 2 * f.fallT);   // eased fall progress, 0 standing → 1 flat
-    const down = ft > .55;
-    const ld = f.fallFwd ? -dir : dir;                  // which way the legs end up pointing
-    const home = Game.state === 'home';
-    const boil = Math.floor(f.animTime * 5) * 7.3 + f.idx * 100;   // line "boil" at 9 fps
-
-    const hR = Math.max(.25, 1 - (CFG.GROUND_Y - f.y) / 350);
-    c.fillStyle = 'rgba(0,0,0,.42)';
-    c.beginPath(); c.ellipse(f.x, CFG.GROUND_Y + 5, (down ? 100 : 46) * hR, 8 * hR, 0, 0, Math.PI * 2); c.fill();
-
-    // Glove trail (world space, ring-buffered).
-    if (f.state === 'attack') {
-      c.save(); c.lineCap = 'round'; c.strokeStyle = glove[1];
-      for (let i = 0; i < f.trail.length - 1; i++) {
-        const tA = f.trail[(f.trailHead + i) % f.trail.length];
-        const tB = f.trail[(f.trailHead + i + 1) % f.trail.length];
-        if (!tA.active || !tB.active) continue;
-        const al = (i + 1) / f.trail.length;
-        c.globalAlpha = al * .4; c.lineWidth = al * (f.moveName === 'special' ? 16 : 11) * S;
-        c.beginPath(); c.moveTo(tA.x, tA.y); c.lineTo(tB.x, tB.y); c.stroke();
-      }
-      c.restore();
-    }
-
-    c.save();
-    c.translate(f.x, f.y); c.scale(S * (ch.buildX || 1), S * (ch.buildY || 1)); c.translate(-f.x, -f.y);
-
+  // The simulation and renderer share one skeleton, so combat does not depend on frame rate.
+  function fighterSkeleton(f) {
+    const p = f.pose, dir = f.facing, deg = Math.PI / 180;
+    const ft = f.fallT * f.fallT * (3 - 2 * f.fallT);
+    const ld = f.fallFwd ? -dir : dir;
     // ---- Skeleton kinematics ----
     const hipX = f.x;
     let hipY = f.y - 54 + p.hipY + f.recoil * .65;
@@ -4176,6 +4272,61 @@
     const fArmRA = shRA + lerp(p.elR * dir * deg, dir * .15, ft);
     const handRX = elRX + Math.cos(fArmRA) * 22, handRY = elRY + Math.sin(fArmRA) * 22;
 
+    return { hipX, hipY, shX, shY, headX, headY, kneeLX, kneeLY, footLX, footLY, kneeRX, kneeRY, footRX, footRY, elLX, elLY, handLX, handLY, elRX, elRY, handRX, handRY, torsoA };
+  }
+
+  function updateFighterJoints(f) {
+    const j = fighterSkeleton(f);
+    setJoint(f, 'head', j.headX, j.headY);
+    setJoint(f, 'torso', (j.hipX + j.shX) * .5, (j.hipY + j.shY) * .5);
+    setJoint(f, 'hip', j.hipX, j.hipY);
+    setJoint(f, 'handR', j.handRX, j.handRY);
+    setJoint(f, 'handL', j.handLX, j.handLY);
+    setJoint(f, 'footR', j.footRX, j.footRY);
+    setJoint(f, 'footL', j.footLX, j.footLY);
+    setJoint(f, 'weaponTip', j.handRX, j.handRY);
+    const lead = f.state === 'attack' && f.moveName && MOVES[f.moveName].trail === 'handL' ? f.joints.handL : f.joints.handR;
+    const slot = f.trail[f.trailHead];
+    slot.x = lead.x; slot.y = lead.y; slot.active = f.state === 'attack';
+    f.trailHead = (f.trailHead + 1) % f.trail.length;
+  }
+
+  function drawBoxer(c, f) {
+    const ch = f.character, dir = f.facing, S = CFG.FIGHTER_SCALE;
+    const skin = SKINS[ch.skin] || SKINS.brown;
+    const glove = (WEAPONS[f.weaponId] || WEAPONS.unarmed).glove;
+    const trunks = ch.trunks || BOOT;
+    const trim = f.ragePhase ? '#ef4444' : (AURAS[f.auraId] || AURAS.ember).color;
+    const accessories = f.accessories || {};
+    const muscle = ch.muscle || .6, armWidth = .9 + muscle * .25;
+    const ft = f.fallT * f.fallT * (3 - 2 * f.fallT);   // eased fall progress, 0 standing → 1 flat
+    const down = ft > .55;
+    const home = Game.state === 'home';
+    const boil = f.idx * 100;   // keep fabric and detail shading stable as the fighter moves
+
+    const hR = Math.max(.25, 1 - (CFG.GROUND_Y - f.y) / 350);
+    c.fillStyle = 'rgba(0,0,0,.42)';
+    c.beginPath(); c.ellipse(f.x, CFG.GROUND_Y + 5, (down ? 100 : 46) * hR, 8 * hR, 0, 0, Math.PI * 2); c.fill();
+
+    // Glove trail (world space, ring-buffered).
+    if (f.state === 'attack') {
+      c.save(); c.lineCap = 'round'; c.strokeStyle = glove[1];
+      for (let i = 0; i < f.trail.length - 1; i++) {
+        const tA = f.trail[(f.trailHead + i) % f.trail.length];
+        const tB = f.trail[(f.trailHead + i + 1) % f.trail.length];
+        if (!tA.active || !tB.active) continue;
+        const al = (i + 1) / f.trail.length;
+        c.globalAlpha = al * .4; c.lineWidth = al * (f.moveName === 'special' ? 16 : 11) * S;
+        c.beginPath(); c.moveTo(tA.x, tA.y); c.lineTo(tB.x, tB.y); c.stroke();
+      }
+      c.restore();
+    }
+
+    c.save();
+    c.translate(f.x, f.y); c.scale(S * (ch.buildX || 1), S * (ch.buildY || 1)); c.translate(-f.x, -f.y);
+
+    const { hipX, hipY, shX, shY, headX, headY, kneeLX, kneeLY, footLX, footLY, kneeRX, kneeRY, footRX, footRY, elLX, elLY, handLX, handLY, elRX, elRY, handRX, handRY, torsoA } = fighterSkeleton(f);
+
     // ---- Sketched motion streaks behind the body ----
     const streaks = home && !down ? 16 : f.state === 'dash' ? 4 : 0;   // only a slip blurs; punches stay crisp
     c.lineWidth = .9;
@@ -4190,26 +4341,39 @@
     c.globalAlpha = 1; c.lineWidth = .8; c.lineJoin = 'round';
 
     // ---- Far arm and far leg ----
-    sketchLimb(c, shX, shY, elLX, elLY, 6.8, 5.4, skin, boil + 1);
-    sketchLimb(c, elLX, elLY, handLX, handLY, 5.4, 4.4, skin, boil + 2);
+    sketchLimb(c, shX, shY, elLX, elLY, 6.8 * armWidth, 5.4 * armWidth, skin, boil + 1);
+    sketchLimb(c, elLX, elLY, handLX, handLY, 5.4 * armWidth, 4.4, skin, boil + 2);
     drawGlove(c, elLX, elLY, handLX, handLY, glove, boil + 3);
     drawLeg(c, hipX, hipY, kneeLX, kneeLY, footLX, footLY, dir, skin, trunks, boil + 4, down, f.shoes);
 
     // ---- Torso: lats taper to the waist; sketched chest, ribs and abs ----
     c.save(); c.translate(hipX, hipY); c.rotate(torsoA + Math.PI / 2);
-    c.fillStyle = skin[0];
+    const shoulder = 13.5 + muscle * 2.5;
+    const torsoShade = c.createLinearGradient(-shoulder, -20, shoulder, -20);
+    torsoShade.addColorStop(0, skin[2]); torsoShade.addColorStop(.22, skin[0]);
+    torsoShade.addColorStop(.68, skin[0]); torsoShade.addColorStop(1, skin[1]);
+    c.fillStyle = torsoShade;
     c.beginPath(); c.moveTo(-9, 4);
-    c.quadraticCurveTo(-12, -14, -15, -35); c.quadraticCurveTo(0, -46, 15, -35);
+    c.quadraticCurveTo(-12, -14, -shoulder, -35); c.quadraticCurveTo(0, -46, shoulder, -35);
     c.quadraticCurveTo(12, -14, 9, 4); c.closePath(); c.fill();
     // Defined anatomy instead of loose hatching: contour, chest, abs and lats.
-    c.strokeStyle = skin[2]; c.lineWidth = 1.15; c.stroke();
-    c.beginPath();
+    c.strokeStyle = skin[2]; c.lineWidth = .7; c.stroke();
+    c.save(); c.globalAlpha = .25 + muscle * .30; c.beginPath();
     c.moveTo(dir * 13, -30); c.quadraticCurveTo(dir * 9, -21, dir * 1, -25);                  // pectoral
     c.moveTo(dir * 4, -22); c.lineTo(dir * 3, 0);                                             // abs centre line
     for (let i = 0; i < 3; i++) { c.moveTo(dir * -1, -17 + i * 6); c.lineTo(dir * 9, -18 + i * 6); }   // abs rows
     c.moveTo(dir * -8, -25); c.lineTo(dir * -11, -8);                                         // lat edge
     c.stroke();
-    c.strokeStyle = skin[1]; c.lineWidth = 1.6; c.beginPath();
+    // Individual pectoral, oblique and abdominal contours follow the rotating torso.
+    c.lineWidth = .65; c.beginPath();
+    c.moveTo(-12,-29); c.quadraticCurveTo(-7,-22,0,-26); c.quadraticCurveTo(7,-22,12,-29);
+    c.moveTo(-10,-19); c.quadraticCurveTo(-7,-15,-8,-10);
+    c.moveTo(10,-19); c.quadraticCurveTo(7,-15,8,-10);
+    for (let row=0; row<3; row++) {
+      const y=-17+row*5; c.moveTo(-5,y); c.quadraticCurveTo(0,y+2,5,y);
+    }
+    c.stroke(); c.restore();
+    c.strokeStyle = skin[1]; c.lineWidth = 1.0; c.beginPath();
     c.moveTo(dir * 12, -34); c.quadraticCurveTo(dir * 6, -31, dir * 2, -35);                  // collarbone light
     c.moveTo(dir * 10, -27); c.quadraticCurveTo(dir * 7, -24, dir * 3, -27);                  // chest highlight
     c.moveTo(dir * 7, -14); c.lineTo(dir * 7, -3);                                            // abs highlight
@@ -4231,6 +4395,11 @@
     for (let i = 0; i < 6; i++) { c.moveTo(-11 + hash1(boil + i) * 6, -4 + i * 2); c.lineTo(11 - hash1(boil + i + 9) * 6, -3 + i * 2); }
     c.stroke();
     c.fillStyle = trim; c.fillRect(-11.6, -9, 23.2, 3.2);
+    // Initials and a contrasting side panel identify the fighter through movement.
+    c.fillStyle = trunks[1]; c.globalAlpha = .85;
+    c.fillRect(dir * 8 - 1.5, -4, 3, 10);
+    c.font = 'bold 4px sans-serif'; c.textAlign = 'center'; c.fillText(ch.mark, -dir * 3, 1);
+    c.globalAlpha = 1;
     if (f.belt) {                               // the champion wears his belt into the ring
       c.fillStyle = '#141414'; c.fillRect(-12.6, -10.5, 25.2, 5.6);
       c.fillStyle = '#d4af37'; c.fillRect(dir * 3 - 4.5, -12.5, 9, 9.5);
@@ -4240,13 +4409,16 @@
 
     // ---- Neck and head ----
     sketchLimb(c, shX, shY, headX, headY, 5.6, 5.2, skin, boil + 9);
-    c.fillStyle = skin[0];
+    const faceShade = c.createLinearGradient(headX - 12, headY - 8, headX + 12, headY + 6);
+    faceShade.addColorStop(0, skin[2]); faceShade.addColorStop(.28, skin[0]);
+    faceShade.addColorStop(.65, skin[1]); faceShade.addColorStop(1, skin[0]);
+    c.fillStyle = faceShade;
     c.beginPath(); c.ellipse(headX, headY, 10.6, 12.2, 0, 0, Math.PI * 2); c.fill();
     c.beginPath(); c.ellipse(headX + dir * 4, headY + 5.5, 7.5, 6.5, 0, 0, Math.PI * 2); c.fill();     // jaw
     c.beginPath(); c.ellipse(headX + dir * 10.5, headY + 1, 2.4, 2.8, 0, 0, Math.PI * 2); c.fill();    // nose
     // (No hatching across the face: it is kept clean so the features stay readable.)
     c.fillStyle = skin[2];
-    c.beginPath(); c.ellipse(headX - dir * 3.5, headY + 1, 2.2, 3.2, 0, 0, Math.PI * 2); c.fill();     // ear
+    c.beginPath(); c.ellipse(headX - dir * 6.8, headY + 1, 1.5, 2.4, 0, 0, Math.PI * 2); c.fill();     // ear
     if (ch.hair) {
       c.fillStyle = ch.hair === 5 ? '#c9c3b8' : (ch.hair === 8 ? '#8b6b4c' : '#120c0a');
       c.beginPath();
@@ -4326,8 +4498,20 @@
 
     // ---- Near leg and near arm ----
     drawLeg(c, hipX, hipY, kneeRX, kneeRY, footRX, footRY, dir, skin, trunks, boil + 12, down, f.shoes);
-    sketchLimb(c, shX, shY, elRX, elRY, 7.4, 5.8, skin, boil + 16);
-    sketchLimb(c, elRX, elRY, handRX, handRY, 5.8, 4.7, skin, boil + 17);
+    sketchLimb(c, shX, shY, elRX, elRY, 7.4 * armWidth, 5.8 * armWidth, skin, boil + 16);
+    // Shoulder and biceps highlights remain attached to the arm during punches.
+    c.save(); c.globalAlpha = .18 + muscle * .16; c.fillStyle = skin[1];
+    c.beginPath(); c.ellipse(shX, shY, 6.5 * armWidth, 5.2 * armWidth, 0, 0, Math.PI * 2); c.fill();
+    const armAngle = Math.atan2(elRY - shY, elRX - shX);
+    c.beginPath(); c.ellipse((shX + elRX) * .5, (shY + elRY) * .5, 7, 2.3 * armWidth, armAngle, 0, Math.PI * 2); c.fill(); c.restore();
+    // Some fighters wear a distinctive ink band on their upper arm.
+    if (['duke','toro','baba','reed','solis','varga'].includes(f.characterId)) {
+      const ax = shX + (elRX - shX) * .5, ay = shY + (elRY - shY) * .5;
+      const angle = Math.atan2(elRY - shY, elRX - shX);
+      c.save(); c.translate(ax, ay); c.rotate(angle); c.strokeStyle = 'rgba(22,28,31,.55)'; c.lineWidth = 1.4;
+      c.beginPath(); c.moveTo(-2,-4); c.lineTo(-2,4); c.moveTo(1,-4); c.lineTo(1,4); c.stroke(); c.restore();
+    }
+    sketchLimb(c, elRX, elRY, handRX, handRY, 5.8 * armWidth, 4.7, skin, boil + 17);
     if (f.energy >= CFG.MAX_ENERGY) { c.shadowColor = trim; c.shadowBlur = 12; }   // K.O. punch ready
     drawGlove(c, elRX, elRY, handRX, handRY, glove, boil + 18);
 
@@ -4384,20 +4568,6 @@
     }
     c.restore();
 
-    // ---- Cache world-space joints for hurtboxes, hit sparks and trails ----
-    setJoint(f, 'head', headX, headY);
-    setJoint(f, 'torso', (hipX + shX) * .5, (hipY + shY) * .5);
-    setJoint(f, 'hip', hipX, hipY);
-    setJoint(f, 'handR', handRX, handRY);
-    setJoint(f, 'handL', handLX, handLY);
-    setJoint(f, 'footR', footRX, footRY);
-    setJoint(f, 'footL', footLX, footLY);
-    setJoint(f, 'weaponTip', handRX, handRY);
-    const lead = f.state === 'attack' && f.moveName && MOVES[f.moveName].trail === 'handL' ? f.joints.handL : f.joints.handR;
-    const slot = f.trail[f.trailHead];
-    slot.x = lead.x; slot.y = lead.y;
-    slot.active = f.state === 'attack';
-    f.trailHead = (f.trailHead + 1) % f.trail.length;
   }
 
   /* --------------------------------------------------------------------------
@@ -4462,41 +4632,41 @@
     else if (f.state === 'attack' && f.moveName) {
       const m = MOVES[f.moveName];
       const fr = getMoveFrames(f, m);
-      const isWind = f.moveFrame < fr.startup;
-      if (f.moveName === 'kick' || f.moveName === 'airKick') target = isWind ? POSES.kickWind : POSES.kickHit;
-      else if (f.moveName === 'sweep') target = isWind ? POSES.crouch : POSES.sweepHit;
-      else if (f.moveName === 'upper') target = isWind ? POSES.crouch : POSES.upperHit;
-      else if (f.moveName === 'knee') target = isWind ? POSES.idle : POSES.kneeHit;
-      else if (f.moveName === 'heavy' || f.moveName === 'heavyFinisher' || f.moveName === 'bossShock') target = isWind ? POSES.heavyWind : POSES.heavyHit;
-      else if (f.moveName === 'special' || f.moveName === 'lunge') target = isWind ? POSES.heavyWind : POSES.specHit;
-      else target = isWind ? POSES.punchWind : f.moveName === 'punch2' ? POSES.punch2Hit : POSES.punchHit;
-      // Snap out fast, then bring the hand straight back to the guard during recovery.
-      const retract = f.moveFrame > fr.startup + fr.active + fr.recovery * .35;
-      if (retract) target = POSES.idle;
-      rate = isWind ? 0.42 : retract ? 0.3 : 0.62;
+      let wind = POSES.punchWind, strike = f.moveName === 'punch2' ? POSES.punch2Hit : POSES.punchHit;
+      if (f.moveName === 'kick' || f.moveName === 'airKick') { wind = POSES.kickWind; strike = POSES.kickHit; }
+      else if (f.moveName === 'sweep') { wind = POSES.crouch; strike = POSES.sweepHit; }
+      else if (f.moveName === 'upper') { wind = POSES.crouch; strike = POSES.upperHit; }
+      else if (f.moveName === 'knee') { wind = POSES.idle; strike = POSES.kneeHit; }
+      else if (f.moveName === 'heavy' || f.moveName === 'heavyFinisher' || f.moveName === 'bossShock') { wind = POSES.heavyWind; strike = POSES.heavyHit; }
+      else if (f.moveName === 'special' || f.moveName === 'lunge') { wind = POSES.heavyWind; strike = POSES.specHit; }
+      // Load, extend and recover continuously without changing attack timing.
+      const frame = f.moveFrame;
+      let from, to, t;
+      if (frame < fr.startup) { from = POSES.idle; to = wind; t = frame / fr.startup; }
+      else if (frame < fr.startup + fr.active) { from = wind; to = strike; t = (frame - fr.startup + 1) / fr.active; }
+      else { from = strike; to = POSES.idle; t = Math.min(1, (frame - fr.startup - fr.active) / fr.recovery); }
+      t = t * t * (3 - 2 * t);
+      const punchPose = clonePose(from);
+      lerpPose(punchPose, to, t);
+      target = punchPose; rate = .7;
     } else if (f.state === 'move') {
-      // Procedural Walk / Run Cycle
-      const cyc = f.animTime * (Math.abs(f.vx) > 250 ? 11.5 : 8.5);
-      const s = Math.sin(cyc);
-      const c = Math.cos(cyc);
+      // The shuffle advances with foot speed and reverses when stepping back.
+      const pace = Math.min(1, Math.abs(f.vx) / 272);
+      f.gaitPhase += (f.vx * f.facing < 0 ? -1 : 1) * (.045 + pace * .1);
+      const s = Math.sin(f.gaitPhase), c = Math.cos(f.gaitPhase);
       const wPose = clonePose(POSES.idle);
-      // Boxing shuffle: feet never cross, the guard stays up and the head bobs.
-      wPose.torso = 12 + s * 3;
-      wPose.hipY = 4 + Math.abs(s) * 3;
-      wPose.hipL = -22 + s * 13;
-      wPose.kneeL = 28 + c * 10;
-      wPose.hipR = 24 + s * 13;
-      wPose.kneeR = 18 - c * 8;
-      wPose.shL = -22 + s * 3;
-      wPose.shR = -42 - s * 3;
-      target = wPose;
-      rate = 0.34;
+      wPose.torso += s * 2.5; wPose.head -= s * 1.5;
+      wPose.hipY += Math.abs(s) * 1.6 * pace;
+      wPose.hipL += s * 10 * pace; wPose.kneeL += Math.max(0, c) * 9 * pace;
+      wPose.hipR += s * 10 * pace; wPose.kneeR += Math.max(0, -c) * 9 * pace;
+      wPose.shL += s * 2; wPose.shR -= s * 2;
+      target = wPose; rate = .28;
     } else {
       // Breathing Idle
       // Ready stance: light bounce on the balls of the feet with a slow head sway.
       const br = Math.sin(f.animTime * 3.4);
       const iPose = clonePose(POSES.idle);
-      iPose.hipY += Math.abs(Math.sin(f.animTime * 5.2)) * 3;
+      iPose.hipY += Math.sin(f.animTime * 2.6) * 1.2;
       iPose.torso += Math.sin(f.animTime * 2.6) * 3;
       iPose.head += Math.sin(f.animTime * 2.6 + 1) * 2;
       iPose.shL += br * 2;
@@ -4550,12 +4720,13 @@
     const dx = x2 - x1, dy = y2 - y1;
     const len = Math.hypot(dx, dy) || 1;
     const nx = -dy / len, ny = dx / len;
+    const ux = dx / len, uy = dy / len;
     c.beginPath();
     c.moveTo(x1 + nx * w1, y1 + ny * w1);
     c.lineTo(x2 + nx * w2, y2 + ny * w2);
-    c.arc(x2, y2, w2, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
+    c.quadraticCurveTo(x2 + ux * w2, y2 + uy * w2, x2 - nx * w2, y2 - ny * w2);
     c.lineTo(x1 - nx * w1, y1 - ny * w1);
-    c.arc(x1, y1, w1, Math.atan2(-ny, -nx), Math.atan2(ny, nx), false);
+    c.quadraticCurveTo(x1 - ux * w1, y1 - uy * w1, x1 + nx * w1, y1 + ny * w1);
     c.closePath();
     c.fill();
   }
@@ -4924,6 +5095,7 @@
     mode: 'quick',       // story | quick | 2p | tournament
     arena: 'sunset',
     difficulty: 'normal',
+    quickDifficulty: 'normal',
     opponentCharacter: 'raiden',
     secondCharacter: 'akane',
     roundPhase: 'intro', // intro | fight | ko | over
@@ -5035,6 +5207,7 @@
     Game.hitstop = 0;
     Game.shake = 0;
     Game.timeScale = 1;
+    Game.refX = 740;
 
     for (let i = 0; i < stains.length; i++) stains[i].a = 0;   // fresh canvas for a new fight
     CFG.ROUNDS_TO_WIN = 1;            // one two-minute bout, with stoppages possible
@@ -5076,7 +5249,7 @@
       const opponentId = TOURNAMENT_OPPONENTS[stageIndex];
       const opponent = CHARACTERS[opponentId];
       Game.opponentCharacter = opponentId;
-      Game.difficulty = stageIndex < 2 ? 'normal' : stageIndex < 4 ? 'hard' : 'nightmare';
+      Game.difficulty = stageIndex < 2 ? 'hard' : stageIndex < 4 ? 'elite' : stageIndex < 6 ? 'nightmare' : 'legend';
       Game.arena = ['sunset','dojo','neon','emerald','sunset','ocean','neon'][stageIndex];
       Game.p1 = createFighter(0, hero.name, 330, 1, save.equippedWeapon, save.equippedAura, false, false, heroId);
       Game.p2 = createFighter(1, opponent.name, 790, -1, 'unarmed', 'crimson', true, stageIndex === 6, opponentId);
@@ -5089,7 +5262,7 @@
       Game.p2 = createFighter(1, second.name, 790, -1, 'sword', 'azure', false, false, Game.secondCharacter);
     } else {
       const opponent = CHARACTERS[Game.opponentCharacter] || CHARACTERS.raiden;
-      const signature = { shadow: 'unarmed', akane: 'nunchucks', raiden: 'sword', sensei: 'staff', kage: 'sword', kuro: 'sword' };
+      const signature = { shadow: 'unarmed', akane: 'nunchucks', raiden: 'sword', sensei: 'staff', kage: 'sword', kuro: 'sword', cobra: 'nunchucks', reed: 'unarmed', takeda: 'cobalt', solis: 'staff', atlas: 'sword', varga: 'vintage' };
       Game.p1 = createFighter(0, hero.name, 330, 1, save.equippedWeapon, save.equippedAura, false, false, heroId);
       Game.p2 = createFighter(1, opponent.name, 790, -1, signature[Game.opponentCharacter] || 'sword', 'crimson', true, Game.opponentCharacter === 'kuro', Game.opponentCharacter);
     }
@@ -5190,7 +5363,7 @@
     document.getElementById('touchControls2P').style.display = 'none';
 
     const p1Won = Game.p1.roundsWon >= CFG.ROUNDS_TO_WIN;
-    let reward = 20;
+    let reward = 0;
 
     showBelt(null);
     if (Game.mode === 'story') {
@@ -5203,7 +5376,7 @@
         save.tournamentWins = (save.tournamentWins || 0) + 1;
         save.wins = (save.wins || 0) + 1;
         save.tournamentStage = Math.min(7, (save.tournamentStage || 0) + 1);
-        reward = 90 + save.tournamentStage * 25;
+        reward = 20 + save.tournamentStage * 8;
         if (save.tournamentStage >= 7) {
           save.tournamentTitles = (save.tournamentTitles || 0) + 1;
           document.getElementById('resTitle').textContent = 'TOURNAMENT CHAMPION!';
@@ -5217,19 +5390,20 @@
           document.getElementById('btnNextOrRematch').textContent = 'NEXT TOURNAMENT BOUT';
         }
       } else {
+        save.tournamentStage = 0;
         document.getElementById('resTitle').textContent = 'ELIMINATED';
-        document.getElementById('resDesc').textContent = `${Game.p2.name} ended your tournament run. Your progress is saved; reset the bracket to try again.`;
+        document.getElementById('resDesc').textContent = `${Game.p2.name} ended your tournament run. Start again from the first bout.`;
         document.getElementById('btnNextOrRematch').textContent = 'TRY AGAIN';
       }
     } else if (Game.mode === '2p') {
-      reward = 30;
+      reward = 0;
       document.getElementById('resTitle').textContent = p1Won ? 'PLAYER 1 WINS!' : 'PLAYER 2 WINS!';
       document.getElementById('resDesc').textContent = `Final Score: ${Game.p1.roundsWon} - ${Game.p2.roundsWon}`;
       document.getElementById('btnNextOrRematch').textContent = 'Rematch';
       document.getElementById('btnResultRematch').style.display = 'none';
     } else {
       if (p1Won) {
-        reward = Game.difficulty === 'hard' ? 110 : Game.difficulty === 'normal' ? 75 : 50;
+        reward = ({easy:8, normal:12, hard:18, elite:24, nightmare:30, legend:40})[Game.difficulty] || 8;
         save.wins++;
         document.getElementById('resTitle').textContent = 'VICTORY';
         document.getElementById('resDesc').textContent = `Dominated ${Game.p2.name} (${Game.difficulty.toUpperCase()} AI).`;
@@ -5244,7 +5418,7 @@
     if (Game.mode !== '2p') {
       const prog = save.progression;
       prog.fights++; prog[p1Won ? 'wins' : 'losses']++;
-      prog.xp += p1Won ? 120 : 70;
+      prog.xp += p1Won ? 60 : 20;
       if (Game.mode === 'story') {
         const damage = 1 - Game.p1.hp / Game.p1.character.maxHp;
         prog.injury = Math.min(35, Math.max(0, Math.round((prog.injury * .5 + damage * 18 + Game.p1.cut * 2) * (Game.p1.cutman ? .65 : 1))));
@@ -5342,6 +5516,7 @@
     if (specBtn) specBtn.classList.toggle('ready', p1.energy >= CFG.MAX_ENERGY);
 
     const seconds = Math.max(0, Math.ceil(Game.roundTimer));
+    document.getElementById('roundLabel').textContent = `ROUND ${Game.roundNum}`;
     document.getElementById('timerDisplay').textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
     const c1 = document.getElementById('p1Combo');
@@ -5398,11 +5573,10 @@
       }
     } else if (Game.roundPhase === 'fight') {
       Game.timeScale = lerp(Game.timeScale, 1, .05);   // ease back out of knockdown slow motion
-      Game.roundTimer -= CFG.FIXED_DT;
-      if (Game.roundTimer <= 0) {
-        Game.roundTimer = 0;
-        triggerTimeOver();
-      }
+      Game.roundTimer = Math.max(0, Game.roundTimer - CFG.FIXED_DT);
+      // A count in progress is completed before the bell can decide the bout.
+      const countInProgress = [Game.p1, Game.p2].some(f => f.state === 'knockdown' || f.state === 'getup');
+      if (Game.roundTimer === 0 && !countInProgress) triggerTimeOver();
     } else if (Game.roundPhase === 'ko') {
       Game.phaseTimer -= CFG.FIXED_DT;
       Game.timeScale = lerp(Game.timeScale, 1.0, 0.03);
@@ -5425,14 +5599,16 @@
     updateFighterPhysics(Game.p1);
     updateFighterPhysics(Game.p2);
     resolvePushApart(Game.p1, Game.p2);
+    const refTarget = Math.max(180, Math.min(940, (Game.p1.x + Game.p2.x) * .5 + 180));
+    Game.refX = lerp(Game.refX ?? refTarget, refTarget, .025);
 
-    // Combat Collisions
-    checkAttackHit(Game.p1, Game.p2);
-    checkAttackHit(Game.p2, Game.p1);
-
-    // Skeletal Interpolation
+    // Update collision geometry at the fixed simulation rate, before resolving hits.
     updateFighterPose(Game.p1);
     updateFighterPose(Game.p2);
+    updateFighterJoints(Game.p1);
+    updateFighterJoints(Game.p2);
+    checkAttackHit(Game.p1, Game.p2);
+    checkAttackHit(Game.p2, Game.p1);
     if (Game.p1.shockFrames > 0) Game.p1.shockFrames--;
     if (Game.p2.shockFrames > 0) Game.p2.shockFrames--;
 
@@ -5551,19 +5727,29 @@
     }
     ctx.globalAlpha = 1; ctx.shadowBlur = 0;
 
-    // Referee watches from the far side and raises an arm during a count or stoppage.
+    // The official follows the action at a measured pace, signalling the count.
     ctx.save();
-    const refX = Math.max(180, Math.min(940, (Game.p1.x + Game.p2.x) * .5 + 180));
-    const refY = CFG.GROUND_Y - 18;
-    ctx.translate(refX, refY); ctx.globalAlpha = .85;
-    ctx.fillStyle = '#1b2331'; ctx.fillRect(-21,-105,42,52);
-    ctx.fillStyle = '#b8c8da'; ctx.fillRect(-18,-105,36,38);
-    ctx.fillStyle = '#1b2331'; ctx.fillRect(-15,-54,11,49); ctx.fillRect(5,-54,11,49);
-    ctx.fillStyle = '#ba8c70'; ctx.beginPath(); ctx.arc(0,-116,12,0,Math.PI*2); ctx.fill();
-    ctx.strokeStyle = '#b8c8da'; ctx.lineWidth = 9; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-18,-98); ctx.lineTo(-29,-65); ctx.moveTo(18,-98);
+    const refX = Game.refX ?? 740, refY = CFG.GROUND_Y - 18;
     const counting = Game.p1.state === 'knockdown' || Game.p2.state === 'knockdown' || Game.roundPhase === 'ko';
-    ctx.lineTo(counting ? 37 : 30, counting ? -128 : -65); ctx.stroke(); ctx.restore();
+    ctx.translate(refX, refY); ctx.globalAlpha = .88;
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, 1, 27, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1b2331'; ctx.lineWidth = 13; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-8,-52); ctx.lineTo(-10,-10); ctx.moveTo(8,-52); ctx.lineTo(10,-10); ctx.stroke();
+    ctx.fillStyle = '#151920'; ctx.beginPath(); ctx.ellipse(-12,-5,10,4,0,0,Math.PI*2); ctx.ellipse(12,-5,10,4,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#aabed0'; ctx.beginPath(); ctx.moveTo(-19,-105); ctx.quadraticCurveTo(0,-112,19,-105);
+    ctx.lineTo(17,-56); ctx.quadraticCurveTo(0,-52,-17,-56); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e2edf4'; ctx.beginPath(); ctx.moveTo(-8,-105); ctx.lineTo(0,-94); ctx.lineTo(8,-105); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#202631'; ctx.fillRect(-6,-101,12,3); ctx.fillRect(-17,-59,34,4);
+    ctx.strokeStyle = '#aabed0'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-18,-99); ctx.lineTo(-29,-67); ctx.moveTo(18,-99);
+    ctx.lineTo(counting ? 36 : 29, counting ? -126 : -67); ctx.stroke();
+    ctx.fillStyle = '#d7e0e6'; ctx.beginPath(); ctx.arc(-29,-66,5,0,Math.PI*2);
+    ctx.arc(counting ? 36 : 29, counting ? -126 : -66,5,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#ad7b60'; ctx.fillRect(-4,-111,8,8);
+    ctx.beginPath(); ctx.ellipse(0,-119,11,13,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#352e2b'; ctx.beginPath(); ctx.ellipse(0,-125,11,7,0,Math.PI,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#5c4035'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-5,-120); ctx.lineTo(-2,-120); ctx.moveTo(2,-120); ctx.lineTo(5,-120); ctx.stroke();
+    ctx.restore();
 
     // Draw boxers: whoever is on the canvas is drawn last so he lies in front.
     // Blood stains soaked into the canvas (flattened by perspective).
@@ -5653,34 +5839,67 @@
 
   function drawPortrait(cv, charId) {
     const ch = CHARACTERS[charId] || CHARACTERS.shadow, skin = SKINS[ch.skin] || SKINS.brown;
-    const c = cv.getContext('2d'), k = cv.width / 120;
-    c.setTransform(k, 0, 0, k, 0, 0);
-    c.fillStyle = '#16130e'; c.fillRect(0, 0, 120, 120);
-    c.globalAlpha = .2; c.fillStyle = ch.trunks[0]; c.fillRect(0, 0, 120, 120); c.globalAlpha = 1;
-    c.fillStyle = skin[0];
-    c.beginPath(); c.ellipse(60, 124, 54, 42, 0, 0, Math.PI * 2); c.fill();      // shoulders
-    c.fillStyle = skin[2]; c.fillRect(50, 68, 20, 22);                           // neck in shadow
-    c.fillStyle = skin[0];
-    c.beginPath(); c.ellipse(60, 52, 22, 27, 0, 0, Math.PI * 2); c.fill();       // head
+    const c = cv.getContext('2d'), k = cv.width / 120, variant = Math.max(0, CHAR_IDS.indexOf(charId));
+    c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 120, 120);
+    const bg = c.createLinearGradient(0, 0, 120, 120);
+    bg.addColorStop(0, '#303b4d'); bg.addColorStop(.55, '#17202d'); bg.addColorStop(1, '#090d16');
+    c.fillStyle = bg; c.fillRect(0, 0, 120, 120);
+    const halo = c.createRadialGradient(60, 44, 2, 60, 44, 68);
+    halo.addColorStop(0, 'rgba(255,230,196,.26)'); halo.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = halo; c.fillRect(0, 0, 120, 120);
+    c.fillStyle = ch.trunks[0]; c.fillRect(0, 116, 120, 4);
+
+    // Shoulder and neck volumes, lit from above like a ringside portrait.
+    const body = c.createLinearGradient(18, 90, 100, 120);
+    body.addColorStop(0, skin[2]); body.addColorStop(.34, skin[0]); body.addColorStop(.7, skin[1]); body.addColorStop(1, skin[2]);
+    c.fillStyle = body; c.beginPath(); c.moveTo(6,120); c.quadraticCurveTo(10,98,34,91);
+    c.lineTo(46,85); c.lineTo(48,69); c.lineTo(72,69); c.lineTo(74,85); c.lineTo(86,91);
+    c.quadraticCurveTo(110,98,114,120); c.closePath(); c.fill();
+    c.save(); c.strokeStyle = 'rgba(255,238,220,.25)'; c.lineWidth = 1.3;
+    c.beginPath(); c.moveTo(28,100); c.quadraticCurveTo(42,96,51,101); c.moveTo(69,101); c.quadraticCurveTo(78,96,92,100); c.stroke(); c.restore();
+
+    const faceWidth = 20 + (ch.buildX - 1) * 5, chin = 79 + (variant % 3);
+    // Ears sit behind the jaw; a darker edge separates them from the background.
+    c.fillStyle = skin[2]; c.beginPath(); c.ellipse(39,56,4.5,8,0,0,Math.PI*2); c.ellipse(81,56,4.5,8,0,0,Math.PI*2); c.fill();
+    c.fillStyle = skin[0]; c.beginPath(); c.ellipse(39,55,3,6,0,0,Math.PI*2); c.ellipse(81,55,3,6,0,0,Math.PI*2); c.fill();
+    const face = c.createLinearGradient(38, 35, 83, 72);
+    face.addColorStop(0,skin[2]); face.addColorStop(.25,skin[0]); face.addColorStop(.60,skin[1]); face.addColorStop(1,skin[0]);
+    c.fillStyle = face; c.beginPath(); c.moveTo(60-faceWidth,40);
+    c.quadraticCurveTo(60-faceWidth-2,56,43,67); c.quadraticCurveTo(47,chin-1,60,chin);
+    c.quadraticCurveTo(73,chin-1,77,67); c.quadraticCurveTo(60+faceWidth+2,56,60+faceWidth,40);
+    c.quadraticCurveTo(60,23,60-faceWidth,40); c.closePath(); c.fill();
+    // Soft planes at the temples and beneath the cheekbones.
+    c.save(); c.globalAlpha=.19; c.fillStyle=skin[2]; c.beginPath();
+    c.moveTo(40,48); c.quadraticCurveTo(41,70,51,73); c.lineTo(49,62); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(80,48); c.quadraticCurveTo(79,70,69,73); c.lineTo(71,62); c.closePath(); c.fill(); c.restore();
     if (ch.hair) {
-      c.fillStyle = ch.hair === 5 ? '#c9c3b8' : (ch.hair === 8 ? '#8b6b4c' : '#120c0a');
-      c.beginPath();
-      const tall = ch.hair === 2 ? 8 : (ch.hair === 6 ? 4 : 0);
-      c.ellipse(60, 40 - tall, 23, 16 + tall, 0, Math.PI, Math.PI * 2); c.fill();
-      if ([4,7,9].includes(ch.hair)) { c.fillRect(38, 39, 5, 9); c.fillRect(77, 39, 5, 9); }
+      const hair = ch.hair === 5 ? '#a8a49e' : ch.hair === 8 ? '#73543d' : '#181512';
+      c.fillStyle=hair; c.beginPath(); c.moveTo(39,44); c.quadraticCurveTo(37,25,50,23-(ch.hair===2?5:0));
+      c.quadraticCurveTo(65,17-(ch.hair===2?5:0),78,29); c.quadraticCurveTo(82,34,81,44);
+      c.quadraticCurveTo(74,36,68,36); c.quadraticCurveTo(57,40,46,36); c.closePath(); c.fill();
+      if ([4,7,9].includes(ch.hair)) { c.fillRect(39,38,4,9); c.fillRect(77,38,4,9); }
+      c.save(); c.strokeStyle='rgba(255,255,255,.10)'; c.lineWidth=.8;
+      for(let i=0;i<5;i++){ c.beginPath(); c.moveTo(45+i*6,30); c.quadraticCurveTo(49+i*6,25,54+i*5,29); c.stroke(); } c.restore();
     }
     if (ch.beard) {
-      c.fillStyle = skin[2]; c.beginPath(); c.ellipse(60, 69, ch.beard >= 3 ? 13 : 10, ch.beard >= 3 ? 6 : 4, 0, 0, Math.PI); c.fill();
+      c.fillStyle='rgba(26,20,17,.62)'; c.beginPath(); c.moveTo(44,64); c.quadraticCurveTo(46,79,60,81);
+      c.quadraticCurveTo(74,79,76,64); c.lineTo(72,69); c.quadraticCurveTo(60,75,48,69); c.closePath(); c.fill();
+      if(ch.beard>1){ c.beginPath(); c.moveTo(51,66); c.quadraticCurveTo(60,62,69,66); c.lineTo(67,68); c.quadraticCurveTo(60,66,53,68); c.closePath(); c.fill(); }
     }
-    c.strokeStyle = '#0c0706'; c.lineWidth = 2.4; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(46, 49); c.lineTo(56, 52); c.moveTo(74, 49); c.lineTo(64, 52);   // brows
-    c.moveTo(53, 68); c.lineTo(67, 68); c.stroke();                                            // mouth
-    c.strokeStyle = skin[1]; c.lineWidth = 1.6;
-    c.beginPath(); c.moveTo(60, 53); c.lineTo(57, 62); c.lineTo(63, 62); c.stroke();           // nose
-    c.beginPath(); c.arc(60, 52, 21, -2.3, -.9); c.stroke();                                   // brow light
-    c.fillStyle = '#b3161b';
-    c.beginPath(); c.ellipse(20, 98, 20, 23, -.3, 0, Math.PI * 2); c.fill();                   // raised glove
-    c.fillStyle = '#e9e4d6'; c.fillRect(6, 114, 28, 6);
+    // Eyelids, brows and irises give the face a focused expression.
+    c.strokeStyle='rgba(31,20,17,.85)'; c.lineWidth=1.8; c.lineCap='round';
+    c.beginPath(); c.moveTo(45,48); c.quadraticCurveTo(50,46,55,49); c.moveTo(65,49); c.quadraticCurveTo(70,46,75,48); c.stroke();
+    c.fillStyle='#e9e2da';
+    c.beginPath(); c.ellipse(50,53,4.3,1.8,0,0,Math.PI*2); c.ellipse(70,53,4.3,1.8,0,0,Math.PI*2); c.fill();
+    c.fillStyle='#33251c'; c.beginPath(); c.arc(51,53,1.6,0,Math.PI*2); c.arc(69,53,1.6,0,Math.PI*2); c.fill();
+    c.strokeStyle='rgba(41,24,19,.7)'; c.lineWidth=.8;
+    c.beginPath(); c.moveTo(45,52); c.quadraticCurveTo(50,50,55,52); c.moveTo(65,52); c.quadraticCurveTo(70,50,75,52); c.stroke();
+    c.strokeStyle='rgba(61,34,25,.48)'; c.lineWidth=1.1;
+    c.beginPath(); c.moveTo(59,53); c.quadraticCurveTo(57,61,56,63); c.quadraticCurveTo(60,65,64,63); c.stroke();
+    c.strokeStyle='rgba(48,25,21,.75)'; c.lineWidth=1.2;
+    c.beginPath(); c.moveTo(53,70); c.quadraticCurveTo(60,72,67,70); c.stroke();
+    c.strokeStyle='rgba(255,232,208,.3)'; c.lineWidth=1;
+    c.beginPath(); c.moveTo(48,58); c.quadraticCurveTo(51,59,54,58); c.moveTo(66,58); c.quadraticCurveTo(69,59,72,58); c.stroke();
   }
 
   function drawGloveIcon(cv, pal) {
@@ -5766,21 +5985,22 @@
     let bout;
     if (cr.belts[d]) {
       const c = ladder[last - 1 - cr.defences[d] % last];
-      bout = { ...c, title: 'Mandatory Challenger', diff: 'nightmare', boss: false, reward: c.reward + 160, defence: true, titleFight: true };
+      bout = { ...c, title: 'Mandatory Challenger', diff: 'legend', boss: false, reward: c.reward + 160, defence: true, titleFight: true };
     } else if (cr.lostTo[d] != null) {
       const c = ladder[cr.lostTo[d]];
-      bout = { ...c, title: dv.name + ' Champion', diff: 'nightmare', boss: true, reward: c.reward + 190, titleFight: true };
+      bout = { ...c, title: dv.name + ' Champion', diff: 'legend', boss: true, reward: c.reward + 190, titleFight: true };
     } else {
       const idx = Math.min(cr.stage[d], last);
       const c = ladder[idx];
-      const tier = idx >= last ? 'nightmare' : idx >= last - 2 ? 'elite' : idx >= 3 ? 'hard' : idx >= 2 ? 'normal' : c.diff;
+      const tier = idx >= last ? 'legend' : idx === last - 1 ? 'nightmare' : idx >= last - 3 ? 'elite' : idx >= 2 ? 'hard' : 'normal';
       bout = { ...c, diff: tier, titleFight: !!c.boss };
     }
     const idxNow = cr.belts[d] ? cr.defences[d] : Math.min(cr.stage[d], last);
-    const challengeNames = ['RISING PROSPECT', 'PRESSURE TEST', 'RANKED CONTENDER', 'RIVALRY NIGHT', 'ELIMINATOR BOUT', 'FORMER CHAMPION TEST', 'WORLD TITLE FIGHT'];
+    const challengeNames = ['RISING PROSPECT', 'PRESSURE TEST', 'RANKED CONTENDER', 'RIVALRY NIGHT', 'ELIMINATOR BOUT', 'FORMER CHAMPION TEST', 'TOP CONTENDER'];
     bout.challenge = bout.defence ? 'MANDATORY TITLE DEFENCE' : bout.titleFight ? 'WORLD TITLE FIGHT' : (challengeNames[Math.min(idxNow, challengeNames.length - 1)] || 'CAREER CHALLENGE');
     bout.challengeNo = idxNow + 1;
-    bout.aiBoost = Math.min(0.24, Math.max(0, idxNow - 1) * 0.035) + (bout.diff === 'nightmare' ? 0.06 : 0);
+    bout.reward = Math.max(8, Math.round(bout.reward * .35));
+    bout.aiBoost = Math.min(0.34, Math.max(0, idxNow) * 0.04) + (['nightmare','legend'].includes(bout.diff) ? 0.08 : 0);
     return bout;
   }
 
@@ -5816,7 +6036,7 @@
     const cr = save.career, d = cr.division, dv = DIVISIONS[d], bout = Game.bout || careerBout();
     const T = document.getElementById('resTitle'), D = document.getElementById('resDesc');
     const B = document.getElementById('btnNextOrRematch'), how = fightMethod();
-    let reward = 20;
+    let reward = 0;
     if (p1Won) {
       reward = bout.reward;
       save.wins++;
@@ -5847,8 +6067,16 @@
       B.textContent = 'Title Rematch';
     } else {
       T.textContent = 'DEFEATED';
-      D.textContent = `${bout.name} wins by ${how}.` + (bout.titleFight ? ' The belt stays with the champion.' : '');
-      B.textContent = 'Fight Again';
+      if (cr.lostTo[d] != null) {
+        D.textContent = `${bout.name} wins by ${how}. The champion keeps the title; the rematch remains available.`;
+        B.textContent = 'Title Rematch';
+      } else {
+        const setback = bout.titleFight ? 2 : 1;
+        const previous = cr.stage[d];
+        cr.stage[d] = Math.max(0, cr.stage[d] - setback);
+        D.textContent = `${bout.name} wins by ${how}. ` + (previous > cr.stage[d] ? 'You fall in the rankings and must earn your place again.' : 'Train and return for another chance.');
+        B.textContent = 'Next Fight';
+      }
     }
     return reward;
   }
@@ -5897,11 +6125,11 @@
         ${['WBC','WBA','IBF','WBO'].map((org,n)=>`<span style="padding:5px 9px;border:1px solid rgba(245,185,66,.45);border-radius:5px;background:rgba(245,185,66,.08);font-weight:900;letter-spacing:1px;color:#f3d58b">${org} ${champ ? 'CHAMPION' : 'TITLE ROUTE'}</span>`).join('')}
       </div>
       <div class="fc-meta" style="margin:8px 0;padding:12px;border:1px solid rgba(245,185,66,.4);background:linear-gradient(120deg,rgba(245,185,66,.12),rgba(10,10,10,.65));border-radius:9px;line-height:1.5;color:#f4e7c2">
-        <strong style="display:block;letter-spacing:1.2px;color:#f5c45c;margin-bottom:4px">MANQ’S ROAD TO THE BELT · CAREER STORY</strong>
-        ${champ ? `THE CHAMPION’S TEST — MANQ has the ${dv.name} belt. Every defence adds to the legacy; the next challenger wants to end the reign.` :
-          cr.lostTo[dNow] != null ? `THE COMEBACK — The setback is part of the story. MANQ gets another shot, but the division has not forgotten the last result.` :
-          `THE CONTENDER’S CLIMB — Fight ${idx + 1} of ${total}. ${idx === 0 ? 'A first win puts MANQ on the rankings board.' : `The pressure rises as MANQ closes in on the title shot.`} ${st.name} is known as the ${st.title.toLowerCase()}.` }
-        <span style="display:block;margin-top:5px;color:#d6c9a5">Build a record, climb the rankings, win the division title and defend it to become a recognised champion.</span>
+        <strong style="display:block;letter-spacing:1.2px;color:#f5c45c;margin-bottom:4px">ROAD TO THE BELT · CAREER STORY</strong>
+        ${champ ? `THE CHAMPION’S TEST — ${me.name} has the ${dv.name} belt. Every defence adds to the legacy; the next challenger wants to end the reign.` :
+          cr.lostTo[dNow] != null ? `THE COMEBACK — The setback is part of the story. ${me.name} gets another shot, but the division has not forgotten the last result.` :
+          `THE CONTENDER’S CLIMB — Fight ${idx + 1} of ${total}. ${idx === 0 ? `A first win puts ${me.name} on the rankings board.` : `The pressure rises as ${me.name} closes in on the title shot.`} ${st.name} is known as the ${st.title.toLowerCase()}.` }
+        <span style="display:block;margin-top:5px;color:#d6c9a5">Win to climb the rankings. Losses cost ground; a failed title challenge sends you back two places.</span>
       </div>
       <div class="fc-tape">
         <div class="fc-side"><canvas class="fc-face" width="240" height="240" data-char="${heroId}"></canvas><strong>${me.name}</strong><small>${me.title}</small><small style="color:#e8c36b">${me.signature || "Fight-night kit"}</small></div>
@@ -5910,7 +6138,7 @@
           ${row('Speed', Math.round(me.speed * 100), Math.round(opp.speed * 100))}
           ${row('Power', Math.round(me.power * 100), Math.round(opp.power * 100))}
           ${row('Chin', me.maxHp, opp.maxHp)}
-          ${row('Weight', Math.round(me.mass * 100), Math.round(opp.mass * 100))}
+          ${row('Height', formatHeight(me.height), formatHeight(opp.height))}
           <div class="fc-meta">${ARENA_NAMES[st.arena]} &middot; ${st.diff.toUpperCase()} &middot; Purse ${st.reward}c</div>
         </div>
         <div class="fc-side"><canvas class="fc-face" width="240" height="240" data-char="${st.character}"></canvas><strong>${st.name}</strong><small>${st.title}</small><small style="color:#e8c36b">${opp.signature || "Fight-night kit"}</small></div>
@@ -5941,6 +6169,8 @@
     });
   }
 
+  function formatHeight(inches) { return `${Math.floor(inches / 12)}′${inches % 12}″ (${Math.round(inches * 2.54)} cm)`; }
+
   function renderRoster() {
     const ownGrid = document.getElementById('rosterGrid');
     const opponentGrid = document.getElementById('opponentRosterGrid');
@@ -5959,10 +6189,14 @@
         button.type = 'button';
         button.className = `roster-pick ${selected ? 'selected' : ''}`;
         button.setAttribute('aria-label', `${ch.name}, ${ch.title}`);
-        button.innerHTML = `<span class="roster-mark" style="color:${ch.color}">${ch.mark}</span><strong>${ch.name}</strong><small>${ch.title}</small>`;
+        button.setAttribute('aria-pressed', String(selected));
+        button.innerHTML = `<canvas width="240" height="240" aria-hidden="true"></canvas><span class="roster-copy"><strong>${ch.name}</strong><small>${ch.title}</small><span class="roster-meta">${Math.floor(ch.height / 12)}′${ch.height % 12}″</span></span>`;
+        drawPortrait(button.querySelector('canvas'), id);
         button.addEventListener('click', () => {
+          const grid = button.parentElement, index = Array.from(grid.children).indexOf(button);
           AudioSys.playUI(); callback(); renderRoster();
           if (Game.mode === 'story') renderFightCard();
+          grid.children[index]?.focus({ preventScroll:true });
         });
         return button;
       };
@@ -5982,8 +6216,9 @@
       }
     }
     const selected = CHARACTERS[save.selectedCharacter] || CHARACTERS.shadow;
-    document.getElementById('rosterDetails').textContent =
-      `${selected.title}  |  Speed ${Math.round(selected.speed * 100)}  |  Power ${Math.round(selected.power * 100)}  |  Health ${selected.maxHp}  |  Weight ${Math.round(selected.mass * 100)}`;
+    const describe = fighter => `${fighter.title}  |  Height ${formatHeight(fighter.height)}  |  Speed ${Math.round(fighter.speed * 100)}  |  Power ${Math.round(fighter.power * 100)}  |  Health ${fighter.maxHp}  |  Mass ${Math.round(fighter.mass * 100)}`;
+    document.getElementById('rosterDetails').textContent = describe(selected);
+    document.getElementById('opponentDetails').textContent = describe(CHARACTERS[opponentId] || CHARACTERS.shadow);
   }
 
   function renderSetupWeapons() {
@@ -6211,6 +6446,10 @@
     const ladderWrap = document.getElementById('ladderWrap');
     const quickWrap = document.getElementById('quickOptionsWrap');
 
+    if (mode === 'quick') {
+      Game.difficulty = Game.quickDifficulty;
+      document.querySelectorAll('#diffPills .chip').forEach(ch => ch.classList.toggle('active', ch.dataset.diff === Game.quickDifficulty));
+    }
     if (mode === 'story') {
       ladderWrap.style.display = 'block';
       quickWrap.style.display = 'none';
@@ -6298,6 +6537,7 @@
       document.querySelectorAll('#diffPills .chip').forEach(x => x.classList.remove('active'));
       ch.classList.add('active');
       Game.difficulty = ch.dataset.diff;
+      Game.quickDifficulty = ch.dataset.diff;
     };
   });
 
