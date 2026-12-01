@@ -1552,6 +1552,11 @@
     .gauntlet-bout strong { color:var(--accent); font-size:10px; text-transform:uppercase; }
     .gauntlet-tally { color:var(--accent); }
     .trophy-art { margin:0 auto; object-fit:contain; }
+    #homeScreen .menu-panel, #homeScreen.light .menu-panel { background:rgba(24,24,26,.96); border-color:#242426; border-top-color:#b5091b; }
+    #homeScreen .home-more summary { color:#fff; }
+    #homeScreen .home-more summary:focus-visible, #homeScreen .home-play summary:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+    .modal-head { border-bottom:2px solid #1c1c1e; }
+    .tournament-prize { border-left:4px solid #1c1c1e; }
     .water-break { max-width:390px; text-align:center; }
     .water-break .btn { justify-content:center; }
     #waterBreakScreen .btn:disabled, #resultScreen .btn:disabled { opacity:.58; cursor:default; }
@@ -1815,7 +1820,7 @@
         </div>
       </div>
 
-      <div class="shop-preview"><canvas id="fighterPreview" width="300" height="300" aria-label="Fighter equipment preview"></canvas><p><strong>FIGHTER PREVIEW</strong><br>See your equipped kit here. Hover or focus to try gear. The original fight sprites have a fixed glove and shoe design.</p></div>
+      <div class="shop-preview"><canvas id="fighterPreview" width="300" height="300" aria-label="Fighter equipment preview"></canvas><p><strong>FIGHTER PREVIEW</strong><br>See your equipped kit here. Hover or focus an item to try its look before purchase.</p></div>
       <div style="font-size:12px;font-weight:700;color:var(--muted);">FIGHT SHOES</div>
       <div class="grid-cards" id="shopShoes"></div>
       <div style="font-size:12px;font-weight:700;color:var(--muted);">GLOVES</div>
@@ -3647,7 +3652,7 @@
     // combinations flowing; power styles save energy for clear openings.
     if (ai.state === 'attack' && ai.moveHitDone && Math.random() < difficulty.comboProb * style.combo) {
       const m = MOVES[ai.moveName];
-      if (m && m.chainTo === 'punch2') bufferAction(ai.idx, 'punch');
+      if (m && m.chainTo === 'punch2') bufferAction(ai.idx, 'kick');
       else if (m && m.chainTo === 'heavyFinisher' && !tired) bufferAction(ai.idx, 'heavy');
     }
 
@@ -4370,9 +4375,9 @@
     c.restore();
   }
 
-  function drawLeg(c, hx, hy, kx, ky, fx, fy, dir, skin, trunks, seed, down, boot) {
-    sketchLimb(c, hx, hy, kx, ky, 9.6, 6.6, skin, seed);
-    sketchLimb(c, kx, ky, fx, fy, 6.4, 4.6, skin, seed + 1);
+  function drawLeg(c, hx, hy, kx, ky, fx, fy, dir, skin, trunks, seed, down, boot, muscle) {
+    sketchLimb(c, hx, hy, kx, ky, 10 + muscle * 2.4, 6.6, skin, seed);
+    sketchLimb(c, kx, ky, fx, fy, 6.4 + muscle * 1.7, 4.6, skin, seed + 1);
     sketchLimb(c, hx, hy, hx + (kx - hx) * .62, hy + (ky - hy) * .62, 11, 10.6, trunks, seed + 2);   // trunk leg
     sketchLimb(c, kx + (fx - kx) * .5, ky + (fy - ky) * .5, fx, fy, 5.4, 5, boot, seed + 3);         // high-top boot
     c.fillStyle = boot[0];
@@ -4380,7 +4385,18 @@
     if (down) c.ellipse(fx, fy - 5, 4, 8, 0, 0, Math.PI * 2);
     else c.ellipse(fx + dir * 5, fy - 2.5, 9, 4, 0, 0, Math.PI * 2);
     c.fill();
-    if (!down) { c.fillStyle = '#16110f'; c.fillRect(fx + dir * 5 - 9, fy, 18, 1.6); }
+    if (!down) {
+      c.fillStyle = '#16110f'; c.fillRect(fx + dir * 5 - 9, fy, 18, 1.6);
+      // Laces stay attached to the boot as the leg moves.
+      const dx = fx - kx, dy = fy - ky, length = Math.hypot(dx,dy) || 1;
+      const nx = -dy / length, ny = dx / length;
+      c.save(); c.strokeStyle = boot[1]; c.lineWidth = .8;
+      for (let i = 0; i < 3; i++) {
+        const t = .69 + i * .08, x = lerp(kx,fx,t), y = lerp(ky,fy,t);
+        c.beginPath(); c.moveTo(x - nx * 2, y - ny * 2); c.lineTo(x + nx * 2, y + ny * 2); c.stroke();
+      }
+      c.restore();
+    }
   }
 
   function setJoint(f, key, x, y) {
@@ -4518,6 +4534,7 @@
     const trunks = ch.trunks || BOOT;
     const trim = f.ragePhase ? '#ef4444' : (AURAS[f.auraId] || AURAS.ember).color;
     const accessories = f.accessories || {};
+    const muscle = ch.muscle || .6;
     const ft = f.fallT * f.fallT * (3 - 2 * f.fallT);   // eased fall progress, 0 standing → 1 flat
     const down = ft > .55;
     const home = c === ctx && Game.state === 'home';
@@ -4560,16 +4577,17 @@
     c.globalAlpha = 1; c.lineWidth = .8; c.lineJoin = 'round';
 
     // ---- Far arm and far leg ----
-    sketchLimb(c, shX, shY, elLX, elLY, 6.8, 5.4, skin, boil + 1);
+    sketchLimb(c, shX, shY, elLX, elLY, 7.2 + muscle * 2, 5.4 + muscle * .7, skin, boil + 1);
     sketchLimb(c, elLX, elLY, handLX, handLY, 5.4, 4.4, skin, boil + 2);
     drawGlove(c, elLX, elLY, handLX, handLY, glove, boil + 3);
-    drawLeg(c, hipX, hipY, kneeLX, kneeLY, footLX, footLY, dir, skin, trunks, boil + 4, down, (SHOES[f.shoes] || SHOES.classic).colors);
+    drawLeg(c, hipX, hipY, kneeLX, kneeLY, footLX, footLY, dir, skin, trunks, boil + 4, down, (SHOES[f.shoes] || SHOES.classic).colors, muscle);
 
     // ---- Torso: lats taper to the waist; sketched chest, ribs and abs ----
     c.save(); c.translate(hipX, hipY); c.rotate(torsoA + Math.PI / 2);
+    const shoulderWidth = 15 + muscle * 3.2;
     c.fillStyle = skin[0];
     c.beginPath(); c.moveTo(-9, 4);
-    c.quadraticCurveTo(-12, -14, -15, -35); c.quadraticCurveTo(0, -46, 15, -35);
+    c.quadraticCurveTo(-12, -14, -shoulderWidth, -35); c.quadraticCurveTo(0, -46, shoulderWidth, -35);
     c.quadraticCurveTo(12, -14, 9, 4); c.closePath(); c.fill();
     // Defined anatomy instead of loose hatching: contour, chest, abs and lats.
     c.strokeStyle = skin[2]; c.lineWidth = 1.15; c.stroke();
@@ -4579,6 +4597,13 @@
     for (let i = 0; i < 3; i++) { c.moveTo(dir * -1, -17 + i * 6); c.lineTo(dir * 9, -18 + i * 6); }   // abs rows
     c.moveTo(dir * -8, -25); c.lineTo(dir * -11, -8);                                         // lat edge
     c.stroke();
+    // Contours emphasize the chest and obliques while retaining the drawn style.
+    c.save(); c.globalAlpha = .35 + muscle * .25; c.lineWidth = .75;
+    c.beginPath();
+    c.moveTo(dir * -12, -30); c.quadraticCurveTo(dir * -6, -23, dir * 1, -26);
+    c.moveTo(dir * 12, -19); c.quadraticCurveTo(dir * 8, -12, dir * 9, -6);
+    c.moveTo(dir * -8, -19); c.quadraticCurveTo(dir * -5, -14, dir * -7, -8);
+    c.stroke(); c.restore();
     c.strokeStyle = skin[1]; c.lineWidth = 1.6; c.beginPath();
     c.moveTo(dir * 12, -34); c.quadraticCurveTo(dir * 6, -31, dir * 2, -35);                  // collarbone light
     c.moveTo(dir * 10, -27); c.quadraticCurveTo(dir * 7, -24, dir * 3, -27);                  // chest highlight
@@ -4601,6 +4626,15 @@
     for (let i = 0; i < 6; i++) { c.moveTo(-11 + hash1(boil + i) * 6, -4 + i * 2); c.lineTo(11 - hash1(boil + i + 9) * 6, -3 + i * 2); }
     c.stroke();
     c.fillStyle = trim; c.fillRect(-11.6, -9, 23.2, 3.2);
+    // Corner colors, initials and a cut unique to the roster keep boxers recognizable.
+    const design = Math.max(0, CHAR_IDS.indexOf(f.characterId)) % 4;
+    c.save(); c.strokeStyle = trunks[1]; c.fillStyle = trunks[1]; c.lineWidth = 1.4;
+    if (design === 0) { c.fillRect(dir * 8 - 1, -5, 2, 10); }
+    else if (design === 1) { c.beginPath(); c.moveTo(-10,-3); c.lineTo(0,2); c.lineTo(10,-3); c.stroke(); }
+    else if (design === 2) { c.fillRect(-9,-4,2,9); c.fillRect(7,-4,2,9); }
+    else { c.beginPath(); c.moveTo(dir * -9,4); c.lineTo(dir * 8,-3); c.stroke(); }
+    c.fillStyle = trunks[2]; c.font = 'bold 4px sans-serif'; c.textAlign = 'center';
+    c.fillText(ch.mark, -dir * 2, 3); c.restore();
     if (f.belt) {                               // the champion wears his belt into the ring
       c.fillStyle = '#141414'; c.fillRect(-12.6, -10.5, 25.2, 5.6);
       c.fillStyle = '#d4af37'; c.fillRect(dir * 3 - 4.5, -12.5, 9, 9.5);
@@ -4695,12 +4729,20 @@
     }
 
     // ---- Near leg and near arm ----
-    drawLeg(c, hipX, hipY, kneeRX, kneeRY, footRX, footRY, dir, skin, trunks, boil + 12, down, (SHOES[f.shoes] || SHOES.classic).colors);
-    sketchLimb(c, shX, shY, elRX, elRY, 7.4, 5.8, skin, boil + 16);
-    sketchLimb(c, elRX, elRY, handRX, handRY, 5.8, 4.7, skin, boil + 17);
+    drawLeg(c, hipX, hipY, kneeRX, kneeRY, footRX, footRY, dir, skin, trunks, boil + 12, down, (SHOES[f.shoes] || SHOES.classic).colors, muscle);
+    sketchLimb(c, shX, shY, elRX, elRY, 7.8 + muscle * 2.4, 5.8 + muscle * .7, skin, boil + 16);
+    sketchLimb(c, elRX, elRY, handRX, handRY, 5.8 + muscle, 4.7, skin, boil + 17);
     if (f.energy >= CFG.MAX_ENERGY) { c.shadowColor = trim; c.shadowBlur = 12; }   // K.O. punch ready
     drawGlove(c, elRX, elRY, handRX, handRY, glove, boil + 18);
 
+    // Individual upper-arm ink follows the moving shoulder and elbow.
+    if (['duke','toro','baba','reed','solis','varga','grant'].includes(f.characterId)) {
+      const ax = lerp(shX, elRX, .48), ay = lerp(shY, elRY, .48);
+      c.save(); c.translate(ax,ay); c.rotate(Math.atan2(elRY-shY,elRX-shX));
+      c.strokeStyle = 'rgba(25,18,17,.65)'; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(-2,-5); c.lineTo(-2,5); c.moveTo(1,-5); c.lineTo(1,5); c.stroke(); c.restore();
+    }
+    c.shadowBlur = 0;
     // ---- Equipped player cosmetics (drawn in the live renderer used by fights) ----
     // Neck chains sit across the collar/upper chest and follow torso rotation.
     const neckItem = ACCESSORIES[accessories.neck];
@@ -4867,6 +4909,15 @@
       }
       target = iPose;
       rate = 0.16;
+    }
+
+    if (f.state === 'idle' || f.state === 'move') {
+      const style = getBoxingStyle(f).id, stance = clonePose(target);
+      if (style === 'counter' || style === 'outboxer') { stance.torso -= 3; stance.shL -= 4; }
+      else if (style === 'slugger' || style === 'giant') { stance.torso += 4; stance.hipY += 2; }
+      else if (style === 'swarmer' || style === 'bodywork') { stance.torso += 5; stance.kneeL += 4; }
+      else if (style === 'southpaw') { stance.shL -= 5; stance.shR += 4; }
+      target = stance;
     }
 
     // Layer impact over the current action: torso twists away, chin snaps, guard opens,
@@ -5471,6 +5522,7 @@
       Game.difficulty = stage.diff;
       Game.p1 = createFighter(0, hero.name, 330, 1, save.equippedWeapon, save.equippedAura, false, false, heroId);
       Game.p2 = createFighter(1, stage.name, 790, -1, stage.weapon, stage.aura, true, !!stage.boss, stage.character);
+      Game.p2.glovePalette = Game.p2.character.trunks;
       // Career scaling: later opponents are fitter, quicker and hit harder; the player must improve too.
       const climb = stage.aiBoost || 0;
       if (climb > 0) {
@@ -6000,8 +6052,8 @@
 
     const p1Down = Game.p1.state === 'knockdown' || Game.p1.state === 'death';
 
-    drawPixelBoxer(ctx, p1Down ? Game.p2 : Game.p1);
-    drawPixelBoxer(ctx, p1Down ? Game.p1 : Game.p2);
+    drawBoxer(ctx, p1Down ? Game.p2 : Game.p1);
+    drawBoxer(ctx, p1Down ? Game.p1 : Game.p2);
 
     // Near-side ropes, corner posts and press row in front of the action.
     ctx.drawImage(bgFrontCache, -80 - camDelta * 0.16, 0);
@@ -6262,7 +6314,9 @@
     bout.challenge = bout.defence ? 'MANDATORY TITLE DEFENCE' : bout.titleFight ? 'WORLD TITLE FIGHT' : (challengeNames[Math.min(idxNow, challengeNames.length - 1)] || 'CAREER CHALLENGE');
     bout.challengeNo = idxNow + 1;
     bout.reward = Math.max(8, Math.round(bout.reward * .35));
-    bout.aiBoost = Math.min(0.34, Math.max(0, idxNow) * 0.04) + (['nightmare','legend'].includes(bout.diff) ? 0.08 : 0);
+    const careerStep = cr.belts[d] ? last + Math.min(6, cr.defences[d]) : cr.lostTo[d] != null ? last : idxNow;
+    bout.aiBoost = Math.min(.52, Math.max(0, careerStep) * (.4 / Math.max(1, last)));
+
     return bout;
   }
 

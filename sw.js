@@ -1,5 +1,5 @@
 /* Last Round — offline app cache. Bump CACHE when publishing an update. */
-const CACHE = 'last-round-v25-classic-fight';
+const CACHE = 'last-round-v26-drawn-boxers';
 const CORE = [
   './', './index.html', './fighter-pixel-sprites.png', './manifest.webmanifest',
   './icon.svg', './icon-192.png', './icon-512.png',
