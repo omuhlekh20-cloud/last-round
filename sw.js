@@ -1,9 +1,10 @@
 /* Last Round — offline app cache. Bump CACHE when publishing an update. */
-const CACHE = 'last-round-v23-trophy-gauntlet';
+const CACHE = 'last-round-v24-ring-night';
 const CORE = [
   './', './index.html', './fighter-pixel-sprites.png', './manifest.webmanifest',
   './icon.svg', './icon-192.png', './icon-512.png',
-  './icon-maskable.png', './tournament-trophy.svg'
+  './icon-maskable.png', './tournament-trophy.svg',
+  './tournament-opening-bell.svg', './tournament-contender-card.svg', './tournament-trophy-night.svg'
 ];
 const OPTIONAL = ['./home-bg.jpg', './home-bg.jpeg', './home-bg.png', './home-bg.webp'];
 
@@ -55,7 +56,7 @@ self.addEventListener('fetch', event => {
       return await networkUpdate;
     } catch (_) {
       if (request.mode === 'navigate') {
-        return (await cache.match('./index.html', './fighter-pixel-sprites.png')) || Response.error();
+        return (await cache.match('./index.html')) || Response.error();
       }
       return new Response('', { status: 504, statusText: 'Offline' });
     }
