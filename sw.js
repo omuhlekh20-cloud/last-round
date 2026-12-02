@@ -1,5 +1,5 @@
 /* Last Round — offline app cache. Bump CACHE when publishing an update. */
-const CACHE = 'last-round-v30-low-cut-shoes';
+const CACHE = 'last-round-v31-grounded-stance';
 const CORE = [
   './', './index.html', './fighter-pixel-sprites.png', './manifest.webmanifest',
   './icon.svg', './icon-192.png', './icon-512.png',
@@ -11,7 +11,8 @@ const OPTIONAL = ['./home-bg.jpg', './home-bg.jpeg', './home-bg.png', './home-bg
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(CORE);
+    // Fetch the new release even if the browser still has the previous shell.
+    await cache.addAll(CORE.map(path => new Request(path, { cache: 'reload' })));
     await Promise.all(OPTIONAL.map(async path => {
       try {
         const response = await fetch(path, { cache: 'no-cache' });
