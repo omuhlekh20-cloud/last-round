@@ -1,5 +1,5 @@
 /* Last Round — offline app cache. Bump CACHE when publishing an update. */
-const CACHE = 'last-round-v31-grounded-stance';
+const CACHE = 'last-round-v33-longer-bouts';
 const CORE = [
   './', './index.html', './fighter-pixel-sprites.png', './manifest.webmanifest',
   './icon.svg', './icon-192.png', './icon-512.png',
