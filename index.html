@@ -1578,25 +1578,69 @@
       #homeScreen .menu-panel { padding:10px; gap:6px; }
       #homeScreen .btn { padding:8px 12px; }
     }
-    /* Keep the full photo visible behind a charcoal broadcast-style fight card. */
-    #homeScreen.light .home-shade { background:linear-gradient(102deg,#080809e8 0%,#11111480 47%,#080809bd 100%); }
-    #homeScreen.light .brand-card { background:#101012ed; color:#f5f5f5; border:1px solid #515157; border-top:3px solid #cf1427; }
-    #homeScreen.light .title-main { color:#fff; }
-    #homeScreen.light .title-main span { color:transparent; -webkit-text-stroke:1.4px #fff; text-shadow:none; }
-    #homeScreen.light .eyebrow { color:#ff909b; }
-    #homeScreen.light .subtitle, #homeScreen.light .credit { color:#dbdbe0; }
-    #homeScreen.light .subtitle { border-left-color:#d71f32; }
-    #homeScreen.light .menu-panel { background:#0c0c0ef5; border-color:#515157; border-top-color:#cf1427; }
-    #homeScreen.light .btn:not(.btn-primary) { background:#17171b; border-color:#65656d; color:#f7f7f9; }
-    #homeScreen.light .btn:not(.btn-primary) small { color:#c9c9ce; }
-    #homeScreen.light .btn:not(.btn-primary):hover { background:#fff; color:#111; }
-    #homeScreen.light .btn:not(.btn-primary):hover small { color:#444; }
-    #homeScreen.light .profile-pill { background:#1d1d21; border-color:#515157; color:#f4f4f4; }
-    #homeScreen.light .coins-badge { color:#ff929c; }
-    .lobby-matchup { border:1px solid #505056; border-radius:6px; background:#080809; }
+    /* Light fight-night surfaces with dark controls and red accents. */
+    #homeScreen .home-shade, #homeScreen.light .home-shade {
+      display:block;
+      background:linear-gradient(105deg,rgba(247,247,246,.65),rgba(247,247,246,.12) 52%,rgba(247,247,246,.38));
+    }
+    #homeScreen .brand-card, #homeScreen.light .brand-card {
+      background:rgba(255,255,255,.94); color:#1d1d20;
+      border:1px solid #dedee1; border-top:4px solid #b5091b;
+      box-shadow:0 12px 35px #0002;
+    }
+    #homeScreen .title-main, #homeScreen.light .title-main { color:#1b1b1e; text-shadow:none; }
+    #homeScreen .title-main span, #homeScreen.light .title-main span { color:#b5091b; -webkit-text-stroke:0; text-shadow:none; }
+    #homeScreen .eyebrow, #homeScreen.light .eyebrow { color:#a60919; }
+    #homeScreen .subtitle, #homeScreen.light .subtitle { color:#404046; border-left-color:#b5091b; }
+    #homeScreen .credit, #homeScreen.light .credit { color:#333338; }
+    #homeScreen .profile-pill, #homeScreen.light .profile-pill { background:#f1f1f2; color:#242428; border-color:#d4d4d8; }
+    #homeScreen .coins-badge, #homeScreen.light .coins-badge { color:#a60919; }
+    #homeScreen .menu-panel, #homeScreen.light .menu-panel {
+      background:rgba(255,255,255,.96); border-color:#dedee1; border-top-color:#b5091b;
+    }
+    #homeScreen .home-more summary, #homeScreen.light .home-more summary {
+      color:#fff; background:#202024; border-radius:8px; margin-top:6px;
+    }
+    #homeScreen .home-more summary:hover, #homeScreen.light .home-more summary:hover { background:#3b3b40; }
+    #homeScreen .home-more summary:focus-visible, #homeScreen .home-play summary:focus-visible { outline:3px solid #b5091b; outline-offset:2px; }
+
+    /* Actions use the same dark treatment throughout menus and on the mat. */
+    .btn, .btn-primary, .chip, .hud-mini-btn,
+    #homeScreen .btn, #homeScreen.light .btn,
+    #homeScreen .btn-primary, #homeScreen.light .btn-primary {
+      background:#202024; border-color:#202024; color:#fff; box-shadow:none;
+    }
+    .btn small, #homeScreen .btn small, #homeScreen.light .btn small,
+    #homeScreen .btn-primary small, #homeScreen.light .btn-primary small { color:#e0e0e3; }
+    .btn:hover, .btn-primary:hover, .chip:hover,
+    #homeScreen .btn:hover, #homeScreen.light .btn:hover,
+    #homeScreen .btn-primary:hover, #homeScreen.light .btn-primary:hover {
+      background:#3b3b40; border-color:#b5091b; color:#fff;
+    }
+    .btn:focus-visible, .chip:focus-visible, .hud-mini-btn:focus-visible,
+    #homeScreen .btn:focus-visible, #homeScreen.light .btn:focus-visible {
+      outline:3px solid #b5091b; outline-offset:2px;
+      background:#3b3b40; border-color:#b5091b; color:#fff;
+    }
+    #homeScreen .btn:hover small, #homeScreen.light .btn:hover small,
+    #homeScreen .btn:focus-visible small, #homeScreen.light .btn:focus-visible small { color:#eee; }
+    .chip.active { background:#202024; border-color:#b5091b; color:#fff; box-shadow:inset 0 -3px #d32032; }
+    #btnQuitHome { color:#fff !important; }
+    .lobby-matchup { border:1px solid #d7d7da; border-radius:6px; background:#ececed; }
+    .lobby-matchup figure { background:#f4f4f5; color:#242428; }
     .lobby-matchup figcaption { padding-inline:10px; }
-    #app.playing { background:radial-gradient(ellipse at center,#3d3b40,#111115 73%); }
-    #hud .fighter-hud, #hud .timer-box { background:#0b0b0ef5; }
+    #app.playing { background:radial-gradient(ellipse at center,#f7f7f6,#c9c9cc 100%); }
+    #hud .fighter-hud, #hud .timer-box { background:rgba(255,255,255,.96); color:#1d1d20; border-color:#b5091b; }
+    #hud .fighter-hud { border-top-color:#b5091b; filter:drop-shadow(0 2px 4px #0004); }
+    #hud .hud-name-row, #hud .timer-box { text-shadow:none; }
+    #hud .meter-labels { color:#3d3d43; }
+    #hud .round-label { color:#303036; background:rgba(255,255,255,.94); border-radius:4px; padding:2px 5px; }
+    #hud .meter-outer { background:#b8b8bd; }
+    #hud .stamina-fill { background:linear-gradient(#707078,#393940); }
+    #hud .pip { border-color:#88888e; background:#eee; }
+    #hud .pip.won { background:#b5091b; border-color:#b5091b; }
+    .atk-btn, .btn-block, .mini-btn { background:#202024; color:#fff; border-color:#fff; }
+    .atk-btn.pressed, .btn-spec.ready, .mini-btn.pressed { background:#b5091b; }
     .water-break { max-width:390px; text-align:center; }
     .water-break .btn { justify-content:center; }
     #waterBreakScreen .btn:disabled, #resultScreen .btn:disabled { opacity:.58; cursor:default; }
