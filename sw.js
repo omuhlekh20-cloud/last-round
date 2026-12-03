@@ -1,5 +1,5 @@
 /* Last Round — offline app cache. Bump CACHE when publishing an update. */
-const CACHE = 'last-round-v34-balanced-theme';
+const CACHE = 'last-round-v35-install-help';
 const CORE = [
   './', './index.html', './fighter-pixel-sprites.png', './manifest.webmanifest',
   './icon.svg', './icon-192.png', './icon-512.png',

@@ -1641,6 +1641,15 @@
     #hud .pip.won { background:#b5091b; border-color:#b5091b; }
     .atk-btn, .btn-block, .mini-btn { background:#202024; color:#fff; border-color:#fff; }
     .atk-btn.pressed, .btn-spec.ready, .mini-btn.pressed { background:#b5091b; }
+    /* The install action stays in the home menu and never covers the game. */
+    #installEntry[hidden], #installHelp[hidden] { display:none !important; }
+    #homeScreen #installEntry .btn { width:100%; }
+    #installHelp { margin:8px 2px 4px; padding:10px 12px; border-left:3px solid #b5091b;
+      border-radius:4px; background:#f2f2f3; color:#28282d; font:500 13px/1.45 system-ui,sans-serif; }
+    #installHelp:focus { outline:2px solid #b5091b; outline-offset:2px; }
+    @media (orientation:landscape) and (max-height:500px) {
+      #installHelp { padding:6px 8px; font-size:11px; line-height:1.3; }
+    }
     .water-break { max-width:390px; text-align:center; }
     .water-break .btn { justify-content:center; }
     #waterBreakScreen .btn:disabled, #resultScreen .btn:disabled { opacity:.58; cursor:default; }
@@ -1809,6 +1818,12 @@
           <button class="btn" id="btnLocal2P"><span>Local 2-Player</span><small>Same-screen versus</small></button>
         </details>
         <button class="btn" id="btnTournament"><span>Trophy Tournament</span><small>7 challengers · 3 venues</small></button>
+        <section id="installEntry" aria-label="Install Last Round" hidden>
+          <button class="btn" id="btnInstall" type="button" aria-controls="installHelp" aria-expanded="false">
+            <span>Install app</span><small>Add Last Round to your home screen</small>
+          </button>
+          <p id="installHelp" role="status" tabindex="-1" hidden></p>
+        </section>
         <details class="home-more" id="homeMore">
           <summary>More options</summary>
           <button class="btn" id="btnArmory"><span>Store</span><small>Shop &amp; equip gear</small></button>
@@ -1821,7 +1836,6 @@
             <button class="btn" id="btnHomeMute"><span>Audio</span><small id="homeAudioState">ON</small></button>
           </div>
           <button class="btn" id="btnMoves"><span>Moves &amp; Rules</span><small>Controls and scoring</small></button>
-          <button class="btn" id="btnInstall" style="display:none;"><span>Install App</span><small>Play Offline</small></button>
         </details>
       </div>
     </div>
@@ -7198,39 +7212,88 @@
      13. INSTALLABLE APP (PWA): offline cache, install button, home-screen icon
      ========================================================================== */
   let installPrompt = null;
+  let installConfirmed = false;
+  let installPending = false;
+  const installEntry = document.getElementById('installEntry');
   const installBtn = document.getElementById('btnInstall');
-  const isStandalone = window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches ||
-    navigator.standalone === true;
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const installHelp = document.getElementById('installHelp');
+  const displayMode = window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)');
+  const isInstalled = () => installConfirmed || displayMode.matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /android/i.test(navigator.userAgent);
+  const isPhone = isIOS || isAndroid || /mobile/i.test(navigator.userAgent);
+
+  function showInstallHelp(message) {
+    installHelp.textContent = message;
+    installHelp.hidden = false;
+    installBtn.setAttribute('aria-expanded', 'true');
+  }
+
+  function refreshInstallEntry() {
+    installEntry.hidden = isInstalled() || (!isPhone && !installPrompt);
+    installBtn.disabled = installPending;
+  }
+
+  function manualInstallHelp() {
+    if (!window.isSecureContext) {
+      return 'Open this game using an HTTPS link to install it.';
+    }
+    if (isIOS) {
+      return 'Tap Share, then Add to Home Screen. Choose Open as Web App if shown, then tap Add. If you cannot find it, open the link in Safari.';
+    }
+    if (isAndroid) {
+      return 'Open your browser menu, then choose Install app or Add to Home screen and confirm.';
+    }
+    return 'Open your browser menu and choose Install app or Add to Home screen.';
+  }
 
   // Offline support. Service workers only run on http(s), never from a file opened directly.
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
 
-  // Android / desktop Chrome: the browser tells us when the game can be installed.
+  // The browser prompt must be triggered by a tap and can only be used once.
   window.addEventListener('beforeinstallprompt', e => {
+    if (isIOS) return; // iOS installs through the Share menu.
     e.preventDefault();
     installPrompt = e;
-    if (!isStandalone) installBtn.style.display = 'flex';
+    refreshInstallEntry();
   });
   window.addEventListener('appinstalled', () => {
+    installConfirmed = true;
     installPrompt = null;
-    installBtn.style.display = 'none';
+    installHelp.hidden = true;
+    installBtn.setAttribute('aria-expanded', 'false');
+    refreshInstallEntry();
     showToast('Installed. Find Last Round on your home screen');
   });
-  // iPhone / iPad have no install prompt, so the button explains the manual step.
-  if (isIOS && !isStandalone) installBtn.style.display = 'flex';
+  if (displayMode.addEventListener) displayMode.addEventListener('change', refreshInstallEntry);
+  refreshInstallEntry();
 
   installBtn.onclick = async () => {
     AudioSys.unlock(); AudioSys.playUI();
-    if (installPrompt) {
-      installPrompt.prompt();
-      try { await installPrompt.userChoice; } catch {}
-      installPrompt = null;
-      installBtn.style.display = 'none';
-    } else {
-      showToast(isIOS ? 'Tap Share, then "Add to Home Screen"' : 'Open the browser menu and choose "Install app"');
+    if (!installPrompt) {
+      if (installHelp.hidden) showInstallHelp(manualInstallHelp());
+      else {
+        installHelp.hidden = true;
+        installBtn.setAttribute('aria-expanded', 'false');
+      }
+      return;
+    }
+    const prompt = installPrompt;
+    installPrompt = null;
+    installPending = true;
+    refreshInstallEntry();
+    try {
+      await prompt.prompt();
+      const choice = await prompt.userChoice;
+      if (choice && choice.outcome === 'dismissed' && !isInstalled()) showInstallHelp(manualInstallHelp());
+    } catch (_) {
+      if (!isInstalled()) showInstallHelp(manualInstallHelp());
+    } finally {
+      installPending = false;
+      refreshInstallEntry();
     }
   };
 
