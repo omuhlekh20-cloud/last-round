@@ -2497,9 +2497,10 @@
      2. SAVE STATE & SETTINGS (localStorage)
      ========================================================================== */
   const SAVE_KEY = 'shadow_duel_save_v1';
+  const PROGRESSION_RESET_VERSION = 2;
   const defaultSave = {
     coins: 0,
-    progressionResetVersion: 1,
+    progressionResetVersion: PROGRESSION_RESET_VERSION,
     wins: 0,
     unlockedWeapons: ['unarmed'],
     unlockedAuras: ['ember'],
@@ -2535,8 +2536,8 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return structuredClone(defaultSave);
       const parsed = JSON.parse(raw);
-      if (parsed.progressionResetVersion !== 1) {
-        // A one-time new career season resets progression while keeping control preferences.
+      if (parsed.progressionResetVersion !== PROGRESSION_RESET_VERSION) {
+        // Reset all progress once for this season, keeping control and audio preferences.
         const fresh = structuredClone(defaultSave);
         fresh.settings = { ...defaultSave.settings, ...(parsed.settings || {}) };
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(fresh)); } catch {}

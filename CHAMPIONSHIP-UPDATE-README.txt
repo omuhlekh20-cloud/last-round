@@ -39,6 +39,8 @@ SAVE DATA
 ---------
 New fields are added to the existing local save with defaults. Existing saves,
 career progression, purchases and equipped accessories are retained.
+Current release: a one-time reset clears all player progress and unlocks while
+keeping control and audio settings. Progress earned afterward is saved normally.
 
 VALIDATION
 ----------

@@ -53,6 +53,8 @@ PUBLISHING TO GITHUB PAGES
 
 SAVE DATA
 The game continues using its existing localStorage save key and migration defaults. Existing local progress should remain on the same browser/device. As always, back up the current project and avoid clearing browser site data when updating.
+Current release: existing player progress and unlocks are reset once on loading
+the updated game. Control and audio settings are kept, and new progress is saved.
 
 TESTING
 See MASTER-TEST-REPORT.txt for the checks completed on this package. A local browser smoke test was completed for shop rendering, purchasing/equipping all five accessory slots, fighter rendering in a live quick fight, career setup, and JavaScript runtime errors. A complete long-form career playthrough across all divisions has not been performed.
