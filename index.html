@@ -1363,7 +1363,7 @@
       .p2p-left { transform-origin:bottom left; } .p2p-right { transform-origin:bottom right; }
     }
     #champScene .modal-card { text-align:center; overflow-y:auto; gap:8px; }
-    #champBelt { height:48px; width:auto; }
+    #champBelt, #resBelt { width:min(100%, 300px); height:auto; }
     #champCanvas { max-height:30vh; object-fit:contain; }
     #champScene.active .champ-light { animation:champReveal 1.2s ease-out both; }
     .champ-light { font-size:54px; filter:drop-shadow(0 0 18px #ffd36c); }
@@ -1642,13 +1642,33 @@
     .atk-btn, .btn-block, .mini-btn { background:#202024; color:#fff; border-color:#fff; }
     .atk-btn.pressed, .btn-spec.ready, .mini-btn.pressed { background:#b5091b; }
     /* The install action stays in the home menu and never covers the game. */
-    #installEntry[hidden], #installHelp[hidden] { display:none !important; }
+    #installEntry[hidden], #installHelp[hidden], #installGuide[hidden] { display:none !important; }
+    #installGuide {
+      display:flex; align-items:center; gap:10px; padding:9px 10px;
+      background:#f5f5f6; border:1px solid #dedee1; border-left:4px solid #b5091b;
+      border-radius:7px; color:#242428;
+    }
+    #installGuide .guide-copy { flex:1; min-width:0; font:600 12px/1.3 system-ui,sans-serif; }
+    #installGuide .guide-copy small { display:block; color:#505057; font-size:11px; font-weight:400; }
+    #installGuide button { flex:none; min-height:40px; padding:7px 10px; border:0;
+      border-radius:5px; color:#fff; background:#202024; cursor:pointer; font:700 11px/1.2 system-ui,sans-serif; }
+    #installGuide button:hover { background:#3b3b40; }
+    #installGuide button:focus-visible { outline:3px solid #b5091b; outline-offset:2px; }
+    #installGuide #dismissInstallGuide { background:transparent; color:#45454b; min-width:40px; font-size:20px; }
+    #installGuide #dismissInstallGuide:hover { background:#e1e1e3; }
+    #btnInstall { scroll-margin:14px; }
+    #homeScreen #btnInstall.guide-target { outline:3px solid #b5091b; outline-offset:3px; }
     #homeScreen #installEntry .btn { width:100%; }
     #installHelp { margin:8px 2px 4px; padding:10px 12px; border-left:3px solid #b5091b;
       border-radius:4px; background:#f2f2f3; color:#28282d; font:500 13px/1.45 system-ui,sans-serif; }
     #installHelp:focus { outline:2px solid #b5091b; outline-offset:2px; }
     @media (orientation:landscape) and (max-height:500px) {
       #installHelp { padding:6px 8px; font-size:11px; line-height:1.3; }
+      #installGuide { gap:5px; padding:4px 6px; }
+      #installGuide .guide-copy { font-size:10px; }
+      #installGuide .guide-copy small { display:none; }
+      #installGuide button { min-height:36px; padding:4px 6px; font-size:10px; }
+      #installGuide #dismissInstallGuide { min-width:36px; }
     }
     .water-break { max-width:390px; text-align:center; }
     .water-break .btn { justify-content:center; }
@@ -1656,6 +1676,71 @@
     .rest-panel { padding:8px 10px; color:#222; background:#f5f5f5; border:1px solid #ddd; border-radius:6px; font-size:13px; }
     .rest-panel p { margin:5px 0; }
     .rest-panel progress { width:100%; height:8px; display:block; accent-color:#b5091b; }
+    /* Fight-night lobby and championship presentation */
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    #homeScreen .home-layout { gap:clamp(18px,5vw,72px); grid-template-columns:minmax(0,1fr) minmax(0,420px); padding:3px; }
+    #homeScreen .menu-panel { gap:12px; }
+    .menu-heading { display:grid; gap:4px; color:#222128; }
+    .menu-heading strong { font:800 clamp(18px,2.5vw,24px)/1.1 system-ui,sans-serif; }
+    .home-mode-grid, .home-tools { display:grid; gap:7px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #homeScreen .home-mode-grid .btn { min-height:60px; padding:9px 11px; justify-content:center; font-size:13px; }
+    #homeScreen .home-mode-grid small { display:block; letter-spacing:0; }
+    #homeScreen .home-mode-grid .home-tournament { flex-direction:row; justify-content:flex-start;
+      align-items:center; gap:7px; border-color:#b5091b; box-shadow:inset 3px 0 #b5091b; }
+    #homeScreen .home-tournament img { flex:none; object-fit:contain; }
+    .home-tools { grid-template-columns:repeat(3,minmax(0,1fr)); border-top:1px solid #dedde2; padding-top:10px; }
+    #homeScreen .home-tools .btn { padding:6px; min-height:42px; font-size:10px; align-items:center; justify-content:center; text-align:center; }
+    #homeScreen .home-tools .btn small { letter-spacing:0; }
+    .lobby-matchup figure, .tournament-feature { position:relative; isolation:isolate; }
+    .lobby-matchup > span { z-index:1; }
+    .lobby-matchup figure::after, .tournament-feature::after {
+      content:""; position:absolute; inset:0; pointer-events:none; opacity:0;
+      background:linear-gradient(112deg,transparent 38%,#fff2 49%,transparent 60%);
+      animation:poster-sweep 1.4s .15s ease-out;
+    }
+    @keyframes poster-sweep { from { opacity:0; transform:translateX(-28%); } 30% { opacity:1; } to { opacity:0; transform:translateX(28%); } }
+    @keyframes fight-reveal { from { opacity:.35; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+    #homeScreen.active .brand-card, #homeScreen.active .menu-panel,
+    #tournamentScreen.active .tournament-card, #setupScreen.active .fc-tape,
+    #champScene.active .modal-card { animation:fight-reveal .3s ease-out both; }
+    .tournament-feature {
+      display:grid; grid-template-columns:minmax(100px, 35%) minmax(0,1fr); align-items:center;
+      border:1px solid #dfd8dc; border-left:4px solid #b5091b; border-radius:9px;
+      flex:none; overflow:hidden; background:linear-gradient(110deg,#fff5f3,#f5f2f4); color:#231e25;
+    }
+    .tournament-feature canvas { width:100%; display:block; height:clamp(98px,16vh,136px); object-fit:cover; }
+    .tournament-feature div { padding:9px 11px; }
+    .tournament-feature h3 { margin:3px 0; font-size:clamp(15px,3.5vw,25px); line-height:1.05; }
+    .tournament-feature p { color:#4d4651; font-size:12px; line-height:1.35; }
+    .tournament-progress { flex:none; list-style:none; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+    .tournament-progress li { border-radius:4px; padding:5px; text-align:center; font:800 12px system-ui;
+      background:#f1eff2; color:#54515a; border:1px solid #dad7dd; }
+    .tournament-progress .won { background:#efe2c4; color:#59400e; border-color:#ccaf76; }
+    .tournament-progress .next { background:#a60919; color:#fff; border-color:#a60919; }
+    .tournament-card .gauntlet-phase header { min-height:96px; }
+    .tournament-card .gauntlet-phase header small { color:#f0e9e7; }
+    .tournament-card .gauntlet-phase header img { object-position:right center; }
+    #champScene .modal-card { border-top-color:#bd9346; }
+    #champHeadline { color:#752131; font-size:clamp(21px,5vw,35px); letter-spacing:.045em; }
+    #champCaption { color:#403946; }
+    .fc-tape { border-top:3px solid #b5091b; }
+    @media (max-width:720px) and (orientation:portrait) {
+      #homeScreen .home-layout { grid-template-columns:minmax(0,1fr); }
+      #homeScreen .lobby-matchup canvas { height:clamp(72px,13vh,110px); }
+      #homeScreen .brand-card { gap:9px; }
+    }
+    @media (orientation:landscape) and (max-height:500px) {
+      #homeScreen .home-layout { grid-template-columns:minmax(0,1fr) minmax(180px, min(320px,44vw)); gap:12px; }
+      #homeScreen .menu-panel, .home-mode-grid, .home-tools { gap:5px; }
+      #homeScreen .home-mode-grid .btn { min-height:40px; padding:5px 7px; font-size:11px; }
+      #homeScreen .home-tools .btn { min-height:32px; }
+      #homeScreen .home-tournament img { width:25px; height:25px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      #homeScreen.active .brand-card, #homeScreen.active .menu-panel,
+      #tournamentScreen.active .tournament-card, #setupScreen.active .fc-tape,
+      #champScene.active .modal-card, .lobby-matchup figure::after, .tournament-feature::after { animation:none; }
+    }
   </style>
 </head>
 <body>
@@ -1794,6 +1879,11 @@
     <div class="bg-missing">Background picture not found: save it as home-bg.jpg next to index.html</div>
     <div class="home-layout">
       <div class="brand-card">
+        <aside id="installGuide" aria-label="Install guide" hidden>
+          <div class="guide-copy">Play from your home screen<small>Add Last Round alongside your apps.</small></div>
+          <button id="showInstallGuide" type="button" aria-controls="btnInstall">Show me</button>
+          <button id="dismissInstallGuide" type="button" aria-label="Dismiss install guide">×</button>
+        </aside>
         <div class="eyebrow">CHAMPIONSHIP BOXING</div>
         <h1 class="title-main">LAST <span>ROUND</span></h1>
         <p class="subtitle">Work your way up the career ladder or take on seven challengers for the Last Round Trophy.</p>
@@ -1810,34 +1900,29 @@
         <div class="credit">Created by Omuhle Khumalo</div>
       </div>
 
-      <div class="menu-panel">
-        <details id="homePlay" class="home-play">
-          <summary class="btn btn-primary"><span>Play</span></summary>
-          <button class="btn" id="btnStoryMode"><span>Career Lobby</span><small>Win &amp; defend belts</small></button>
-          <button class="btn" id="btnQuickFight"><span>Quick Fight</span><small>Custom arena &amp; AI</small></button>
+      <nav class="menu-panel" aria-label="Main menu">
+        <div class="menu-heading"><span class="eyebrow">FIGHT NIGHT</span><strong>Choose your challenge</strong></div>
+        <div class="home-mode-grid">
+          <button class="btn" id="btnStoryMode"><span>Career Lobby</span><small>Climb the ranks</small></button>
+          <button class="btn" id="btnQuickFight"><span>Quick Fight</span><small>Pick your opponent</small></button>
+          <button class="btn home-tournament" id="btnTournament"><img src="tournament-trophy.svg" alt="" width="34" height="34"><span>Trophy Tournament<small>7 challengers · 3 venues</small></span></button>
           <button class="btn" id="btnLocal2P"><span>Local 2-Player</span><small>Same-screen versus</small></button>
-        </details>
-        <button class="btn" id="btnTournament"><span>Trophy Tournament</span><small>7 challengers · 3 venues</small></button>
+        </div>
+        <div class="home-tools" aria-label="Game options">
+          <button class="btn" id="btnArmory">Store</button>
+          <button class="btn" id="btnTraining">Training Gym</button>
+          <button class="btn" id="btnHall">Hall of Fame</button>
+          <button class="btn" id="btnMoves">Moves &amp; Rules</button>
+          <button class="btn" id="btnSettings">Settings</button>
+          <button class="btn" id="btnHomeMute"><span>Audio</span><small id="homeAudioState">ON</small></button>
+        </div>
         <section id="installEntry" aria-label="Install Last Round" hidden>
           <button class="btn" id="btnInstall" type="button" aria-controls="installHelp" aria-expanded="false">
             <span>Install app</span><small>Add Last Round to your home screen</small>
           </button>
           <p id="installHelp" role="status" tabindex="-1" hidden></p>
         </section>
-        <details class="home-more" id="homeMore">
-          <summary>More options</summary>
-          <button class="btn" id="btnArmory"><span>Store</span><small>Shop &amp; equip gear</small></button>
-          <div class="btn-row">
-            <button class="btn" id="btnTraining"><span>Training Gym</span><small>Permanent upgrades</small></button>
-            <button class="btn" id="btnHall"><span>Hall of Fame</span><small>Career legacy</small></button>
-          </div>
-          <div class="btn-row">
-            <button class="btn" id="btnSettings"><span>Settings</span><small>Controls</small></button>
-            <button class="btn" id="btnHomeMute"><span>Audio</span><small id="homeAudioState">ON</small></button>
-          </div>
-          <button class="btn" id="btnMoves"><span>Moves &amp; Rules</span><small>Controls and scoring</small></button>
-        </details>
-      </div>
+      </nav>
     </div>
   </div>
 
@@ -2008,6 +2093,11 @@
       <p>Win seven straight bouts across three venues. Wins are saved between bouts; a loss ends the run.</p>
       <p class="gauntlet-tally" id="tournamentTally"></p></div>
     </div>
+    <div class="tournament-feature" id="tournamentFeature">
+      <canvas id="tournamentOpponent" width="420" height="240" aria-hidden="true"></canvas>
+      <div><span class="eyebrow" id="tournamentFeatureLabel"></span><h3 id="tournamentFeatureName"></h3><p id="tournamentFeatureDetails"></p></div>
+    </div>
+    <ol class="tournament-progress" id="tournamentProgress" aria-label="Tournament progress"></ol>
     <button class="btn btn-primary" id="btnStartTournament">ENTER TOURNAMENT</button>
     <div id="tournamentBracket" class="tournament-route"></div>
     <button class="btn" id="btnResetTournament">RESET TOURNAMENT</button>
@@ -2018,7 +2108,7 @@
     <canvas id="champCanvas" width="580" height="240" aria-label="Champion celebrating in the ring" style="width:100%;height:auto;border-radius:12px;"></canvas>
     <h2 id="champHeadline">AND THE NEW...</h2><p id="champCaption">The crowd rises as the champion is crowned.</p>
     <img class="trophy-art" id="champTrophy" src="tournament-trophy.svg" alt="Last Round championship trophy" width="110" height="100" hidden />
-    <canvas id="champBelt" width="220" height="90" style="margin:auto;"></canvas>
+    <canvas id="champBelt" width="660" height="270" role="img" aria-label="Championship belt" style="margin:auto;"></canvas>
     <button class="btn btn-primary" id="btnSkipChamp">CONTINUE</button>
   </div></div>
 
@@ -2054,7 +2144,7 @@
       <div class="eyebrow" id="resModeTag" style="justify-content:center;">DUEL COMPLETE</div>
       <h2 id="resTitle" style="font-size:32px;font-weight:900;color:var(--gold);">VICTORY</h2>
       <img class="trophy-art" id="resTrophy" src="tournament-trophy.svg" alt="Last Round championship trophy" width="110" height="100" hidden />
-      <canvas id="resBelt" width="220" height="90" style="display:none;margin:0 auto;"></canvas>
+      <canvas id="resBelt" width="660" height="270" role="img" aria-label="Championship belt" style="display:none;margin:0 auto;"></canvas>
       <p id="resDesc" style="font-size:13px;color:#d8d0dc;"></p>
       <div class="profile-pill" style="margin:0 auto;">
         <span>Reward: <span class="coins-badge" id="resCoins">+0 Coins</span></span>
@@ -4215,6 +4305,46 @@
   const bgFrontCache = document.createElement('canvas');
   const bgFrontCtx = bgFrontCache.getContext('2d');
 
+  const RING_PALETTES = {
+    dojo: { light:'174,207,232', wall:'#192432', led:'#6490ac', name:'COLD STEEL GYM' },
+    neon: { light:'255,145,167', wall:'#2c152d', led:'#cf4979', name:'VEGAS STRIP' },
+    emerald: { light:'133,229,185', wall:'#162c28', led:'#55ab83', name:'EMERALD COLISEUM' },
+    ocean: { light:'111,210,239', wall:'#132a40', led:'#508eb7', name:'OCEAN DOME' },
+    sunset: { light:'255,212,159', wall:'#342327', led:'#b97654', name:'CHAMPIONSHIP ARENA' }
+  };
+  const animatedFans = [];
+  const BELT_GOLD = '#e8bd4e';
+  const wornBelts = new Map();
+  const arenaMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function wornBeltArt(color) {
+    if (!wornBelts.has(color)) {
+      const art = document.createElement('canvas');
+      art.width = 220; art.height = 90;
+      drawBeltIcon(art,color);
+      wornBelts.set(color,art);
+    }
+    return wornBelts.get(color);
+  }
+
+  function drawRingsideReaction(c,t,celebrating) {
+    if (arenaMotion.matches) return;
+    const strength = celebrating ? 1 : .33;
+    c.save();
+    c.lineCap='round'; c.lineWidth=4;
+    for (let i=0;i<animatedFans.length;i++) {
+      const f=animatedFans[i], lift=(.5+.5*Math.sin(t*(celebrating?4:1.8)+i*1.7))*strength;
+      c.strokeStyle=f.sleeve;
+      c.beginPath(); c.moveTo(f.x-5,f.y+10); c.lineTo(f.x-12,f.y+4-lift*16); c.lineTo(f.x-10,f.y-lift*20); c.stroke();
+      c.fillStyle=f.skin; c.beginPath(); c.arc(f.x-10,f.y-lift*20,2.2,0,Math.PI*2); c.fill();
+      if (i%3===0) {
+        c.fillStyle='#242830'; c.fillRect(f.x-13,f.y-lift*20-5,6,7);
+        c.fillStyle=celebrating?'#ffe9a7':'#96c8e1'; c.fillRect(f.x-12,f.y-lift*20-4,4,5);
+      }
+    }
+    c.restore();
+  }
+
   function buildRingArena(arenaId) {
     const key = 'ring_' + arenaId;
     if (cachedArenaKey === key) return;
@@ -4223,13 +4353,15 @@
     bgFarCache.width = W; bgFarCache.height = CFG.WORLD_H;
     bgMidCache.width = W; bgMidCache.height = G;
     bgFloorCache.width = W; bgFloorCache.height = FH;
-    const tint = arenaId === 'dojo' ? '205,205,205' : arenaId === 'neon' ? '255,70,70' : '255,255,255';
-    const rng = seededRandom(arenaId.length * 977 + 5);
+    const venue = RING_PALETTES[arenaId] || RING_PALETTES.sunset;
+    const tint = venue.light;
+    const rng = seededRandom([...arenaId].reduce((n,ch)=>n*31+ch.charCodeAt(0),5));
+    animatedFans.length=0;
 
     // FAR: dark arena bowl, lighting truss, spotlight beams and tiered crowd.
     const cf = bgFarCtx;
     const dark = cf.createLinearGradient(0, 0, 0, G);
-    dark.addColorStop(0, '#030304'); dark.addColorStop(.6, '#0d0b10'); dark.addColorStop(1, '#17131a');
+    dark.addColorStop(0, '#101117'); dark.addColorStop(.58, venue.wall); dark.addColorStop(1, '#18151c');
     cf.fillStyle = dark; cf.fillRect(0, 0, W, CFG.WORLD_H);
     cf.fillStyle = '#0b0b0e'; cf.fillRect(0, 34, W, 7); cf.fillRect(0, 52, W, 3);
     for (let x = 20; x < W; x += 36) cf.fillRect(x, 34, 2, 21);
@@ -4242,18 +4374,38 @@
       cf.fillStyle = `rgba(${tint},.95)`;
       cf.beginPath(); cf.ellipse(x, 47, 9, 4, 0, 0, Math.PI * 2); cf.fill();
     }
-    for (let row = 0; row < 9; row++) {
-      const y = 205 + row * 26, r = 6 + row * .9, lum = 14 + row * 5;
-      for (let x = -10 + (row % 2) * 12; x < W + 20; x += r * 2.5) {
-        const jx = x + (rng() - .5) * 6, jy = y + (rng() - .5) * 7, l = Math.floor(lum + rng() * 12);
-        cf.fillStyle = `rgb(${l + 6},${l},${l + 4})`;
-        cf.beginPath(); cf.arc(jx, jy, r, 0, Math.PI * 2); cf.fill();
-        cf.fillRect(jx - r * 1.5, jy + r * .8, r * 3, r * 2.2);
-        if (rng() < .035) {               // ringside camera flashes
-          cf.fillStyle = 'rgba(255,255,255,.9)';
-          cf.beginPath(); cf.arc(jx + r, jy, 1.7, 0, Math.PI * 2); cf.fill();
+    // Balcony rails and aisle lights break up the seating bowl.
+    cf.fillStyle=venue.led; cf.globalAlpha=.65;
+    cf.fillRect(0,136,W,3); cf.fillRect(0,180,W,2);
+    for (let x=12;x<W;x+=32) cf.fillRect(x,147,14,3);
+    cf.globalAlpha=1;
+    cf.font='800 18px system-ui'; cf.textAlign='center'; cf.fillStyle=venue.led;
+    cf.fillText(venue.name,W/2,122);
+    const shirts=['#595162','#403a46','#445263','#6b4149','#566055','#605444'];
+    const faces=['#9f7664','#86604b','#635047','#735145','#b18e78'];
+    for (let row=0;row<9;row++) {
+      const y=202+row*27, r=4.5+row*.63;
+      cf.fillStyle=row%3===0?'#32303a':'#23212a'; cf.fillRect(0,y+7,W,4);
+      for (let x=-12+(row%2)*10;x<W+20;x+=r*2.9) {
+        const aisle=((x+W)%224);
+        if (aisle<16+row*.6) {
+          cf.fillStyle=venue.led; cf.globalAlpha=.5; cf.fillRect(x,y+10,7,2); cf.globalAlpha=1;
+          continue;
         }
+        if (rng()<.075) continue;
+        const px=x+(rng()-.5)*8, py=y+(rng()-.5)*10;
+        const w=r*(.72+rng()*.35), h=r*(.9+rng()*.26);
+        const shirt=shirts[Math.floor(rng()*shirts.length)], skin=faces[Math.floor(rng()*faces.length)];
+        cf.globalAlpha=.53+row*.045;
+        cf.fillStyle='#201d29'; cf.fillRect(px-r*1.52,py+r,3.04*r,2.05*r);
+        cf.fillStyle=shirt;
+        cf.beginPath(); cf.ellipse(px,py+h*1.44,r*1.45,h*.89,0,0,Math.PI*2); cf.fill();
+        cf.fillStyle=skin; cf.beginPath(); cf.ellipse(px,py,w*.68,h,.1,0,Math.PI*2); cf.fill();
+        cf.fillStyle=rng()<.16?'#6a5246':'#25212a';
+        cf.beginPath(); cf.ellipse(px-.6,py-h*.36,w*.73,h*.7,0,Math.PI,Math.PI*2); cf.fill();
+        if(row>=5&&rng()<.065&&animatedFans.length<18) animatedFans.push({x:px,y:py,sleeve:shirt,skin});
       }
+      cf.globalAlpha=1;
     }
     const haze = cf.createLinearGradient(0, G - 190, 0, G);
     haze.addColorStop(0, 'rgba(0,0,0,0)'); haze.addColorStop(1, `rgba(${tint},.13)`);
@@ -4802,10 +4954,12 @@
     c.strokeStyle = trunks[1]; c.lineWidth = 1.1; c.lineCap = 'round';
     c.beginPath(); c.moveTo(1,.4); c.quadraticCurveTo(2,5,0,9);
     c.moveTo(3,.4); c.quadraticCurveTo(4,5,4.6,8); c.stroke();
-    if (f.belt) {                               // the champion wears his belt into the ring
-      c.fillStyle = '#141414'; c.fillRect(-12.6, -10.5, 25.2, 5.6);
-      c.fillStyle = '#d4af37'; c.fillRect(dir * 3 - 4.5, -12.5, 9, 9.5);
-      c.fillStyle = '#fff3b0'; c.fillRect(dir * 3 - 2, -10.5, 4, 5.5);
+    if (f.belt) {
+      // The stitched strap and metal plates follow the rigged waist.
+      // Face the lettering toward the viewer when the fighter turns.
+      c.save(); c.scale(dir,1);
+      c.drawImage(wornBeltArt(f.belt),-15,-12.4,31,13);
+      c.restore();
     }
     c.restore();
 
@@ -5508,10 +5662,6 @@
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
     if (id) document.getElementById(id).classList.add('active');
-    if (id === 'homeScreen') {
-      document.getElementById('homePlay').open = false;
-      document.getElementById('homeMore').open = false;
-    }
     showWaterBreakCountdown(id);
     document.getElementById('homeDuelCaption').style.display = id === 'homeScreen' ? 'flex' : 'none';
   }
@@ -5575,6 +5725,17 @@
 
   function renderTournament() {
     const stage = Math.max(0, Math.min(7, save.tournamentStage || 0));
+    const complete = stage === TOURNAMENT_OPPONENTS.length;
+    const featured = complete ? 0 : stage;
+    const phase = tournamentPhase(featured);
+    const opponentId = TOURNAMENT_OPPONENTS[featured];
+    const opponent = CHARACTERS[opponentId];
+    drawFightPoster(document.getElementById('tournamentOpponent'), opponentId, true);
+    document.getElementById('tournamentFeatureLabel').textContent = complete ? 'NEXT RUN · OPENING BELL' : `UP NEXT · BOUT ${stage + 1}`;
+    document.getElementById('tournamentFeatureName').textContent = opponent.name;
+    document.getElementById('tournamentFeatureDetails').textContent = `${opponent.title} · ${phase.venue} · ${phase.clock}s`;
+    document.getElementById('tournamentProgress').innerHTML = TOURNAMENT_OPPONENTS.map((id, i) =>
+      `<li class="${i < stage ? 'won' : i === stage ? 'next' : ''}"${i === stage ? ' aria-current="step"' : ''}><span class="sr-only">Bout </span>${i + 1}<span class="sr-only">: ${i < stage ? 'won' : i === stage ? 'up next' : 'locked'}</span></li>`).join('');
     const wrap = document.getElementById('tournamentBracket');
     let offset = 0;
     wrap.innerHTML = TOURNAMENT_PHASES.map((phase, chapter) => {
@@ -5595,7 +5756,7 @@
     }).join('');
     wrap.querySelectorAll('canvas').forEach(cv => drawFightPoster(cv, cv.dataset.fighter, true));
     document.getElementById('tournamentTally').textContent = `${stage}/${TOURNAMENT_OPPONENTS.length} wins · ${save.tournamentTitles || 0} trophies earned`;
-    document.getElementById('btnStartTournament').textContent = stage >= 7 ? 'START A NEW TOURNAMENT' : stage ? 'CONTINUE TOURNAMENT' : 'ENTER TOURNAMENT';
+    document.getElementById('btnStartTournament').textContent = complete ? 'START A NEW TOURNAMENT' : stage ? 'CONTINUE TOURNAMENT' : 'ENTER TOURNAMENT';
   }
 
   const TRAINING_DISCIPLINES = [
@@ -5699,8 +5860,8 @@
       Game.p1.speedMul *= dv.speed; Game.p2.speedMul *= dv.speed;
       Game.p1.powerMul *= dv.power; Game.p2.powerMul *= dv.power;
       // Whoever holds the belt wears it into the ring; title fights are scheduled for five rounds.
-      Game.p1.belt = !!stage.defence;
-      Game.p2.belt = !!stage.titleFight && !stage.defence;
+      Game.p1.belt = stage.defence ? dv.color : null;
+      Game.p2.belt = stage.titleFight && !stage.defence ? dv.color : null;
       CFG.ROUNDS_TO_WIN = 1;
     } else if (Game.mode === 'tournament') {
       if (save.tournamentStage >= 7) { save.tournamentStage = 0; persistSave(); }
@@ -5766,6 +5927,7 @@
   }
 
   function startRound(num) {
+    Game.boutCelebration = null;
     Game.roundNum = num;
     Game.roundTimer = Game.mode === 'tournament' ? tournamentPhase(save.tournamentStage).clock : CFG.ROUND_TIME;
     Game.roundPhase = 'intro';
@@ -5788,6 +5950,18 @@
     AudioSys.playGong();
   }
 
+  function celebrateBout(winner) {
+    winner.state = 'victory';
+    winner.celebT = 64;
+    winner.vx = 0;
+    if (Game.mode === 'story' && Game.bout && Game.bout.titleFight) {
+      const color = DIVISIONS[save.career.division].color || BELT_GOLD;
+      Game.p1.belt = winner === Game.p1 ? color : null;
+      Game.p2.belt = winner === Game.p2 ? color : null;
+    }
+    Game.boutCelebration = { winner, since:winner.animTime };
+  }
+
   function triggerRoundKO(winner, loser) {
     if (Game.roundPhase !== 'fight') return;
     Game.roundPhase = 'ko';
@@ -5795,7 +5969,7 @@
     Game.timeScale = 0.25;
     winner.roundsWon = CFG.ROUNDS_TO_WIN;   // a knockout ends the fight, whatever the round
     Game.koWin = true; Game.tkoWin = !!loser.tko;
-    winner.state = 'victory';
+    celebrateBout(winner);
     AudioSys.playKO();
     updatePips();
     showBanner(loser.tko ? 'T.K.O.' : 'K.O.!', `${winner.name} WINS IN ROUND ${Game.roundNum}`);
@@ -5812,6 +5986,7 @@
     const rl = rw === p1 ? p2 : p1;                      // ten-point must: 10-9, less a point per knockdown
     Game.cards[rw.idx] += 10;
     Game.cards[rl.idx] += Math.max(7, 9 - rl.knockdowns);
+    if (rw.roundsWon >= CFG.ROUNDS_TO_WIN) celebrateBout(rw);
     showBanner('BELL!', `${rw.name} TAKES ROUND ${Game.roundNum}  10-9`);
     updatePips();
     AudioSys.playGong();
@@ -5921,34 +6096,58 @@
     document.getElementById('champTrophy').hidden = !trophy;
     const belt = document.getElementById('champBelt');
     belt.hidden = trophy;
-    if (!trophy) drawBeltIcon(belt, '#e8bd4e');
+    const beltColor = DIVISIONS[save.career.division].color || BELT_GOLD;
+    if (!trophy) drawBeltIcon(belt, beltColor);
     const canvas = document.getElementById('champCanvas'), c = canvas.getContext('2d');
     const actor = createFighter(0, Game.p1.name, 322, 1, save.equippedWeapon, save.equippedAura, false, false, Game.p1.characterId);
     actor.state = 'victory';
+    if (!trophy) actor.belt = beltColor;
     showScreen('champScene');
     clearTimeout(champTimer); clearTimeout(champEndTimer); cancelAnimationFrame(champFrame);
     const started = performance.now();
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     function animate(now) {
-      const elapsed = (now - started) / 1000;
-      const glow = c.createLinearGradient(0,0,0,240);
-      glow.addColorStop(0,'#171c43'); glow.addColorStop(1,'#8d472c');
+      const elapsed = reducedMotion ? 2 : (now - started) / 1000;
+      const glow = c.createRadialGradient(290,134,16,290,134,350);
+      glow.addColorStop(0,'#66513b'); glow.addColorStop(.55,'#2e252c'); glow.addColorStop(1,'#121217');
       c.fillStyle=glow; c.fillRect(0,0,580,240);
-      c.fillStyle='rgba(255,218,132,.13)';
-      for (let x=50;x<580;x+=120) { c.beginPath(); c.moveTo(x,0); c.lineTo(x+90,220); c.lineTo(x-90,220); c.closePath(); c.fill(); }
-      c.strokeStyle='#ffc861'; c.lineWidth=4;
-      for (let y=100;y<=170;y+=35) { c.beginPath(); c.moveTo(0,y); c.lineTo(580,y); c.stroke(); }
-      c.fillStyle='#d0c2ae'; c.fillRect(0,210,580,30);
-      actor.animTime=elapsed; updateFighterPose(actor);
-      c.save(); c.translate(0,-245); c.scale(.9,.9); drawBoxer(c,actor); c.restore();
-      if (elapsed > 1.6) {
-        for (let i=0;i<30;i++) { c.fillStyle=['#ffd36c','#ff668c','#78caff'][i%3]; c.fillRect((i*83)%580,(i*37+elapsed*30)%210,5,7); }
+      for (let i=0;i<4;i++) {
+        const x=72+i*145, sway=Math.sin(elapsed*.75+i*1.8)*36;
+        const beam=c.createLinearGradient(0,8,0,210);
+        beam.addColorStop(0,'#ffe0a35c'); beam.addColorStop(1,'#ffe0a300');
+        c.fillStyle=beam;
+        c.beginPath(); c.moveTo(x,8); c.lineTo(x+sway+115,210); c.lineTo(x+sway-115,210); c.fill();
+        c.fillStyle='#f6dcaa'; c.fillRect(x-11,6,22,3);
       }
-      champFrame=requestAnimationFrame(animate);
+      c.fillStyle='#d0c2ae'; c.fillRect(0,210,580,30);
+      c.fillStyle='#aa9276'; c.fillRect(0,232,580,8);
+      for (let i=0;i<3;i++) {
+        const y=116+i*32;
+        c.strokeStyle=i===1?'#f6e3cb':'#b32e3f'; c.lineWidth=3;
+        c.beginPath(); c.moveTo(0,y); c.quadraticCurveTo(290,y+12,580,y); c.stroke();
+      }
+      actor.animTime=elapsed;
+      if (reducedMotion) actor.celebT=80;
+      updateFighterPose(actor);
+      c.save(); c.translate(0,-245); c.scale(.9,.9); drawBoxer(c,actor); c.restore();
+      if (elapsed > .8) {
+        const age=elapsed-.8;
+        for (let i=0;i<48;i++) {
+          const y=(i*37)%268-44+age*(22+i%5*8);
+          if (y>240) continue;
+          const x=(i*83)%580+Math.sin(elapsed*1.7+i)*15;
+          c.save(); c.translate(x,y); c.rotate(elapsed*(i%2 ? 1 : -1)+i);
+          c.fillStyle=['#f6cf72','#d64a56','#f7eee0'][i%3];
+          c.fillRect(-2,-3,4,6); c.restore();
+        }
+      }
+      if (!reducedMotion) champFrame=requestAnimationFrame(animate);
     }
-    champFrame=requestAnimationFrame(animate);
-    champTimer = setTimeout(() => {
+    if (reducedMotion) animate(started);
+    else champFrame=requestAnimationFrame(animate);
+    if (!trophy) champTimer = setTimeout(() => {
       headline.textContent = Game.bout && Game.bout.defence ? 'AND STILL THE CHAMPION!' : 'AND THE NEW CHAMPION!';
-      caption.textContent = `${Game.p1.name} raises the title as the crowd celebrates.`;
+      caption.textContent = `${Game.p1.name} celebrates in the ring.`;
     }, 1600);
     champEndTimer = setTimeout(endChampionshipScene, 7000);
   }
@@ -6052,6 +6251,12 @@
       if (Game.roundTimer === 0 && !countInProgress) triggerTimeOver();
     } else if (Game.roundPhase === 'ko') {
       Game.phaseTimer -= CFG.FIXED_DT;
+      const celebration = Game.boutCelebration;
+      if (celebration && !celebration.bannerCleared && Game.phaseTimer <= 1.2) {
+        // Leave the ring clear for the raised gloves before opening results.
+        hideBanner();
+        celebration.bannerCleared = true;
+      }
       Game.timeScale = lerp(Game.timeScale, 1.0, 0.03);
       if (Game.phaseTimer <= 0) {
         if (Game.p1.roundsWon >= CFG.ROUNDS_TO_WIN || Game.p2.roundsWon >= CFG.ROUNDS_TO_WIN) {
@@ -6191,6 +6396,9 @@
 
       // Broadcast-grade arena lighting: soft moving pools of light and a fine
       // canvas sheen. Kept in the world layer so it scales cleanly on tablets.
+      ctx.save(); ctx.translate(-80 - camDelta * .03,0);
+      drawRingsideReaction(ctx,Game.p1.animTime,Game.roundPhase === 'ko' && !!Game.boutCelebration);
+      ctx.restore();
       const lightT = Game.p1.animTime || 0;
       ctx.save(); ctx.globalCompositeOperation = 'screen';
       for (let li = 0; li < 3; li++) {
@@ -6241,6 +6449,23 @@
 
     // Near-side ropes, corner posts and press row in front of the action.
     ctx.drawImage(bgFrontCache, -80 - camDelta * 0.16, 0);
+
+    const celebration = Game.roundPhase === 'ko' && Game.boutCelebration;
+    if (celebration && !arenaMotion.matches) {
+      const {winner,since}=celebration, t=winner.animTime-since;
+      if(t>.18) {
+        ctx.save();
+        for(let i=0;i<32;i++) {
+          const x=(i*379%1117), y=70+(i*89%235)+t*(62+i%9*7);
+          if(y>CFG.GROUND_Y) continue;
+          ctx.fillStyle=['#f8cf75','#d75262','#f2e8de'][i%3];
+          ctx.globalAlpha=.78;
+          ctx.save(); ctx.translate(x+Math.sin(t*3+i)*22,y); ctx.rotate(t*3+i); ctx.fillRect(-2,-3,4,6); ctx.restore();
+        }
+        ctx.restore();
+      }
+    }
+
 
     // Draw Pooled Particles
     for (let i = 0; i < POOL_PARTICLES; i++) {
@@ -6314,13 +6539,24 @@
     const ch = CHARACTERS[id], c = canvas.getContext('2d');
     const w = canvas.width, h = canvas.height;
     const bg = c.createLinearGradient(0,0,w,h);
-    bg.addColorStop(0,'#121217'); bg.addColorStop(.7,rival ? '#5d1726' : '#353944'); bg.addColorStop(1,'#111114');
+    bg.addColorStop(0,'#13151d'); bg.addColorStop(.63,rival ? '#6e2033' : '#37476a'); bg.addColorStop(1,'#161924');
     c.fillStyle = bg; c.fillRect(0,0,w,h);
-    c.fillStyle = '#ffffff20'; c.beginPath(); c.moveTo(w*.34,0); c.lineTo(w*.88,0);
-    c.lineTo(w*.52,h); c.lineTo(w*.03,h); c.closePath(); c.fill();
-    c.strokeStyle = '#fff4'; c.lineWidth = 2;
-    for (let y=.49; y<.91; y+=.13) {
-      c.beginPath(); c.moveTo(0,h*y); c.lineTo(w,h*(y-.12)); c.stroke();
+    const haloX = w * (rival ? .65 : .38);
+    const halo = c.createRadialGradient(haloX,h*.32,0,haloX,h*.32,w*.65);
+    halo.addColorStop(0,'#fff5d840'); halo.addColorStop(1,'#fff5d800');
+    c.fillStyle=halo; c.fillRect(0,0,w,h);
+    c.fillStyle='#f2e5ce20'; c.beginPath(); c.moveTo(w*.45,0); c.lineTo(w*.84,0);
+    c.lineTo(w*.53,h); c.lineTo(w*.13,h); c.closePath(); c.fill();
+    c.lineWidth=Math.max(1,h*.008);
+    for (let i=0;i<3;i++) {
+      const y=h*(.5+i*.14);
+      c.strokeStyle=i===1?'#f9f2e95c':'#cc48596b';
+      c.beginPath(); c.moveTo(0,y); c.quadraticCurveTo(w*.52,y+h*.03,w,y-h*.09); c.stroke();
+    }
+    c.fillStyle='#f9f2e95c';
+    for (let i=0;i<32;i++) {
+      const x=(i*61%113)/113*w, y=(i*37%97)/97*h;
+      c.fillRect(x,y,1+(i%3===0),1+(i%3===0));
     }
     c.textAlign = rival ? 'right' : 'left';
     c.font = `900 ${Math.round(w*.31)}px Arial`;
@@ -6564,33 +6800,152 @@
     return `decision (${Math.max(Game.cards[0], Game.cards[1])}-${Math.min(Game.cards[0], Game.cards[1])} on the cards)`;
   }
 
+  // One belt design is shared by the result, ceremony and wearable artwork.
+  // The colored enamel identifies each division; the metal remains gold.
   function drawBeltIcon(cv, color) {
     const c = cv.getContext('2d');
-    c.setTransform(cv.width / 220, 0, 0, cv.height / 90, 0, 0); c.clearRect(0, 0, 220, 90);
-    // Stitched leather and riveted side plates frame the centre medallion.
-    c.fillStyle = '#17191e'; c.strokeStyle = '#050609'; c.lineWidth = 3;
-    c.beginPath(); c.moveTo(7,28); c.quadraticCurveTo(25,22,47,28); c.lineTo(75,20);
-    c.quadraticCurveTo(110,8,145,20); c.lineTo(173,28); c.quadraticCurveTo(195,22,213,28);
-    c.lineTo(213,63); c.quadraticCurveTo(195,68,173,62); c.lineTo(145,70);
-    c.quadraticCurveTo(110,82,75,70); c.lineTo(47,62); c.quadraticCurveTo(25,68,7,63); c.closePath(); c.fill(); c.stroke();
-    c.strokeStyle='rgba(220,205,175,.32)'; c.lineWidth=.8; c.setLineDash([2,2]);
-    c.beginPath(); c.moveTo(11,32); c.lineTo(48,32); c.moveTo(11,59); c.lineTo(48,59);
-    c.moveTo(172,32); c.lineTo(209,32); c.moveTo(172,59); c.lineTo(209,59); c.stroke(); c.setLineDash([]);
-    const gold=c.createLinearGradient(0,10,0,80); gold.addColorStop(0,'#fff0ab'); gold.addColorStop(.3,color);
-    gold.addColorStop(.58,'#a76e23'); gold.addColorStop(.82,'#f0cd72'); gold.addColorStop(1,'#785018');
-    for(const x of [42,178]) {
-      c.fillStyle=gold; c.strokeStyle='#2a1a08'; c.lineWidth=2; c.beginPath(); c.ellipse(x,45,18,19,0,0,Math.PI*2); c.fill(); c.stroke();
-      c.strokeStyle='#fff0b4'; c.lineWidth=1; c.beginPath(); c.ellipse(x,45,13,14,0,0,Math.PI*2); c.stroke();
-      c.fillStyle='#401c27'; c.beginPath(); c.arc(x,45,5,0,Math.PI*2); c.fill();
-      for(let i=0;i<6;i++){ const a=i*Math.PI/3; c.fillStyle='#fff3bf'; c.beginPath(); c.arc(x+15*Math.cos(a),45+16*Math.sin(a),1.2,0,Math.PI*2); c.fill(); }
+    c.save();
+    c.setTransform(cv.width / 220, 0, 0, cv.height / 90, 0, 0);
+    c.clearRect(0, 0, 220, 90);
+    c.lineJoin = 'round'; c.lineCap = 'round';
+
+    // Shaped leather backing with edge piping and individually stitched seams.
+    const leather = c.createLinearGradient(0,20,0,72);
+    leather.addColorStop(0,'#3e3531'); leather.addColorStop(.18,'#201d20');
+    leather.addColorStop(.75,'#121318'); leather.addColorStop(1,'#37302d');
+    c.fillStyle = leather; c.strokeStyle = '#090a0c'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(7,30); c.quadraticCurveTo(23,23,45,28);
+    c.lineTo(72,21); c.quadraticCurveTo(110,7,148,21);
+    c.lineTo(175,28); c.quadraticCurveTo(197,23,213,30);
+    c.lineTo(213,61); c.quadraticCurveTo(197,68,175,62);
+    c.lineTo(148,69); c.quadraticCurveTo(110,83,72,69);
+    c.lineTo(45,62); c.quadraticCurveTo(23,68,7,61);
+    c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle='#8d7763'; c.lineWidth=.8;
+    c.beginPath(); c.moveTo(11,32); c.quadraticCurveTo(27,27,47,32);
+    c.moveTo(11,59); c.quadraticCurveTo(27,64,47,58);
+    c.moveTo(173,32); c.quadraticCurveTo(193,27,209,32);
+    c.moveTo(173,58); c.quadraticCurveTo(193,64,209,59); c.stroke();
+    // Fine creases catch the light along the curved leather ends.
+    c.save(); c.strokeStyle='#cbb5a0'; c.globalAlpha=.18; c.lineWidth=.45;
+    for (const side of [-1,1]) {
+      c.save(); c.translate(110,45); c.scale(side,1);
+      for (let i=0;i<9;i++) {
+        const x=60+i*4;
+        c.beginPath(); c.moveTo(x,-11+(i%3)); c.quadraticCurveTo(x+2,0,x+1,10-(i%2)); c.stroke();
+      }
+      c.restore();
     }
-    c.fillStyle=gold; c.strokeStyle='#251908'; c.lineWidth=3; c.beginPath(); c.ellipse(110,45,43,37,0,0,Math.PI*2); c.fill(); c.stroke();
-    c.strokeStyle='#fff0b4'; c.lineWidth=1.5; c.beginPath(); c.ellipse(110,45,36,31,0,0,Math.PI*2); c.stroke();
-    c.fillStyle='#242527'; c.beginPath(); c.ellipse(110,45,29,25,0,0,Math.PI*2); c.fill();
-    c.strokeStyle='#edc46c'; c.lineWidth=1; c.beginPath(); c.ellipse(110,45,25,21,0,0,Math.PI*2); c.stroke();
-    for(let i=0;i<16;i++){const a=i*Math.PI/8; c.fillStyle=i%4?'#fff1ba':'#b33236'; c.beginPath(); c.arc(110+39*Math.cos(a),45+33*Math.sin(a),1.5,0,Math.PI*2); c.fill();}
-    c.fillStyle='#f9df8d'; c.beginPath(); c.moveTo(98,36); c.lineTo(100,26); c.lineTo(106,31); c.lineTo(110,24); c.lineTo(114,31); c.lineTo(120,26); c.lineTo(122,36); c.closePath(); c.fill();
-    c.fillStyle='#f5db92'; c.font='900 8px sans-serif'; c.textAlign='center'; c.fillText('WORLD',110,47); c.font='900 7px sans-serif'; c.fillText('CHAMPION',110,57);
+    c.restore();
+    c.strokeStyle='#b7a58e'; c.lineWidth=.65; c.setLineDash([1,2]);
+    c.beginPath(); c.moveTo(12,35); c.lineTo(48,35); c.moveTo(12,56); c.lineTo(48,56);
+    c.moveTo(172,35); c.lineTo(208,35); c.moveTo(172,56); c.lineTo(208,56); c.stroke(); c.setLineDash([]);
+    c.fillStyle='#69615b';
+    for (const x of [14,20,200,206]) for (const y of [40,51]) {
+      c.beginPath(); c.arc(x,y,1.25,0,Math.PI*2); c.fill();
+      c.fillStyle='#141414'; c.beginPath(); c.arc(x,y,.5,0,Math.PI*2); c.fill();
+      c.fillStyle='#69615b';
+    }
+
+    const gold = c.createLinearGradient(0,13,0,77);
+    gold.addColorStop(0,'#fff4bd'); gold.addColorStop(.18,'#e9c76d');
+    gold.addColorStop(.4,'#ad7428'); gold.addColorStop(.59,'#ffdf86');
+    gold.addColorStop(.83,'#b77d2c'); gold.addColorStop(1,'#6c4217');
+    const plate = (x,y,rx,ry) => {
+      c.fillStyle=gold; c.strokeStyle='#50300e'; c.lineWidth=1.8;
+      c.beginPath(); c.ellipse(x,y,rx,ry,0,0,Math.PI*2); c.fill(); c.stroke();
+      c.strokeStyle='#ffedb0'; c.lineWidth=.8;
+      c.beginPath(); c.ellipse(x,y,rx-2.2,ry-2.2,0,0,Math.PI*2); c.stroke();
+    };
+    const rivets = (x,y,rx,ry,count) => {
+      for (let i=0;i<count;i++) {
+        const angle=i*Math.PI*2/count;
+        const px=x+Math.cos(angle)*rx, py=y+Math.sin(angle)*ry;
+        c.fillStyle='#70491f'; c.beginPath(); c.arc(px,py,1.35,0,Math.PI*2); c.fill();
+        c.fillStyle=i%4===0 ? color : '#fff2be';
+        c.beginPath(); c.arc(px,py,.8,0,Math.PI*2); c.fill();
+        c.fillStyle='#fff9dc'; c.beginPath(); c.arc(px-.25,py-.3,.25,0,Math.PI*2); c.fill();
+      }
+    };
+    for (const x of [42,178]) {
+      plate(x,45,18,19);
+      c.fillStyle='#674b23'; c.beginPath(); c.ellipse(x,45,12.8,13.8,0,0,Math.PI*2); c.fill();
+      c.fillStyle=color; c.beginPath(); c.ellipse(x,45,10.4,11.4,0,0,Math.PI*2); c.fill();
+      c.strokeStyle='#f8dfa0'; c.lineWidth=1;
+      c.beginPath(); c.ellipse(x,45,8.5,9.5,0,0,Math.PI*2); c.stroke();
+      // Engraved rays and leaves frame each side medallion.
+      c.strokeStyle='#fff1bd'; c.globalAlpha=.65; c.lineWidth=.45;
+      for (let i=0;i<12;i++) {
+        const a=i*Math.PI/6;
+        c.beginPath(); c.moveTo(x+Math.cos(a)*11.5,45+Math.sin(a)*12.5);
+        c.lineTo(x+Math.cos(a)*13.7,45+Math.sin(a)*14.5); c.stroke();
+      }
+      c.globalAlpha=1;
+      c.fillStyle='#fbe6a0';
+      c.beginPath(); c.moveTo(x-5,43); c.lineTo(x-4,37); c.lineTo(x,40);
+      c.lineTo(x+4,37); c.lineTo(x+5,43); c.closePath(); c.fill();
+      c.fillRect(x-4,45,8,2);
+      c.font='bold 5px sans-serif'; c.textAlign='center'; c.fillText('LR',x,53);
+      rivets(x,45,15.3,16,12);
+    }
+
+    // Raised centre plate: beadwork, enamel, a globe and engraved laurel leaves.
+    plate(110,45,43,37);
+    c.fillStyle='#6d4618'; c.beginPath(); c.ellipse(110,45,36,30,0,0,Math.PI*2); c.fill();
+    c.fillStyle=gold; c.beginPath(); c.ellipse(110,45,34,28,0,0,Math.PI*2); c.fill();
+    // Concentric engraving and scrollwork give the main plate a cast-metal relief.
+    c.strokeStyle='#7f531d'; c.lineWidth=.55;
+    c.beginPath(); c.ellipse(110,45,32.5,26.5,0,0,Math.PI*2);
+    c.ellipse(110,45,29.5,23.5,0,0,Math.PI*2); c.stroke();
+    c.save(); c.strokeStyle='#fff0b6'; c.lineWidth=.65;
+    for (const side of [-1,1]) {
+      c.save(); c.translate(110,45); c.scale(side,1);
+      c.beginPath(); c.moveTo(25,-16); c.bezierCurveTo(31,-13,31,-8,27,-7);
+      c.bezierCurveTo(24,-7,24,-10,26,-11);
+      c.moveTo(25,15); c.bezierCurveTo(31,12,31,7,27,6);
+      c.bezierCurveTo(24,6,24,9,26,10); c.stroke();
+      c.restore();
+    }
+    c.restore();
+    rivets(110,45,39.5,33.4,24);
+    c.fillStyle='#292125'; c.beginPath(); c.ellipse(110,43,26,21,0,0,Math.PI*2); c.fill();
+    c.strokeStyle='#f1d387'; c.lineWidth=1;
+    c.beginPath(); c.ellipse(110,43,24,19,0,0,Math.PI*2); c.stroke();
+    c.fillStyle=color; c.beginPath(); c.ellipse(110,43,18.5,15.2,0,0,Math.PI*2); c.fill();
+    c.save(); c.beginPath(); c.ellipse(110,43,18.5,15.2,0,0,Math.PI*2); c.clip();
+    c.strokeStyle='#ffffff85'; c.lineWidth=.65;
+    c.beginPath(); c.ellipse(110,43,8,15,0,0,Math.PI*2);
+    c.moveTo(92,43); c.lineTo(128,43); c.moveTo(95,36); c.quadraticCurveTo(110,40,125,36);
+    c.moveTo(95,50); c.quadraticCurveTo(110,46,125,50); c.stroke();
+    // Small land shapes sit over the engraved latitude and longitude lines.
+    c.fillStyle='#ffedbd'; c.globalAlpha=.55;
+    c.beginPath(); c.moveTo(98,38); c.lineTo(102,35); c.lineTo(107,36);
+    c.lineTo(105,39); c.lineTo(102,40); c.lineTo(103,43); c.lineTo(100,45);
+    c.lineTo(98,42); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(113,38); c.lineTo(117,36); c.lineTo(122,38);
+    c.lineTo(121,41); c.lineTo(117,42); c.lineTo(118,46); c.lineTo(115,49);
+    c.lineTo(113,45); c.lineTo(111,43); c.closePath(); c.fill();
+    c.restore();
+    c.fillStyle='#ffebaa'; c.strokeStyle='#80501b'; c.lineWidth=.8;
+    c.beginPath(); c.moveTo(101,36); c.lineTo(102,28); c.lineTo(107,32);
+    c.lineTo(110,26); c.lineTo(113,32); c.lineTo(118,28); c.lineTo(119,36);
+    c.closePath(); c.fill(); c.stroke();
+    c.fillStyle=color;
+    for (const x of [103,110,117]) { c.beginPath(); c.arc(x,34,1,0,Math.PI*2); c.fill(); }
+    c.fillStyle='#fce8a8';
+    for (const side of [-1,1]) for (let i=0;i<5;i++) {
+      const x=110+side*(20+i*.55), y=37+i*4;
+      c.beginPath(); c.ellipse(x,y,1.4,2.5,side*.65,0,Math.PI*2); c.fill();
+    }
+    c.fillStyle='#9d1828'; c.strokeStyle='#f4d58d'; c.lineWidth=.7;
+    c.beginPath(); c.moveTo(80,55); c.lineTo(86,55); c.lineTo(86,62); c.lineTo(80,63); c.lineTo(82,59); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(140,55); c.lineTo(134,55); c.lineTo(134,62); c.lineTo(140,63); c.lineTo(138,59); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(84,54); c.quadraticCurveTo(110,56,136,54); c.lineTo(133,63);
+    c.quadraticCurveTo(110,65,87,63); c.closePath(); c.fill(); c.stroke();
+    c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#fff0c1';
+    c.font='bold 6px sans-serif'; c.fillText('LAST ROUND',110,58.5);
+    c.fillStyle='#f7dc91'; c.font='bold 4.5px sans-serif'; c.fillText('CHAMPION',110,68);
+    c.restore();
   }
 
   function showBelt(color) {
@@ -7217,6 +7572,10 @@
   const installEntry = document.getElementById('installEntry');
   const installBtn = document.getElementById('btnInstall');
   const installHelp = document.getElementById('installHelp');
+  const installGuide = document.getElementById('installGuide');
+  const guideKey = 'last_round_install_guide_seen';
+  let guideSeen = false;
+  try { guideSeen = localStorage.getItem(guideKey) === '1'; } catch (_) {}
   const displayMode = window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)');
   const isInstalled = () => installConfirmed || displayMode.matches || navigator.standalone === true;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
@@ -7233,7 +7592,27 @@
   function refreshInstallEntry() {
     installEntry.hidden = isInstalled() || (!isPhone && !installPrompt);
     installBtn.disabled = installPending;
+    installGuide.hidden = installEntry.hidden || guideSeen;
   }
+
+  function dismissInstallGuide() {
+    guideSeen = true;
+    try { localStorage.setItem(guideKey, '1'); } catch (_) {}
+    installGuide.hidden = true;
+  }
+
+  document.getElementById('showInstallGuide').onclick = () => {
+    dismissInstallGuide();
+    installBtn.classList.add('guide-target');
+    installBtn.focus({ preventScroll:true });
+    installBtn.scrollIntoView({ block:'nearest', inline:'nearest' });
+  };
+  installBtn.addEventListener('blur', () => installBtn.classList.remove('guide-target'));
+  document.getElementById('dismissInstallGuide').onclick = () => {
+    dismissInstallGuide();
+    // Keep keyboard focus on a visible home control after removing the guide.
+    document.getElementById('btnStoryMode').focus({ preventScroll:true });
+  };
 
   function manualInstallHelp() {
     if (!window.isSecureContext) {
@@ -7272,6 +7651,8 @@
   refreshInstallEntry();
 
   installBtn.onclick = async () => {
+    dismissInstallGuide();
+    installBtn.classList.remove('guide-target');
     AudioSys.unlock(); AudioSys.playUI();
     if (!installPrompt) {
       if (installHelp.hidden) showInstallHelp(manualInstallHelp());
